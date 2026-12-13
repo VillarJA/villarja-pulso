@@ -1,0 +1,11 @@
+# Diagnostico rapido de Pulso: si corre, cuanto consume y de cuando es cada dato.
+$datos = Join-Path $env:LOCALAPPDATA 'VillarJA\Pulso'
+$p = Get-Process Pulso -ErrorAction SilentlyContinue
+if ($p) { 'Pulso corre (pid {0}), {1:N0} MB privados' -f $p.Id, ($p.PrivateMemorySize64 / 1MB) } else { 'Pulso NO corre' }
+$c = Join-Path $datos 'claude.json'
+if (Test-Path $c) {
+  $j = Get-Content $c -Raw -Encoding UTF8 | ConvertFrom-Json
+  'Claude: 5 h {0}% · semana {1}% · escrito {2:HH:mm:ss} por la linea de estado' -f $j.rate_limits.five_hour.used_percentage, $j.rate_limits.seven_day.used_percentage, (Get-Item $c).LastWriteTime
+} else { 'Claude: sin claude.json todavia (la linea de estado aun no ha corrido)' }
+$log = Join-Path $datos 'pulso.log'
+if (Test-Path $log) { 'Ultimos errores:'; Get-Content $log -Tail 5 }

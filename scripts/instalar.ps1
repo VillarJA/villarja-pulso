@@ -16,22 +16,18 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fallo' }
 Write-Host "App en $destino"
 
 if (-not $SinLineaDeEstado) {
-  $settings = Join-Path $env:USERPROFILE '.claude\settings.json'
-  $script = (Join-Path $repo 'scripts\statusline.mjs') -replace '\\', '/'
-  $comando = "node `"$script`""
-  $json = if (Test-Path $settings) { Get-Content $settings -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
-  $actual = $json.statusLine
-  if ($actual -and $actual.command -eq $comando) {
-    Write-Host 'La linea de estado ya apunta a Pulso.'
-  } elseif ($actual -and -not $ReemplazarLineaDeEstado) {
-    Write-Warning "Ya hay otra linea de estado ($($actual.command)). No se toca; usa -ReemplazarLineaDeEstado."
-  } else {
-    Copy-Item $settings "$settings.antes-de-pulso" -Force -ErrorAction SilentlyContinue
-    $json | Add-Member -NotePropertyName statusLine -NotePropertyValue ([pscustomobject]@{ type = 'command'; command = $comando; padding = 0 }) -Force
-    $json | ConvertTo-Json -Depth 50 | Set-Content $settings -Encoding utf8
-    Write-Host "Linea de estado puesta (copia en $settings.antes-de-pulso)."
+  # En Node: PowerShell 5.1 estropea los caracteres no ASCII de settings.json al reescribirlo.
+  $argumentos = @((Join-Path $repo 'scripts\poner-statusline.mjs'))
+  if ($ReemplazarLineaDeEstado) { $argumentos += '--reemplazar' }
+  $r = node @argumentos
+  if ($LASTEXITCODE -ne 0) { throw 'No se pudo poner la linea de estado' }
+  switch -Wildcard ($r) {
+    'ya' { Write-Host 'La linea de estado ya apunta a Pulso.' }
+    'otra:*' { Write-Warning "Ya hay otra linea de estado ($($r.Substring(5))). No se toca; usa -ReemplazarLineaDeEstado." }
+    default { Write-Host 'Linea de estado puesta (copia en ~/.claude/settings.json.antes-de-pulso).' }
   }
 }
 
-Start-Process (Join-Path $destino 'Pulso.exe')
+# Por el Explorador: asi el widget no depende de esta terminal y sigue vivo al cerrarla.
+Start-Process explorer.exe -ArgumentList "`"$(Join-Path $destino 'Pulso.exe')`""
 Write-Host 'Pulso en marcha.'

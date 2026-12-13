@@ -41,16 +41,29 @@ del plan de Claude Code y Codex (5 h y semanal). Premium y de consumo mínimo. V
   - El primer dato de cada servicio contaba como «subida» y lo ponía a respirar 2 min al arrancar: corregido (`Subio`).
 - Blender en este equipo no tiene Vulkan: renderiza Eevee en CPU (~20 s por sprite de 384 px).
 
+## Instalado (13-dic-2026)
+
+- `scripts/instalar.ps1` corrido con el sí de Edwin: app en `%LOCALAPPDATA%\Programs\VillarJA Pulso`,
+  línea de estado en `~/.claude/settings.json` (copia en `settings.json.antes-de-pulso`), widget en
+  marcha (46 MB privados).
+- **Error y arreglo:** la primera versión editaba `settings.json` con PowerShell 5.1, que lo leyó
+  como ANSI y estropeó los «—» de `autoMode`. Se restauró desde la copia (idéntico salvo
+  `statusLine`) y ahora lo hace `scripts/poner-statusline.mjs` en Node, sin tocar nada más.
+- **Error y arreglo:** el widget lanzado con `Start-Process` moría al cerrar la terminal; ahora se
+  lanza por `explorer.exe`.
+- `scripts/estado.ps1`: si corre, memoria y de cuándo es el dato de Claude.
+
 ## Pendiente
 
-1. **Poner la línea de estado** en `~/.claude/settings.json` (`instalar.ps1` lo hace, con copia):
-   necesita el visto bueno de Edwin porque cambia su configuración de Claude Code.
-2. Comprobar si la pestaña Code de la app de escritorio de Claude ejecuta la línea de estado. Si
-   no, el dato de Claude solo se renueva cuando se usa Claude Code en terminal.
-3. Revisar el widget en el escritorio real (sombra de DWM, modo «solo el muñeco», clic derecho en
-   la bandeja).
+1. **Dato de Claude sin verificar en real.** La pestaña Code de la app de escritorio no ejecutó
+   la línea de estado en esta sesión (no apareció `claude.json`). Comprobar abriendo `claude` en
+   una terminal y lanzando un mensaje; después `scripts/estado.ps1`. Si la app de escritorio
+   nunca la ejecuta, el dato de Claude solo se renueva al usar Claude Code en terminal.
+2. Revisar el widget en el escritorio real (sombra de DWM, «solo el muñeco», menú de la bandeja).
+3. Cuando se fusione villarja-skills#82: pasar la elección (Gota de serie, las tres disponibles) a
+   `docs/marca/personaje.md` con estado aprobado, para que `/estudio` la vea como canon.
 4. Android: segunda fase (el PC tendría que publicar el dato para un widget del teléfono).
 
 ## Siguiente paso
 
-Edwin aprueba la línea de estado → `scripts/instalar.ps1` → usar un día y ajustar.
+Edwin usa Claude Code en una terminal un momento → `scripts/estado.ps1` confirma `claude.json`.
