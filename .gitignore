@@ -7,3 +7,6 @@ node_modules/
 *.pfx
 .DS_Store
 Thumbs.db
+
+# Renders intermedios (se regeneran con arte/blender)
+arte/salida/
