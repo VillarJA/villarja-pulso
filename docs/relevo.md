@@ -55,7 +55,13 @@ del plan de Claude Code y Codex (5 h y semanal). Premium y de consumo mínimo. V
 
 ## Pendiente
 
-1. **Dato de Claude: por qué no llega (13-dic-2026, 19:40).**
+0. **Dato de Claude funcionando (13-dic-2026, 19:55).** Tras `/login` con la cuenta del Team en
+   Claude Code de terminal, la línea de estado trae `rate_limits` y el widget lee 42 % / 7 %, igual
+   que el uso que da la app de escritorio (43 % / 7 %). Se renueva cada vez que se usa Claude Code
+   en terminal; falta ver si una sesión nueva de la pestaña Code de la app también la ejecuta.
+   **Vigilar la memoria:** 46 → 69 MB privados en una hora; si sigue subiendo, buscar la fuga
+   (candidatos: objetos `Process` de cada consulta a Codex, `BitmapImage`).
+1. **Dato de Claude: por qué no llegaba (13-dic-2026, 19:40).**
    - Claude Code de **terminal** está con sesión en una cuenta **Claude Max** personal que responde
      «Claude Code can't use your Claude subscription… payment is past due». La app de escritorio
      usa la cuenta del **plan Team**. Sin respuesta del modelo no hay `rate_limits` en la línea de
@@ -80,4 +86,4 @@ del plan de Claude Code y Codex (5 h y semanal). Premium y de consumo mínimo. V
 
 ## Siguiente paso
 
-Edwin usa Claude Code en una terminal un momento → `scripts/estado.ps1` confirma `claude.json`.
+Abrir una sesión nueva en la pestaña Code de la app, mandar un mensaje y mirar en `scripts/estado.ps1` si `Linea de estado: corrio` cambia. Medir la memoria mañana.
