@@ -10,3 +10,7 @@ Thumbs.db
 
 # Renders intermedios (se regeneran con arte/blender)
 arte/salida/
+
+# Compilacion de .NET
+bin/
+obj/
