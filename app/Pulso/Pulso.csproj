@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Pulso</AssemblyName>
+    <RootNamespace>Pulso</RootNamespace>
+    <ApplicationIcon>Assets\pulso.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+    <Company>Villar JA</Company>
+    <Product>Villar JA Pulso</Product>
+    <!-- Menos memoria: GC de estacion de trabajo sin concurrencia y sin hilos de servidor. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\personajes\**\*.png" />
+    <EmbeddedResource Include="Assets\personajes\**\personaje.json" />
+    <Resource Include="Assets\pulso.ico" />
+  </ItemGroup>
+
+</Project>
