@@ -55,7 +55,21 @@ del plan de Claude Code y Codex (5 h y semanal). Premium y de consumo mínimo. V
 
 ## Pendiente
 
-1. **Dato de Claude sin verificar en real.** La pestaña Code de la app de escritorio no ejecutó
+1. **Dato de Claude: por qué no llega (13-dic-2026, 19:40).**
+   - Claude Code de **terminal** está con sesión en una cuenta **Claude Max** personal que responde
+     «Claude Code can't use your Claude subscription… payment is past due». La app de escritorio
+     usa la cuenta del **plan Team**. Sin respuesta del modelo no hay `rate_limits` en la línea de
+     estado (confirmado con `statusline.json`: corre, pero `limites: null`).
+   - Arreglo: en la terminal, `claude` → `/login` con la cuenta del Team (lo hace Edwin).
+   - Falta saber si la pestaña Code de la app de escritorio ejecuta la línea de estado en una
+     sesión nueva (esta sesión empezó antes de ponerla). `scripts/estado.ps1` dice cuándo corrió.
+   - De paso: npm 11 bloquea el `postinstall` de `@anthropic-ai/claude-code`, que es el que baja el
+     ejecutable; la actualización automática dejó Claude Code de terminal sin `claude`. Se
+     reinstaló con `npm.cmd install -g --allow-scripts=@anthropic-ai/claude-code
+     @anthropic-ai/claude-code@latest` (2.1.346). Para que no se repita:
+     `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` (pendiente del sí
+     de Edwin).
+   - Antes: **Dato de Claude sin verificar en real.** La pestaña Code de la app de escritorio no ejecutó
    la línea de estado en esta sesión (no apareció `claude.json`). Comprobar abriendo `claude` en
    una terminal y lanzando un mensaje; después `scripts/estado.ps1`. Si la app de escritorio
    nunca la ejecuta, el dato de Claude solo se renueva al usar Claude Code en terminal.

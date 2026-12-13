@@ -19,6 +19,14 @@ const carpeta = join(process.env.LOCALAPPDATA || join(process.env.USERPROFILE ||
 try {
   const datos = JSON.parse((await leer()) || '{}')
   const rl = datos.rate_limits
+  // Diagnostico: cuando corrio y que trajo (solo nombres de campos y si hubo limites; nada mas).
+  mkdirSync(carpeta, { recursive: true })
+  writeFileSync(join(carpeta, 'statusline.json'), JSON.stringify({
+    corrio: new Date().toISOString(),
+    version: datos.version ?? null,
+    campos: Object.keys(datos),
+    limites: rl ? Object.keys(rl) : null,
+  }))
   if (rl && (rl.five_hour || rl.seven_day)) {
     mkdirSync(carpeta, { recursive: true })
     const destino = join(carpeta, 'claude.json')

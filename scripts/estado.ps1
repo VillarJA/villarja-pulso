@@ -7,5 +7,7 @@ if (Test-Path $c) {
   $j = Get-Content $c -Raw -Encoding UTF8 | ConvertFrom-Json
   'Claude: 5 h {0}% · semana {1}% · escrito {2:HH:mm:ss} por la linea de estado' -f $j.rate_limits.five_hour.used_percentage, $j.rate_limits.seven_day.used_percentage, (Get-Item $c).LastWriteTime
 } else { 'Claude: sin claude.json todavia (la linea de estado aun no ha corrido)' }
+$sl = Join-Path $datos 'statusline.json'
+if (Test-Path $sl) { 'Linea de estado: ' + (Get-Content $sl -Raw -Encoding UTF8) } else { 'Linea de estado: nunca ha corrido' }
 $log = Join-Path $datos 'pulso.log'
 if (Test-Path $log) { 'Ultimos errores:'; Get-Content $log -Tail 5 }
