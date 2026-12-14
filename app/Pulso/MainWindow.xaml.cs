@@ -62,6 +62,8 @@ public partial class MainWindow : Window
         if (!Arg("--capas")) SourceInitialized += (_, _) => Vidrio.Aplicar(this);
 
         _catalogo.Cambio += _ => Dispatcher.BeginInvoke(Actualizar);
+        // Una mascota de Codex termino de descargarse: volver a pintar con ella.
+        Personaje.Listo += ArmarVista;
         _catalogo.Lista += () => Dispatcher.BeginInvoke(ArmarVista);
 
         _reloj.Tick += (_, _) => Actualizar();
@@ -388,6 +390,9 @@ public partial class MainWindow : Window
             _ => (null, null),
         };
         if (titulo is not null && texto is not null) _bandeja.ShowBalloonTip(6000, titulo, texto, Forms.ToolTipIcon.None);
+        // Al volver, el muñeco de ese servicio salta (si su personaje sabe).
+        if (Avisos.Que(antes, queda, _config.Umbral) == Aviso.Volvio)
+            foreach (var t in _tarjetas) if (t.Proveedor.Id == p.Id) t.Muneco?.Celebrar();
     }
 
     bool Activo(string id) => _subida.TryGetValue(id, out var t) && DateTime.Now - t < Actividad;
@@ -442,8 +447,13 @@ public partial class MainWindow : Window
         menu.Items.Add(medida);
 
         var personajes = new MenuItem { Header = "Personaje (de serie)" };
-        foreach (var id in Personaje.Todos)
-            personajes.Items.Add(Opcion(Personaje.Titulo(id), "personaje", id, CambiarPersonaje));
+        string? grupo = null;
+        foreach (var f in Personaje.Catalogo)
+        {
+            if (grupo is not null && f.Grupo != grupo) personajes.Items.Add(new Separator());
+            grupo = f.Grupo;
+            personajes.Items.Add(Opcion(f.Grupo == "Villar JA" ? f.Titulo : $"{f.Titulo} ({f.Grupo})", "personaje", f.Id, CambiarPersonaje));
+        }
         menu.Items.Add(personajes);
 
         var proveedores = new MenuItem { Header = "Proveedores" };

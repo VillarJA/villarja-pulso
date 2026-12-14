@@ -97,11 +97,23 @@ respira, ~8 % de un núcleo.
 
 ## Personajes
 
+14, a elegir en Ajustes: uno de serie y, si se quiere, uno propio por servicio.
+
+| Grupo | Personajes | Cómo cuentan lo que queda |
+|---|---|---|
+| Villar JA | **Gota**, **Vela**, **Reloj de arena**, Pulso, Bit | Líquido, cera y llama, arena; Pulso y Bit con la postura |
+| Claude (Anthropic) | **Clawd** | En píxeles: se vacía de arriba abajo, se agacha al cansarse, brazos arriba mientras gasta |
+| Codex (OpenAI) | **Codex**, Dewey, Fireball, Rocky, Seedy, Stacky, BSOD, Null Signal | Sus hojas oficiales: reposo, revisando, esperando, fallo; «trabajando» mientras gasta y salto al volver |
+
+Clawd y las de Codex son de Anthropic y OpenAI: **uso interno**, nunca en nada publicado (regla en
+la ficha). Las hojas de Codex se descargan del mismo sitio que Codex la primera vez que se eligen
+(~0,5–1 MB cada una) a `%LOCALAPPDATA%\VillarJA\Pulso\mascotas`; no van al repo.
+
 `docs/marca/personaje.md` (ficha aprobada). Los sprites salen de Blender (`arte/blender/sprites.py`,
 Eevee en local, sin coste) **sin ojos**: el widget los dibuja en vector encima.
 
 ```bash
-blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota|pulso|bit]
+blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota|vela|reloj|pulso|bit]
 ```
 
 ## Desarrollo

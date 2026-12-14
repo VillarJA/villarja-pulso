@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -43,7 +44,8 @@ public partial class Muneco : UserControl
             Tic += AlTic;
             if (!Quieto && !Reloj.IsEnabled) Reloj.Start();
         };
-        Unloaded += (_, _) => Tic -= AlTic;
+        Unloaded += (_, _) => { Tic -= AlTic; Parar(); };
+        _fotograma.Tick += (_, _) => SiguienteFotograma();
         _turno = Azar.Next(3);
     }
 
@@ -58,11 +60,17 @@ public partial class Muneco : UserControl
         _clave = clave;
         _animo = animo;
         _gris = gris;
+        Parar();
         Sprite.Source = personaje.Imagen(clave);
+        // Clawd en pixeles nitidos; los demas, suavizados.
+        RenderOptions.SetBitmapScalingMode(Sprite, personaje is PersonajeClawd ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
+        RenderOptions.SetEdgeMode(Sprite, personaje is PersonajeClawd ? EdgeMode.Aliased : EdgeMode.Unspecified);
         // Sin datos o con error: el muñeco en gris (un efecto estatico, sin coste por fotograma).
         Sprite.Opacity = gris ? 0.55 : 1;
         Cara.Opacity = gris ? 0.5 : 1;
-        PonerOjos();
+        Cara.Visibility = personaje.OjosPropios ? Visibility.Collapsed : Visibility.Visible;
+        if (!personaje.OjosPropios) PonerOjos();
+        else { Zeta.FontSize = Math.Max(11, Width / 8); Canvas.SetLeft(Zeta, Width * 0.72); Canvas.SetTop(Zeta, Width * 0.04); }
         if (_respirando) { _respirando = false; Respirar(true); }
     }
 
@@ -70,8 +78,7 @@ public partial class Muneco : UserControl
 
     void PonerOjos()
     {
-        if (_personaje is null) return;
-        var o = _personaje.OjosDe(_clave);
+        if (_personaje?.OjosDe(_clave) is not { } o) return;
         var lado = Width;
         var alto = o.Alto * lado;
         var (factor, giro, ancho) = _animo switch
@@ -107,7 +114,15 @@ public partial class Muneco : UserControl
         // No todos a la vez: cada muñeco parpadea en su turno.
         _turno = (_turno + 1) % 3;
         if (_turno != 0 || !IsVisible || Quieto || _personaje is null) return;
-        if (_animo == Animo.Dormido) { Dormir(); return; }
+        if (_animo == Animo.Dormido) { Cara.Visibility = Visibility.Visible; Dormir(); return; }
+        if (_personaje.OjosPropios)
+        {
+            // Sin ojos en vector: las de Codex repasan su fila de reposo y Clawd cierra los ojos un momento.
+            if (_reproduciendo) return;
+            if (_personaje.Gesto("reposo", _clave) is { Count: > 0 } fila) { Reproducir(fila, 8, bucle: false); return; }
+            if (_personaje.Parpadeo(_clave) is { } cerrado) Reproducir([cerrado, _personaje.Imagen(_clave)], 6, bucle: false);
+            return;
+        }
         var a = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(170), FillBehavior = FillBehavior.Stop };
         a.KeyFrames.Add(new EasingDoubleKeyFrame(0.08, KeyTime.FromPercent(0.45)));
         a.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromPercent(1)));
@@ -122,7 +137,14 @@ public partial class Muneco : UserControl
         if (Quieto || Array.IndexOf(Environment.GetCommandLineArgs(), "--sin-respirar") >= 0) activo = false;
         if (activo == _respirando) return;
         _respirando = activo;
-        if (!activo) { Respira.BeginAnimation(TranslateTransform.YProperty, null); return; }
+        if (!activo) { Respira.BeginAnimation(TranslateTransform.YProperty, null); Parar(); return; }
+        // Clawd y las de Codex tienen su propio gesto de «trabajando» (pocos fotogramas por segundo:
+        // cuesta menos que respirar a 15 fps).
+        if (_personaje?.Gesto("trabajando", _clave) is { Count: > 0 } trabajo)
+        {
+            Reproducir(trabajo, _personaje is PersonajeClawd ? 3 : 8, bucle: true);
+            return;
+        }
         var segundos = _animo switch { Animo.Fresco => 1.7, Animo.Concentrado => 1.5, Animo.Cansado => 2.4, Animo.Agotado => 3.0, _ => 3.6 };
         var amplitud = Width / 55 * (_animo >= Animo.Agotado ? 0.6 : 1);
         var a = new DoubleAnimation(0, -amplitud, TimeSpan.FromSeconds(segundos))
@@ -135,7 +157,51 @@ public partial class Muneco : UserControl
         Respira.BeginAnimation(TranslateTransform.YProperty, a);
     }
 
-    public void Detener() => Respira.BeginAnimation(TranslateTransform.YProperty, null);
+    public void Detener() { Respira.BeginAnimation(TranslateTransform.YProperty, null); Parar(); }
+
+    /// <summary>Al volver el servicio: un salto, si el personaje lo tiene (las de Codex).</summary>
+    public void Celebrar()
+    {
+        if (Quieto || _personaje?.Gesto("salto", _clave) is not { Count: > 0 } salto) return;
+        Reproducir(salto, 8, bucle: false);
+    }
+
+    // ---------- fotogramas (Clawd y Codex) ----------
+
+    readonly DispatcherTimer _fotograma = new();
+    IReadOnlyList<ImageSource> _fotos = [];
+    int _foto;
+    bool _bucle, _reproduciendo;
+
+    void Reproducir(IReadOnlyList<ImageSource> fotos, int fps, bool bucle)
+    {
+        _fotos = fotos;
+        _foto = 0;
+        _bucle = bucle;
+        _reproduciendo = true;
+        _fotograma.Interval = TimeSpan.FromMilliseconds(1000.0 / fps);
+        Sprite.Source = fotos[0];
+        _fotograma.Start();
+    }
+
+    void SiguienteFotograma()
+    {
+        _foto++;
+        if (_foto >= _fotos.Count)
+        {
+            if (_bucle) _foto = 0;
+            else { Parar(); return; }
+        }
+        Sprite.Source = _fotos[_foto];
+    }
+
+    /// <summary>Para el gesto y deja la imagen fija del animo actual.</summary>
+    void Parar()
+    {
+        _fotograma.Stop();
+        if (_reproduciendo && _personaje is not null) Sprite.Source = _personaje.Imagen(_clave);
+        _reproduciendo = false;
+    }
 
     void Dormir()
     {

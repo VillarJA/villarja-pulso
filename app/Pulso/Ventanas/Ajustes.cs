@@ -54,9 +54,9 @@ public sealed class Ajustes : Window
     static TextBlock Seccion(string t) => new() { Text = t.ToUpperInvariant(), Style = (Style)Application.Current.FindResource("Seccion") };
     static TextBlock Nota(string t) => new() { Text = t, Style = (Style)Application.Current.FindResource("Nota"), Margin = new Thickness(0, 2, 0, 0) };
 
-    WrapPanel Segmentos(IEnumerable<(string id, string titulo)> opciones, string actual, Action<string> elegir, string? nombre = null)
+    WrapPanel Segmentos(IEnumerable<(string id, string titulo)> opciones, string actual, Action<string> elegir, string? nombre = null, string? grupo = null)
     {
-        var grupo = $"g{_grupo++}";
+        grupo ??= $"g{_grupo++}";
         var w = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
         if (nombre is not null) System.Windows.Automation.AutomationProperties.SetName(w, nombre);
         foreach (var (id, titulo) in opciones)
@@ -98,13 +98,32 @@ public sealed class Ajustes : Window
         return b;
     }
 
-    static Image Vista(string personaje) => new()
+    static Image Vista(string id)
     {
-        Source = Personaje.Cargar(personaje).Imagen(personaje == "gota" ? "nivel-080" : "fresco"),
-        Width = 40, Height = 40, Margin = new Thickness(0, 0, 10, 0),
-    };
+        var p = Personaje.Cargar(id);
+        var img = new Image { Source = p.Imagen(p.Clave(20, Animo.Fresco)), Width = 44, Height = 44, Margin = new Thickness(0, 0, 10, 0) };
+        RenderOptions.SetBitmapScalingMode(img, p is PersonajeClawd ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
+        return img;
+    }
 
-    static readonly (string, string)[] OpcionesPersonaje = [("gota", "Gota"), ("pulso", "Pulso"), ("bit", "Bit")];
+    /// <summary>Personajes agrupados por marca. Clawd y los de Codex son de Anthropic y OpenAI (uso interno).</summary>
+    StackPanel Personajes(string actual, Action<string> elegir, string nombre, bool conIgual)
+    {
+        var pila = new StackPanel();
+        var grupos = Personaje.Catalogo.GroupBy(f => f.Grupo).ToList();
+        if (conIgual) grupos.Insert(0, new[] { new Personaje.Ficha("", "Igual que el de serie", "") }.GroupBy(f => f.Grupo).First());
+        foreach (var g in grupos)
+        {
+            if (g.Key != "")
+                pila.Children.Add(new TextBlock
+                {
+                    Text = g.Key == "Villar JA" ? "Villar JA" : $"{g.Key} (de {(g.Key == "Claude" ? "Anthropic" : "OpenAI")}, uso interno{(g.Key == "Codex" ? "; se descarga la primera vez" : "")})",
+                    Style = (Style)FindResource("Nota"), Margin = new Thickness(0, 6, 0, 0),
+                });
+            pila.Children.Add(Segmentos(g.Select(f => (f.Id, f.Titulo)), actual, elegir, nombre, grupo: $"p-{nombre}"));
+        }
+        return pila;
+    }
 
     // ---------- contenido ----------
 
@@ -124,27 +143,25 @@ public sealed class Ajustes : Window
 
         _cuerpo.Children.Add(Seccion("Personajes"));
         var serie = new StackPanel { Orientation = Orientation.Horizontal };
-        var vistaSerie = Vista(_config.Personaje);
-        serie.Children.Add(vistaSerie);
-        serie.Children.Add(Segmentos(OpcionesPersonaje, _config.Personaje, v => { _config.Personaje = v; Cambio(); Armar(); }, "Personaje de serie"));
-        _cuerpo.Children.Add(Fila("De serie", "El de todos los servicios que no tengan uno propio.", new Border()));
+        serie.Children.Add(Vista(_config.Personaje));
+        serie.Children.Add(new TextBlock { Text = "De serie", Style = (Style)FindResource("Titulo"), VerticalAlignment = VerticalAlignment.Center });
         _cuerpo.Children.Add(serie);
+        _cuerpo.Children.Add(Nota("El de todos los servicios que no tengan uno propio."));
+        _cuerpo.Children.Add(Personajes(_config.Personaje, v => { _config.Personaje = v; Cambio(); Armar(); }, "Personaje de serie", conIgual: false));
         foreach (var p in _catalogo.Todos)
         {
             var propio = _config.Personajes.GetValueOrDefault(p.Id, "");
-            var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
-            fila.Children.Add(Vista(_config.PersonajeDe(p.Id)));
-            var textos = new StackPanel { Width = 120, VerticalAlignment = VerticalAlignment.Center };
-            textos.Children.Add(new TextBlock { Text = p.Nombre, Style = (Style)FindResource("Titulo") });
-            fila.Children.Add(textos);
+            var cab = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0) };
+            cab.Children.Add(Vista(_config.PersonajeDe(p.Id)));
+            cab.Children.Add(new TextBlock { Text = p.Nombre, Style = (Style)FindResource("Titulo"), VerticalAlignment = VerticalAlignment.Center });
+            _cuerpo.Children.Add(cab);
             var id = p.Id;
-            fila.Children.Add(Segmentos([("", "Igual"), .. OpcionesPersonaje], propio, v =>
+            _cuerpo.Children.Add(Personajes(propio, v =>
             {
                 if (v == "") _config.Personajes.Remove(id); else _config.Personajes[id] = v;
                 Cambio();
                 Armar();
-            }, $"Personaje de {p.Nombre}"));
-            _cuerpo.Children.Add(fila);
+            }, $"Personaje de {p.Nombre}", conIgual: true));
         }
 
         _cuerpo.Children.Add(Seccion("Proveedores"));

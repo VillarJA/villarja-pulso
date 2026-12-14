@@ -1,10 +1,11 @@
 # Propuestas: personajes nuevos y ajustes
 
-> **Estado:** propuesta (13-dic-2026) — Edwin decide qué se hace
+> **Estado:** decidido el 13-dic-2026 — Edwin pidió incluir los personajes de las marcas, la Vela y el
+> Reloj (ver `docs/marca/personaje.md`, «Personajes añadidos»). Los ajustes siguen como propuesta.
 
 ## Personajes de las marcas (Clawd de Claude Code, la mascota de Codex/OpenAI)
 
-**No se integran.** Clawd (el muñequito naranja de píxeles del arranque de Claude Code) es de
+**Recomendación inicial: no integrarlos** (Edwin decidió incluirlos como uso interno; ver la ficha). Clawd (el muñequito naranja de píxeles del arranque de Claude Code) es de
 Anthropic, y las mascotas de Codex/OpenAI son de OpenAI. Redibujarlos sería copiar personajes
 ajenos con marca registrada, aunque sea para uso interno, y la propia regla del estudio lo prohíbe
 (`video-studio/references/animacion-2d.md`: «Clawd nunca sale en un entregable»). Codex tiene una

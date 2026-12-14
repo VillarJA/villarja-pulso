@@ -1,6 +1,22 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 13-dic-2026, 22:00 (Claude Code, Opus 5.5)
+> Última sesión: 13-dic-2026, 22:40 (Claude Code, Opus 5.5)
+
+## Estado al 13-dic-2026, 22:40 (versión 0.5)
+
+- **14 personajes**, uno de serie y uno propio por servicio (Ajustes):
+  - Villar JA: Gota, **Vela** (cera y llama bajan), **Reloj de arena** (arena roja = lo que queda),
+    Pulso, Bit. Vela y Reloj: Blender (`sprites.py`), 11 niveles, ojos en vector.
+  - **Clawd** (Anthropic): dibujado en píxeles en código (`PersonajeClawd.cs`) con la forma y los
+    colores del SVG de Clawd que trae Claude Code. Se vacía de arriba abajo, ojos por ánimo, se
+    agacha, brazos arriba mientras gasta (3 fps).
+  - **8 mascotas oficiales de Codex** (OpenAI): `PersonajeCodex.cs` lee su hoja v1 (1536×1872,
+    celdas 192×208); pose por ánimo, «trabajando» en bucle mientras gasta (8 fps), salto al volver.
+    Se descargan de `persistent.oaistatic.com/codex/pets/v1` al elegirlas (Edwin aprobó descargar
+    las 8, ~6,5 MB); copia local en `arte/salida/mascotas-codex` (no versionada),
+    `scripts/copiar-mascotas.ps1`.
+  - **Uso interno** para Clawd y Codex (regla en `docs/marca/personaje.md`).
+- Comprobado con capturas: Clawd, Codex, Dewey, Vela y Reloj en Dúo y Lista, a 58 % y a 4 %.
 
 ## Estado al 13-dic-2026, 22:00 (versión 0.4 instalada)
 

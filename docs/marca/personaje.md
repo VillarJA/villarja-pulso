@@ -14,6 +14,29 @@ Direcciones y razonamiento: `docs/diseno/personaje/direcciones.md`.
 | Pulso | Alternativo | `app/Pulso/Assets/personajes/pulso/fresco.png` | ídem |
 | Bit | Alternativo | `app/Pulso/Assets/personajes/bit/fresco.png` | ídem |
 
+## Personajes añadidos (13-dic-2026)
+
+Edwin: «Igual incluye los personajes de las marcas» y «Y sí a la vela y al reloj, estos personajes
+están vivos».
+
+| Personaje | Grupo | Cómo muestra lo que queda | De dónde sale |
+|---|---|---|---|
+| **Vela** | Villar JA | La cera baja y la llama se achica; a 0, apagada | Blender (`sprites.py`, `vela`), 11 niveles, ojos en vector |
+| **Reloj de arena** | Villar JA | La arena roja de arriba es lo que queda; abajo, lo usado | Blender (`sprites.py`, `reloj`), 11 niveles, ojos en el marco |
+| **Clawd** | Claude (Anthropic) | El cuerpo se vacía de arriba abajo; ojos según el ánimo; se agacha al cansarse; brazos arriba mientras gasta | Dibujado en píxeles en código (`PersonajeClawd.cs`) con la forma y los colores del dibujo de Clawd que trae Claude Code (`#D77757`, ojos `#141414`) |
+| **Codex, Dewey, Fireball, Rocky, Seedy, Stacky, BSOD, Null Signal** | Codex (OpenAI) | Pose por ánimo (reposo, revisando, esperando, fallo); «trabajando» mientras gasta; salto al volver | Las hojas oficiales de Codex (`persistent.oaistatic.com/codex/pets/v1`), descargadas la primera vez que se eligen a `%LOCALAPPDATA%\VillarJA\Pulso\mascotas` |
+
+### Regla de uso de Clawd y de las mascotas de Codex
+
+Son personajes de **Anthropic** y de **OpenAI**. En Pulso son de **uso interno** (el widget de
+Edwin, en su equipo):
+
+- **Nunca** en nada publicado ni entregado: ni capturas para redes, ni web, ni material de clientes,
+  ni el kit de marca. Para eso están Gota, Vela, Reloj, Pulso y Bit.
+- Las imágenes de Codex **no se guardan en el repo**: se descargan del mismo sitio que Codex.
+- Clawd no se copia como imagen: se dibuja en código y no se distribuye fuera del repo privado.
+- Si Pulso se compartiera fuera de Villar JA, estos personajes se quitan antes.
+
 ## Rasgos fijos
 
 - **Gota:** gota de vidrio carbón (`#1F1F21` al 38 % de opacidad, capa de barniz), punta cónica,
