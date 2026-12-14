@@ -53,7 +53,8 @@ Claude Code, Codex y otros servicios. Premium y de consumo mínimo. Uso: `README
    `statusline.mjs` (ruta sin `LOCALAPPDATA`), `explorer.exe`/`cmd` → `open`/`xdg-open`/`sh`,
    `instalar.sh`. Mac: firma y notarización (cuenta de Apple Developer) o permitirla a mano.
    Antes de empezar: ¿hay un Mac para probar? ¿Linux con X11 o Wayland? ~2-3 sesiones.
-7. PR VillarJA/villarja-skills#82 (ruta de mascotas en el estudio): pendiente de revisión y fusión.
+7. ~~PR VillarJA/villarja-skills#82~~ (ruta de mascotas en el estudio): fusionado el 13-dic-2026
+   (`dcbda2c`), junto con #66; ramas viejas borradas.
 
 ## Siguiente paso
 
