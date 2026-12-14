@@ -55,10 +55,12 @@ public partial class MainWindow : Window
         if (Captura.Tamano is { } tam) _config.Tamano = tam;
         _catalogo = new Catalogo(_config, _historial);
 
-        Topmost = _config.SiempreVisible;
+        Topmost = _config.Posicion == "encima" || Captura.Activa;
         AplicarOpacidad();
         AplicarTamano();
         Loaded += (_, _) => Colocar();
+        // Despues de Colocar: al fondo (modo «detras») o encima.
+        Loaded += (_, _) => IniciarPosicion();
         SourceInitialized += (_, _) => IniciarAtajo();
         IniciarPantallaCompleta();
         LocationChanged += (_, _) => { if (!Captura.Activa) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
@@ -87,7 +89,7 @@ public partial class MainWindow : Window
         _bandeja = new Forms.NotifyIcon { Icon = CargarIcono(), Text = "Villar JA Pulso", Visible = true };
         _bandeja.MouseUp += (_, e) =>
         {
-            if (e.Button == Forms.MouseButtons.Left) { Show(); Activate(); }
+            if (e.Button == Forms.MouseButtons.Left) Asomar(activar: true);
             else if (e.Button == Forms.MouseButtons.Right) { Activate(); ContextMenu!.IsOpen = true; }
         };
         // --activo: simula uso subiendo (para medir el consumo mientras respiran).
@@ -138,7 +140,7 @@ public partial class MainWindow : Window
     /// <summary>Aplica un cambio de Ajustes: vista, transparencia, siempre visible, personajes…</summary>
     internal void AplicarConfig()
     {
-        Topmost = _config.SiempreVisible;
+        AplicarPosicion();
         AplicarOpacidad();
         AplicarTamano();
         AplicarAtajo();
@@ -398,7 +400,11 @@ public partial class MainWindow : Window
             Aviso.Volvio => ($"{p.Nombre} ya volvió", $"Queda {Math.Round(queda)} %."),
             _ => (null, null),
         };
-        if (titulo is not null && texto is not null) _bandeja.ShowBalloonTip(6000, titulo, texto, Forms.ToolTipIcon.None);
+        if (titulo is not null && texto is not null)
+        {
+            _bandeja.ShowBalloonTip(6000, titulo, texto, Forms.ToolTipIcon.None);
+            Asomar(activar: false); // si esta detras, se asoma para que se vea (sin robar el foco)
+        }
         // Al volver, el muñeco de ese servicio salta (si su personaje sabe).
         if (Avisos.Que(antes, queda, _config.Umbral) == Aviso.Volvio)
             foreach (var t in _tarjetas) if (t.Proveedor.Id == p.Id) t.Muneco?.Celebrar();
@@ -432,6 +438,7 @@ public partial class MainWindow : Window
         "vista" => _config.Vista,
         "medida" => _config.Medida,
         "personaje" => _config.Personaje,
+        "posicion" => _config.Posicion,
         _ => "",
     };
 
@@ -481,9 +488,18 @@ public partial class MainWindow : Window
         menu.Items.Add(verHistorial);
 
         menu.Items.Add(new Separator());
-        var siempre = new MenuItem { Header = "Siempre visible", IsCheckable = true, Tag = "si:siempre" };
-        siempre.Click += (_, _) => { _config.SiempreVisible = siempre.IsChecked; Topmost = siempre.IsChecked; _config.Guardar(); };
-        menu.Items.Add(siempre);
+        var posicion = new MenuItem { Header = "Posición" };
+        foreach (var (id, texto) in new[] { ("detras", "Detrás de las ventanas"), ("encima", "Encima de todo") })
+        {
+            var item = new MenuItem { Header = texto, IsCheckable = true, Tag = "posicion:" + id };
+            item.Click += (_, _) => { _config.Posicion = id; _config.Guardar(); AplicarPosicion(); };
+            posicion.Items.Add(item);
+        }
+        posicion.Items.Add(new Separator());
+        var apartarse = new MenuItem { Header = "Apartarse al pasar el ratón (Ctrl para usarlo)", IsCheckable = true, Tag = "si:apartarse" };
+        apartarse.Click += (_, _) => { _config.Apartarse = apartarse.IsChecked; _config.Guardar(); };
+        posicion.Items.Add(apartarse);
+        menu.Items.Add(posicion);
         var inicio = new MenuItem { Header = "Iniciar con Windows", IsCheckable = true, Tag = "si:inicio" };
         // En una captura no se toca el arranque de Windows (revision de Codex, A2).
         inicio.Click += (_, _) => { if (!Captura.Activa) Inicio.ConWindows = inicio.IsChecked; };
@@ -536,7 +552,7 @@ public partial class MainWindow : Window
                 var (grupo, id) = (tag[..tag.IndexOf(':')], tag[(tag.IndexOf(':') + 1)..]);
                 m.IsChecked = grupo switch
                 {
-                    "si" => id switch { "sonda" => _config.SondaClaude, "siempre" => _config.SiempreVisible, "inicio" => Inicio.ConWindows, _ => false },
+                    "si" => id switch { "sonda" => _config.SondaClaude, "apartarse" => _config.Apartarse, "inicio" => Inicio.ConWindows, _ => false },
                     _ => Actual(grupo) == id,
                 };
             }

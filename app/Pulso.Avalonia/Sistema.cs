@@ -25,6 +25,10 @@ public interface ISistema
     void QuitarAtajo(Window w);
     void Avisar(string titulo, string texto);
     void AbrirCarpeta(string ruta);
+    /// <summary>Al fondo de las demas ventanas (Posicion «detras»). Donde no se sabe, nada: queda como ventana normal.</summary>
+    void AlFondo(Window w) { }
+    /// <summary>Delante de las ventanas normales sin quedarse fijo encima (y sin robar el foco).</summary>
+    void Asomar(Window w) { }
 
     public static ISistema Actual { get; } =
         OperatingSystem.IsWindows() ? new SistemaWindows() :
@@ -72,6 +76,17 @@ sealed class SistemaWindows : ISistema
     // 2: ocupado a pantalla completa, 3: Direct3D, 4: presentacion.
     public bool PantallaCompleta() => SHQueryUserNotificationState(out var e) == 0 && e is 2 or 3 or 4;
 
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr despues, int x, int y, int cx, int cy, uint flags);
+    const uint Quieto = 0x1 | 0x2 | 0x10 | 0x200; // NOSIZE | NOMOVE | NOACTIVATE | NOOWNERZORDER
+    static IntPtr Hwnd(Window w) => w.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+    public void AlFondo(Window w) { var h = Hwnd(w); if (h != IntPtr.Zero) SetWindowPos(h, new IntPtr(1), 0, 0, 0, 0, Quieto); }
+    public void Asomar(Window w)
+    {
+        var h = Hwnd(w);
+        if (h == IntPtr.Zero) return;
+        SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, Quieto); // topmost y en seguida no
+        SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, Quieto);
+    }
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd, int id, uint mods, uint vk);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hwnd, int id);
     const int IdAtajo = 0x5055;

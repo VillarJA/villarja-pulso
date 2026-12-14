@@ -41,6 +41,9 @@ motion:
 3. **Una gota por servicio**: cada servicio con su personaje y su ventana; nunca se reparte.
 4. **Nada se anima en reposo**: el movimiento significa «está gastando».
 5. **Rojo = aviso** (queda ≤ umbral, error, proyección) y la cuña de la marca. Nada más.
+6. **No tapa el trabajo**: de serie vive detrás de las ventanas y se asoma cuando se le llama (atajo,
+   bandeja) o cuando hay un aviso; vuelve atrás solo. «Encima de todo» es una opción, no la regla
+   (`docs/diseno/posicion.md`).
 
 ## Vistas
 
@@ -93,7 +96,8 @@ historial vacío. Notificaciones de Windows solo en los cruces (umbral, agotado,
 ## Motion
 
 Ver frontmatter. Si Windows tiene las animaciones desactivadas (`ClientAreaAnimation`), nada se
-mueve. Coste medido: reposo ≤ 1 % de un núcleo; gastando ~6 %.
+mueve. Coste medido: reposo ≤ 1 % de un núcleo; respirando ~3 % (la gota solo se redibuja cada medio
+píxel de pantalla, 0.8.2).
 
 ## Accesibilidad
 

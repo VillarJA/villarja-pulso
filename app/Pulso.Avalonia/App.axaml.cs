@@ -52,7 +52,7 @@ public partial class App : Application
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(salir);
         var t = new TrayIcon { Icon = new WindowIcon(s), ToolTipText = "Villar JA Pulso", Menu = menu, IsVisible = true };
-        t.Clicked += (_, _) => { w.Show(); w.Activate(); };
+        t.Clicked += (_, _) => w.Asomar(activar: true);
         TrayIcon.SetIcons(Current!, [t]);
         return t;
     }

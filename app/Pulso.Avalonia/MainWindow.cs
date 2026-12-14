@@ -102,10 +102,13 @@ public sealed class MainWindow : Window
         Content = _escala;
         _sombra = sombra;
 
-        Topmost = _config.SiempreVisible;
+        Topmost = _config.Posicion == "encima" || Captura.Activa;
         AplicarOpacidad();
         AplicarTamano();
-        Opened += (_, _) => { Colocar(); IniciarAtajo(); };
+        Opened += (_, _) => { Colocar(); IniciarAtajo(); AlFondo(); };
+        // Detras (de serie): al usar otra ventana vuelve al fondo; un aviso lo asoma 10 s.
+        Deactivated += (_, _) => { _asomado = false; AlFondo(); };
+        _asomo.Tick += (_, _) => { _asomo.Stop(); if (!IsActive) { _asomado = false; AlFondo(); } };
         // Alt+F4 o el sistema cierran la ventana: con ShutdownMode.OnExplicitShutdown la app seguiria
         // viva sin ventana. Se cancela ese cierre y se sale por Cerrar (revision de Codex, B4).
         Closing += (_, e) => { if (_cerrando) return; e.Cancel = true; Avalonia.Threading.Dispatcher.UIThread.Post(Cerrar); };
@@ -395,7 +398,7 @@ public sealed class MainWindow : Window
             Aviso.Volvio => ($"{p.Nombre} ya volvió", $"Queda {Math.Round(queda)} %."),
             _ => (null, null),
         };
-        if (titulo is not null && texto is not null) _sistema.Avisar(titulo, texto);
+        if (titulo is not null && texto is not null) { _sistema.Avisar(titulo, texto); Asomar(activar: false); }
         if (aviso == Aviso.Volvio) foreach (var t in _tarjetas) if (t.Proveedor.Id == p.Id) t.Muneco?.Celebrar();
     }
 
@@ -448,6 +451,7 @@ public sealed class MainWindow : Window
         if (_proyeccionAvisada.TryGetValue(id, out var ya) && ya == r) return;
         _proyeccionAvisada[id] = r;
         _sistema.Avisar($"{nombre}: a este ritmo, sin margen a las {cuando.ToLocalTime():HH:mm}", $"Se renueva a las {r.ToLocalTime():HH:mm}. Baja el ritmo o pasa al otro servicio.");
+        Asomar(activar: false);
     }
 
     // ---------- pantalla completa y atajo ----------
@@ -456,7 +460,7 @@ public sealed class MainWindow : Window
     {
         var llena = _config.OcultarPantallaCompleta && _sistema.PantallaCompleta();
         if (llena && IsVisible && !_ocultoPorPantalla) { _ocultoPorPantalla = true; Hide(); }
-        else if (!llena && _ocultoPorPantalla) { _ocultoPorPantalla = false; Show(); }
+        else if (!llena && _ocultoPorPantalla) { _ocultoPorPantalla = false; Show(); AlFondo(); }
     }
 
     void IniciarAtajo()
@@ -466,11 +470,44 @@ public sealed class MainWindow : Window
         if (!_atajoRegistrado) Registro.Escribir("atajo", $"Ctrl+Alt+P no disponible en {_sistema.Nombre}");
     }
 
+    /// <summary>Ctrl+Alt+P: si esta oculto o detras, se asoma; si ya esta delante, se oculta.</summary>
     internal void MostrarUOcultar()
     {
         _ocultoPorPantalla = false;
-        if (IsVisible) Hide();
-        else { Show(); Activate(); }
+        if (IsVisible && (IsActive || !Detras)) Hide();
+        else Asomar(activar: true);
+    }
+
+    // ---------- posicion respecto a las demas ventanas (docs/diseno/posicion.md) ----------
+
+    readonly DispatcherTimer _asomo = new() { Interval = TimeSpan.FromSeconds(10) };
+    bool _asomado;
+    bool Detras => _config.Posicion == "detras" && !Captura.Activa;
+
+    void AplicarPosicion()
+    {
+        _asomo.Stop();
+        _asomado = false;
+        Topmost = !Detras;
+        AlFondo();
+    }
+
+    void AlFondo() { if (Detras && !_asomado && !IsActive) _sistema.AlFondo(this); }
+
+    /// <summary>Delante: con «activar» (atajo, bandeja) toma el foco; sin el (aviso), 10 s y vuelve.</summary>
+    internal void Asomar(bool activar)
+    {
+        if (Captura.Activa) return;
+        _ocultoPorPantalla = false;
+        if (!IsVisible) Show();
+        if (Detras)
+        {
+            _asomado = true;
+            _sistema.Asomar(this);
+            // Si no se usa (o Windows no le dio el foco), a los 10 s vuelve atras.
+            _asomo.Stop(); _asomo.Start();
+        }
+        if (activar) Activate();
     }
 
     // ---------- menu ----------
@@ -521,8 +558,10 @@ public sealed class MainWindow : Window
             () => { _config.SondaClaude = !_config.SondaClaude; Guardar(); }, radio: false));
 
         menu.Items.Add(new Separator());
-        menu.Items.Add(Opcion("Siempre visible", () => _config.SiempreVisible,
-            () => { _config.SiempreVisible = !_config.SiempreVisible; Topmost = _config.SiempreVisible; Guardar(); }, radio: false));
+        var posicion = new MenuItem { Header = "Posición" };
+        posicion.Items.Add(Opcion("Detrás de las ventanas", () => _config.Posicion == "detras", () => { _config.Posicion = "detras"; Guardar(); AplicarPosicion(); }));
+        posicion.Items.Add(Opcion("Encima de todo", () => _config.Posicion == "encima", () => { _config.Posicion = "encima"; Guardar(); AplicarPosicion(); }));
+        menu.Items.Add(posicion);
         menu.Items.Add(Opcion(_sistema.TextoInicio, () => _sistema.IniciaConSistema,
             () => { if (Captura.Activa) return; try { _sistema.IniciaConSistema = !_sistema.IniciaConSistema; } catch (Exception e) { Registro.Escribir("inicio", e); } }, radio: false));
 

@@ -110,7 +110,10 @@ quitar historial y ajustes). Quita la línea de estado solo si es la de Pulso.
 - **Ratón**: arrastrar mueve; **doble clic** alterna con «Solo el muñeco»; **clic derecho** abre el
   menú (vista, cómo medir, personaje, proveedores, sonda, Ajustes…, Historial…, actualizar, siempre
   visible, iniciar con Windows, ocultar, salir). El icono de la bandeja abre lo mismo.
-- **Teclado**: `Ctrl+Alt+P` muestra u oculta el widget desde cualquier app.
+- **No tapa tu trabajo**: de serie vive **detrás de las ventanas** (se ve en el escritorio y en los
+  huecos). Se asoma delante con `Ctrl+Alt+P`, el icono de la bandeja o cuando salta un aviso, y
+  vuelve atrás al usar otra ventana. Si lo prefieres encima de todo: clic derecho → Posición.
+- **Teclado**: `Ctrl+Alt+P` lo trae delante (o lo oculta si ya está delante) desde cualquier app.
 
 ## Ajustes
 
@@ -125,7 +128,7 @@ Clic derecho → **Ajustes…** Todo se aplica al momento.
 | Avisos | Notificaciones; umbral 20/30/40 % (también donde la barra pasa a rojo); proyección de agotamiento | Sí · 30 % · Sí |
 | Sonda de Claude | Encendida; como mucho una cada 5/10/15/30 min | Sí · 5 min |
 | Comodidad | Tamaño 80/100/125/150 %; ocultar en pantalla completa; atajo Ctrl+Alt+P | 100 % · Sí · Sí |
-| Panel | Transparencia (opaco, medio, vidrio); siempre visible; iniciar con Windows | Opaco · Sí · No |
+| Panel | Transparencia (opaco, medio, vidrio); posición (detrás de las ventanas o encima de todo); apartarse al pasar el ratón; iniciar con Windows | Opaco · Detrás · No · No |
 | Historial | Borrar (pide confirmación en el mismo botón) | 90 días |
 
 La configuración vive en `%APPDATA%\VillarJA\Pulso\config.json`.
@@ -203,7 +206,7 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 | `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, proyección, configuración (`net11.0`, sin WPF, multiplataforma) |
 | `app/Pulso` | Widget WPF (`net11.0-windows`): vistas, `Muneco`, `Medidor`, personajes, Ajustes, Historial |
 | `app/Pulso.Avalonia` | La misma interfaz en Avalonia (`net11.0`), **experimental**, para Linux y macOS ([plan](docs/multiplataforma.md)) |
-| `tests/Pulso.Pruebas` | 88 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `tests/Pulso.Pruebas` | 93 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
 | `arte/blender` | `sprites.py`: `blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota\|vela\|reloj\|pulso\|bit]` |
 | `scripts` | Instalar, desinstalar, línea de estado, estado, consumo, mediciones, estrés |
 | `docs` | Diseño, proveedores, personajes, seguridad, multiplataforma, relevo |

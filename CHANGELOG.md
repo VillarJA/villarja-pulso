@@ -2,6 +2,16 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.9.0 — 14-dic
+
+- **Ya no tapa el trabajo**: nuevo ajuste **Posición**. De serie, **detrás de las ventanas** (como
+  los widgets de macOS y el «On desktop» de Rainmeter): nunca tapa una ventana, y se asoma delante
+  con Ctrl+Alt+P, el icono de la bandeja o un aviso, sin robar el foco; vuelve atrás al usar otra
+  ventana o a los 10 s. «Encima de todo» queda como opción. Sustituye a «Siempre visible».
+- **Apartarse al pasar el ratón** (opcional): cuando está delante, casi transparente y los clics
+  pasan a la ventana de abajo; con Ctrl se usa.
+- Al abrirse ya no toma el foco. Decisión y fuentes en `docs/diseno/posicion.md`. 93 pruebas.
+
 ## 0.8.2 — 14-dic
 
 - **La WPF respira con un tercio del coste**: el mismo dibujo por medio píxel que Avalonia (un tic a

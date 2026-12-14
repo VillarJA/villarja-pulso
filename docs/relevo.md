@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.8.2** en el repo (instalada: 0.7.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.9.0** en el repo (instalada: 0.9.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 88 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 93 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -81,6 +81,11 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   Control activo sin respirar: 1,9 %. Tabla en `docs/multiplataforma.md`.
 - `instalar.ps1` ya no revienta si `dotnet` no está en el PATH (lo busca en `DOTNET_ROOT` y
   `Program Files`; si falta, avisa con el comando de `winget`). Probado en los tres casos.
+- **0.9.0**: Posición. De serie **detrás de las ventanas** (no tapa el trabajo; se asoma con
+  Ctrl+Alt+P, la bandeja o un aviso y vuelve atrás solo), «Encima de todo» como opción, y
+  «Apartarse al pasar el ratón» opcional (solo WPF). Investigación y decisión con Edwin en
+  `docs/diseno/posicion.md`; probado en el escritorio con una instancia aislada. Pendiente:
+  «Acoplado a un borde» (appbar) y apartarse en Avalonia.
 - **0.8.2**: la WPF respira con el mismo dibujo por medio píxel: 3,1 % de un núcleo respirando
   (antes 8,6 %); Avalonia, en la misma medición, 6,0 %. Comprobado con una grabación que respira.
 - Auditoría de seguridad y revisión de código de la interfaz Avalonia, hechas por Codex
@@ -90,8 +95,9 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Pendiente
 
-1. **Instalar 0.8.2** en el equipo de Edwin (`scripts\instalar.ps1`; la instalada es 0.7) y, si
-   se quiere, publicar la Release (`v0.8.2`).
+1. **Publicar la Release `v0.9.0`** si se quiere que otros la tengan (etiqueta en `main`). Instalada
+   ya en el equipo de Edwin el 14-dic. Ver unos días si «Detrás» le funciona en el día a día.
+   Pendiente de diseño: «Acoplado a un borde» (appbar) y apartarse en Avalonia.
 2. **Ajustes e Historial en Avalonia** (las dos ventanas; ~1 sesión).
 3. **Linux**: probar en GitHub Codespaces con escritorio (`desktop-lite`); pruebas sin pantalla con
    `Avalonia.Headless.XUnit` y capturas en la CI. Después, `instalar.sh` y zip `linux-x64`.
@@ -102,7 +108,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Siguiente paso
 
-Instalar 0.8.2; después, Ajustes e Historial en Avalonia.
+Probar «Detrás» en el día a día; después, Ajustes e Historial en Avalonia o el modo acoplado.
 
 ## Historia corta
 

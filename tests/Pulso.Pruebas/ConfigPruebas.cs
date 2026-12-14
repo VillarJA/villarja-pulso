@@ -22,6 +22,31 @@ public sealed class ConfigPruebas : IDisposable
     }
 
     [Fact]
+    public void DeSerieDetrasYSinApartarse()
+    {
+        // docs/diseno/posicion.md: detras de las ventanas, aunque la config vieja dijera SiempreVisible.
+        Directory.CreateDirectory(_carpeta);
+        File.WriteAllText(Path.Combine(_carpeta, "config.json"), """{"SiempreVisible":true}""");
+        var c = Config.Cargar();
+        Assert.Equal("detras", c.Posicion);
+        Assert.False(c.Apartarse);
+    }
+
+    [Theory]
+    [InlineData("encima", "encima")]
+    [InlineData("detras", "detras")]
+    [InlineData("arriba", "detras")]
+    [InlineData("", "detras")]
+    public void PosicionValida(string guardada, string esperada)
+    {
+        Directory.CreateDirectory(_carpeta);
+        File.WriteAllText(Path.Combine(_carpeta, "config.json"), $$"""{"Posicion":"{{guardada}}","Apartarse":true}""");
+        var c = Config.Cargar();
+        Assert.Equal(esperada, c.Posicion);
+        Assert.True(c.Apartarse);
+    }
+
+    [Fact]
     public void MigraSoloMunecoDeLaVersionAnterior()
     {
         Directory.CreateDirectory(_carpeta);

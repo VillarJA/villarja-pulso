@@ -114,7 +114,7 @@ Lo que no cambia: Claude se lee con la línea de estado y la sonda (`claude -p`)
 
 | Nivel | Qué | Dónde | Coste |
 |---|---|---|---|
-| 1. Núcleo | `dotnet test --project tests/Pulso.Pruebas` (88 pruebas, incluidas las de seguridad y procesos) | Linux en cada PR; **los tres** con *Run workflow* en Actions | Linux ×1; Windows ×2 y macOS ×10 solo a mano |
+| 1. Núcleo | `dotnet test --project tests/Pulso.Pruebas` (93 pruebas, incluidas las de seguridad y procesos) | Linux en cada PR; **los tres** con *Run workflow* en Actions | Linux ×1; Windows ×2 y macOS ×10 solo a mano |
 | 2. Interfaz sin pantalla | `Avalonia.Headless.XUnit` (12.2): abrir cada vista, cambiar medida y personaje, comprobar textos y que cifra, barra y personaje no se contradicen; capturas con `--captura` renderizadas sin ventana | Los tres sistemas en CI (mismo flujo) | Igual que el 1 |
 | 3. Capturas comparadas | `Pulso --captura x.png --vista … --personaje …` en cada sistema y comparación con las de referencia (diferencia de píxeles con tolerancia por las fuentes) | CI, como artefacto del job | Igual |
 | 4. Integración del sistema | Bandeja, avisos, inicio con el sistema, atajo, pantalla completa, línea de estado real | **A mano**, con la lista de abajo | — |

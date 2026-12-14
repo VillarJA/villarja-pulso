@@ -20,7 +20,14 @@ public sealed class Config
     public string VistaAnterior { get; set; } = "duo";
     /// <summary>queda, usado o servicio (cada uno como en su propia app).</summary>
     public string Medida { get; set; } = "queda";
-    public bool SiempreVisible { get; set; } = true;
+    /// <summary>
+    /// detras (de serie): al fondo, nunca tapa una ventana; se asoma con el atajo, la bandeja o un
+    /// aviso. encima: por encima de todo. Sustituye a «SiempreVisible» (0.9).
+    /// </summary>
+    public string Posicion { get; set; } = "detras";
+    public static readonly string[] Posiciones = ["detras", "encima"];
+    /// <summary>Delante y con el raton encima: casi transparente y los clics atraviesan (Ctrl para usarlo).</summary>
+    public bool Apartarse { get; set; }
     /// <summary>Aviso (rojo y notificacion) cuando lo que queda baja de este %.</summary>
     public int Umbral { get; set; } = 30;
     /// <summary>Notificacion de Windows al cruzar el umbral, al agotarse y al volver.</summary>
@@ -83,6 +90,7 @@ public sealed class Config
         if (c.Opacidad is not ("opaco" or "medio" or "vidrio")) c.Opacidad = "opaco";
         c.Umbral = Math.Clamp(c.Umbral, 5, 60);
         if (c.Tamano is not (80 or 100 or 125 or 150)) c.Tamano = 100;
+        if (Array.IndexOf(Posiciones, c.Posicion) < 0) c.Posicion = "detras";
         c.MinutosSonda = Math.Clamp(c.MinutosSonda, 1, 60);
         // Va en la linea de comandos de la sonda: solo un nombre de modelo, nunca otra cosa.
         if (!ModeloValido(c.ModeloSonda)) c.ModeloSonda = "sonnet";

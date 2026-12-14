@@ -57,6 +57,7 @@ public partial class MainWindow
         _proyeccionAvisada[id] = r;
         _bandeja.ShowBalloonTip(6000, $"{nombre}: a este ritmo, sin margen a las {cuando.ToLocalTime():HH:mm}",
             $"Se renueva a las {r.ToLocalTime():HH:mm}. Baja el ritmo o pasa al otro servicio.", Forms.ToolTipIcon.None);
+        Asomar(activar: false);
     }
 
     // ---------- pantalla completa ----------
@@ -79,7 +80,7 @@ public partial class MainWindow
     {
         var llena = _config.OcultarPantallaCompleta && SHQueryUserNotificationState(out var e) == 0 && e is 2 or 3 or 4;
         if (llena && IsVisible && !_ocultoPorPantalla) { _ocultoPorPantalla = true; Hide(); }
-        else if (!llena && _ocultoPorPantalla) { _ocultoPorPantalla = false; Show(); }
+        else if (!llena && _ocultoPorPantalla) { _ocultoPorPantalla = false; Show(); AlFondo(); }
     }
 
     // ---------- tamaño ----------
@@ -125,10 +126,11 @@ public partial class MainWindow
 
     internal bool AtajoOcupado => _config.Atajo && !_atajoRegistrado;
 
+    /// <summary>Ctrl+Alt+P: si esta oculto o detras, se asoma; si ya esta delante, se oculta.</summary>
     void MostrarUOcultar()
     {
         _ocultoPorPantalla = false;
-        if (IsVisible) Hide();
-        else { Show(); Activate(); }
+        if (IsVisible && (EnPrimerPlano || !Detras)) Hide();
+        else Asomar(activar: true);
     }
 }

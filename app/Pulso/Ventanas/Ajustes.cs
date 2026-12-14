@@ -217,8 +217,16 @@ public sealed class Ajustes : Window
         _cuerpo.Children.Add(new TextBlock { Text = "Transparencia", Style = (Style)FindResource("Titulo") });
         _cuerpo.Children.Add(Segmentos([("opaco", "Opaco"), ("medio", "Medio"), ("vidrio", "Vidrio")], _config.Opacidad,
             v => { _config.Opacidad = v; Cambio(); }, "Transparencia"));
-        _cuerpo.Children.Add(Fila("Siempre visible", "Por encima de las demás ventanas.",
-            Interruptor(_config.SiempreVisible, "Siempre visible", v => { _config.SiempreVisible = v; Cambio(); })));
+        _cuerpo.Children.Add(new TextBlock { Text = "Posición", Style = (Style)FindResource("Titulo") });
+        _cuerpo.Children.Add(Segmentos([("detras", "Detrás de las ventanas"), ("encima", "Encima de todo")], _config.Posicion,
+            v => { _config.Posicion = v; Cambio(); }, "Posición"));
+        _cuerpo.Children.Add(new TextBlock
+        {
+            Text = "Detrás no tapa nada: se asoma con Ctrl+Alt+P, el icono de la bandeja o un aviso, y vuelve atrás al usar otra ventana.",
+            Style = (Style)FindResource("Nota"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8),
+        });
+        _cuerpo.Children.Add(Fila("Apartarse al pasar el ratón", "Cuando está delante: casi transparente y los clics pasan a la ventana de abajo. Mantén Ctrl para usarlo.",
+            Interruptor(_config.Apartarse, "Apartarse al pasar el ratón", v => { _config.Apartarse = v; Cambio(); })));
         _cuerpo.Children.Add(Fila("Iniciar con Windows", null,
             Interruptor(Inicio.ConWindows, "Iniciar con Windows", v => Inicio.ConWindows = v)));
 

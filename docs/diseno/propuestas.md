@@ -42,7 +42,7 @@ iniciar con Windows, borrar historial.
 | **Ocultar en pantalla completa** | Que no tape juegos, vídeos ni presentaciones | Ninguno | **Sí** |
 | **Tamaño** (80–150 %) | Pantallas grandes o pequeñas | Ninguno | **Sí** |
 | Atajo de teclado global | Mostrar u ocultar (p. ej. Ctrl+Alt+P) | Ninguno | Sí |
-| Clic a través | El widget no captura el ratón (se mueve con la tecla Alt) | Ninguno | Quizá |
+| Clic a través | Hecho en 0.9 como «Apartarse al pasar el ratón» (Ctrl para usarlo); ver `posicion.md` | Ninguno | Hecho |
 | Anclar a una esquina | Que vuelva a su esquina al cambiar de monitor | Ninguno | Quizá |
 | Horario sin avisos | Silenciar notificaciones de noche | Ninguno | Quizá |
 | Sonido al agotarse | Aviso audible | Ninguno | No (molesta) |
