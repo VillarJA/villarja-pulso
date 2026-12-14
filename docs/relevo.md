@@ -51,6 +51,13 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Multiplataforma**: núcleo listo (procesos y rutas en Linux/macOS); plan de la interfaz y de las
   pruebas en `docs/multiplataforma.md`.
 
+Publicado el 14-dic-2026: repo **público**
+(<https://github.com/VillarJA/villarja-pulso>), Release
+[v0.7.0](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.7.0) con zip y SHA-256; CI
+manual en Linux, Windows y macOS en verde; secret scanning con push protection, Dependabot, avisos
+privados y regla en `main` (sin borrar ni forzar push). **leggin2020** (Alex Oller) invitado como
+colaborador: con permiso de escritura, porque en un repo de cuenta personal no hay otro.
+
 ## Pendiente
 
 1. **Instalar la 0.7 en el equipo de Edwin** (`scripts\instalar.ps1`) y medir el consumo en la

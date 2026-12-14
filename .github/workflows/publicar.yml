@@ -30,7 +30,8 @@ jobs:
           Copy-Item scripts/statusline.mjs, scripts/poner-statusline.mjs, scripts/instalar.ps1, scripts/desinstalar.ps1, scripts/estado.ps1 "$salida/scripts/"
           Copy-Item README.md, LICENSE, NOTICE.md, SECURITY.md "$salida/"
           Compress-Archive "$salida/*" "publicado/Pulso-$v-win-x64.zip"
-          (Get-FileHash "publicado/Pulso-$v-win-x64.zip" -Algorithm SHA256).Hash.ToLower() + "  Pulso-$v-win-x64.zip" | Set-Content "publicado/Pulso-$v-win-x64.zip.sha256"
+          $h = (Get-FileHash "publicado/Pulso-$v-win-x64.zip" -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("$PWD/publicado/Pulso-$v-win-x64.zip.sha256", "$h  Pulso-$v-win-x64.zip`n")  # LF: sha256sum -c
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
