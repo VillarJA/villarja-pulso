@@ -5,25 +5,30 @@
   <StackPanel>
     <Grid>
       <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-        <Ellipse x:Name="Punto" Width="6" Height="6" Margin="0,0,7,4" Fill="#5A5A5C" VerticalAlignment="Bottom"/>
-        <TextBlock x:Name="Nombre" FontFamily="{StaticResource Texto}" FontSize="12.5" FontWeight="SemiBold"
+        <Ellipse x:Name="Punto" Width="7" Height="7" Margin="0,0,7,4" Fill="#6F6F6F" VerticalAlignment="Bottom"/>
+        <TextBlock x:Name="Nombre" FontFamily="{StaticResource Texto}" FontSize="13" FontWeight="SemiBold"
                    Foreground="{StaticResource TextoFuerte}" VerticalAlignment="Bottom"/>
       </StackPanel>
-      <TextBlock x:Name="Porcentaje" HorizontalAlignment="Right" FontFamily="{StaticResource Texto}"
-                 FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextoFuerte}"
-                 TextOptions.TextFormattingMode="Display" Text="–"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+        <TextBlock Text="queda " FontSize="12" Foreground="{StaticResource TextoSuave}" VerticalAlignment="Bottom" Margin="0,0,2,4"/>
+        <TextBlock x:Name="Porcentaje" FontFamily="{StaticResource Texto}" FontSize="20" FontWeight="SemiBold"
+                   Foreground="{StaticResource TextoFuerte}" TextOptions.TextFormattingMode="Display" Text="–"/>
+      </StackPanel>
     </Grid>
-    <!-- 5 horas -->
-    <Grid Height="4" Margin="0,5,0,0" ClipToBounds="True">
-      <Border Background="{StaticResource Pista}" CornerRadius="2"/>
-      <Border x:Name="Barra5" HorizontalAlignment="Left" Width="0" CornerRadius="2"/>
+    <!-- Ventana corta (5 h): lo que queda, con la marca de ritmo -->
+    <Grid Height="5" Margin="0,6,0,0">
+      <Border Background="{StaticResource Pista}" CornerRadius="2.5"/>
+      <Border x:Name="Barra" HorizontalAlignment="Left" Width="0" CornerRadius="2.5"/>
+      <Border x:Name="Ritmo" HorizontalAlignment="Left" Width="2" Background="#1A1A1A" BorderBrush="#F5F5F5"
+              BorderThickness="0.5" CornerRadius="1" Visibility="Collapsed"/>
     </Grid>
-    <!-- semana -->
-    <Grid Height="2" Margin="0,4,0,0" ClipToBounds="True">
+    <!-- Semana -->
+    <Grid x:Name="FilaSemana" Height="2" Margin="0,5,0,0">
       <Border Background="{StaticResource Pista}" CornerRadius="1"/>
-      <Border x:Name="BarraSem" HorizontalAlignment="Left" Width="0" CornerRadius="1" Background="#7A7A7C"/>
+      <Border x:Name="BarraSem" HorizontalAlignment="Left" Width="0" CornerRadius="1"/>
     </Grid>
-    <TextBlock x:Name="Detalle" Margin="0,5,0,0" FontFamily="{StaticResource Texto}" FontSize="10.5"
+    <TextBlock x:Name="Detalle" Margin="0,5,0,0" FontFamily="{StaticResource Texto}" FontSize="12"
                Foreground="{StaticResource TextoSuave}" TextTrimming="CharacterEllipsis"/>
+    <TextBlock x:Name="Aviso" Margin="0,2,0,0" FontSize="12" Foreground="#FF8A80" TextWrapping="Wrap" Visibility="Collapsed"/>
   </StackPanel>
 </UserControl>

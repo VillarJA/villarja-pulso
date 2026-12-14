@@ -1,0 +1,52 @@
+using Pulso.Nucleo;
+
+namespace Pulso.Pruebas;
+
+[Collection("rutas")]
+public sealed class ConfigPruebas : IDisposable
+{
+    readonly string _antes = Rutas.Config;
+    readonly string _carpeta = Path.Combine(Path.GetTempPath(), "pulso-config-" + Guid.NewGuid().ToString("N"));
+
+    public ConfigPruebas() => Rutas.Config = _carpeta;
+
+    [Fact]
+    public void SinArchivoVienenLosValoresDeSerie()
+    {
+        var c = Config.Cargar();
+        Assert.Equal("gota", c.Personaje);
+        Assert.Equal("completa", c.Vista);
+        Assert.True(c.SondaClaude);
+        Assert.True(c.Encendido("claude"));
+    }
+
+    [Fact]
+    public void MigraSoloMunecoDeLaVersionAnterior()
+    {
+        Directory.CreateDirectory(_carpeta);
+        File.WriteAllText(Path.Combine(_carpeta, "config.json"), """{"Personaje":"bit","SoloMuneco":true}""");
+        var c = Config.Cargar();
+        Assert.Equal("minima", c.Vista);
+        Assert.Equal("bit", c.Personaje);
+        c.Guardar();
+        Assert.DoesNotContain("SoloMuneco", File.ReadAllText(Path.Combine(_carpeta, "config.json")));
+    }
+
+    [Fact]
+    public void GuardaYCarga()
+    {
+        var c = Config.Cargar();
+        c.Apagados.Add("codex");
+        c.MinutosSonda = 10;
+        c.Guardar();
+        var d = Config.Cargar();
+        Assert.False(d.Encendido("codex"));
+        Assert.Equal(TimeSpan.FromMinutes(10), d.Sonda.Cada);
+    }
+
+    public void Dispose()
+    {
+        Rutas.Config = _antes;
+        if (Directory.Exists(_carpeta)) Directory.Delete(_carpeta, true);
+    }
+}

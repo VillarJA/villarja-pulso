@@ -10,7 +10,7 @@
     <AssemblyName>Pulso</AssemblyName>
     <RootNamespace>Pulso</RootNamespace>
     <ApplicationIcon>Assets\pulso.ico</ApplicationIcon>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Company>Villar JA</Company>
     <Product>Villar JA Pulso</Product>
     <!-- Menos memoria: GC de estacion de trabajo sin concurrencia y sin hilos de servidor. -->
@@ -20,6 +20,10 @@
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\nucleo\Pulso.Nucleo\Pulso.Nucleo.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\personajes\**\*.png" />

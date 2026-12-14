@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Windows;
+using Pulso.Nucleo;
 
 namespace Pulso;
 
@@ -11,7 +12,9 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         // Una sola instancia: si ya corre, no se abre otra.
-        _unico = new Mutex(true, @"Local\VillarJA.Pulso", out var primero);
+        // Las capturas (--captura) pueden correr junto al widget abierto.
+        var primero = true;
+        if (Array.IndexOf(e.Args, "--captura") < 0) _unico = new Mutex(true, @"Local\VillarJA.Pulso", out primero);
         if (!primero)
         {
             Shutdown();

@@ -1,0 +1,89 @@
+namespace Pulso.Nucleo.Proveedores;
+
+/// <summary>
+/// Los proveedores encendidos, en su orden, y el historial: cada cambio se guarda y se reenvia al
+/// widget. Los proveedores por archivo nuevos se detectan solos.
+/// </summary>
+public sealed class Catalogo : IDisposable
+{
+    readonly Config _config;
+    readonly Historial _historial;
+    readonly List<IProveedor> _todos = [];
+    FileSystemWatcher? _vigiaArchivos;
+
+    public event Action<Lectura>? Cambio;
+    /// <summary>La lista cambio (proveedor nuevo, apagado, reordenado).</summary>
+    public event Action? Lista;
+
+    public Catalogo(Config config, Historial historial)
+    {
+        _config = config;
+        _historial = historial;
+    }
+
+    /// <summary>Todos los conocidos (encendidos o no), en el orden configurado.</summary>
+    public IReadOnlyList<IProveedor> Todos
+    {
+        get { lock (_todos) return Ordenar(_todos).ToList(); }
+    }
+
+    public IReadOnlyList<IProveedor> Encendidos => Todos.Where(p => _config.Encendido(p.Id)).ToList();
+
+    IEnumerable<IProveedor> Ordenar(IEnumerable<IProveedor> ps) =>
+        ps.OrderBy(p => _config.Orden.IndexOf(p.Id) is var i && i < 0 ? int.MaxValue : i).ThenBy(p => p.Nombre);
+
+    bool _arrancar = true;
+
+    /// <param name="arrancar">false: crea los proveedores sin leer nada (capturas de diseño).</param>
+    public void Iniciar(bool arrancar = true)
+    {
+        _arrancar = arrancar;
+        var claude = new Claude(() => _config.Sonda);
+        claude.Sondeo += (usd, ok) => _historial.RegistrarSonda(usd, ok);
+        Agregar(claude);
+        Agregar(new Codex(TimeSpan.FromMinutes(Math.Max(1, _config.MinutosCodex))));
+        foreach (var a in PorArchivo.Archivos()) Agregar(new PorArchivo(a));
+        if (!arrancar) return;
+
+        Directory.CreateDirectory(Rutas.ProveedoresPorArchivo);
+        _vigiaArchivos = new FileSystemWatcher(Rutas.ProveedoresPorArchivo, "*.json") { EnableRaisingEvents = true };
+        _vigiaArchivos.Created += (_, e) =>
+        {
+            var id = Path.GetFileNameWithoutExtension(e.FullPath).ToLowerInvariant();
+            lock (_todos) if (_todos.Any(p => p.Id == id)) return;
+            Agregar(new PorArchivo(e.FullPath));
+            Lista?.Invoke();
+        };
+    }
+
+    void Agregar(IProveedor p)
+    {
+        lock (_todos) _todos.Add(p);
+        p.Cambio += l =>
+        {
+            if (l.Uso is { } u && l.Estado == EstadoLectura.Ok) _historial.RegistrarUso(l.Proveedor, u);
+            Cambio?.Invoke(l);
+        };
+        // Apagado = no lee (no gasta: ni procesos ni sondas).
+        if (_arrancar && _config.Encendido(p.Id)) p.Iniciar();
+    }
+
+    /// <summary>Enciende o apaga un proveedor. Encenderlo lo inicia; apagarlo lo deja quieto.</summary>
+    public void Encender(string id, bool si)
+    {
+        var p = Todos.FirstOrDefault(x => x.Id == id);
+        if (p is null) return;
+        if (si) { _config.Apagados.Remove(id); p.Iniciar(); }
+        else if (!_config.Apagados.Contains(id)) { _config.Apagados.Add(id); p.Dispose(); }
+        _config.Guardar();
+        Lista?.Invoke();
+    }
+
+    public Task ActualizarTodos() => Task.WhenAll(Encendidos.Select(p => p.Actualizar()));
+
+    public void Dispose()
+    {
+        _vigiaArchivos?.Dispose();
+        lock (_todos) foreach (var p in _todos) p.Dispose();
+    }
+}

@@ -75,16 +75,12 @@
       <!-- Datos -->
       <StackPanel x:Name="Datos" Grid.Column="1" VerticalAlignment="Center" Margin="6,4,0,0">
         <Grid Margin="0,0,0,10">
-          <TextBlock Text="PULSO" FontFamily="{StaticResource Display}" FontSize="10.5" FontWeight="SemiBold"
-                     Foreground="#D8203C" Opacity="0.95">
-            <TextBlock.Resources><Style TargetType="TextBlock"/></TextBlock.Resources>
-          </TextBlock>
-          <TextBlock x:Name="Estado" HorizontalAlignment="Right" FontSize="10.5" Foreground="{StaticResource TextoSuave}"/>
+          <TextBlock Text="PULSO" FontFamily="{StaticResource Display}" FontSize="12" FontWeight="SemiBold" Foreground="#EDEDED"/>
+          <TextBlock x:Name="Estado" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource TextoSuave}"/>
         </Grid>
-        <local:Medidor x:Name="MedClaude" Titulo="Claude Code"
-                       SinDatos="Abre Claude Code para leer el uso"/>
-        <local:Medidor x:Name="MedCodex" Titulo="Codex" Margin="0,12,0,0"
-                       SinDatos="Leyendo Codex…"/>
+        <StackPanel x:Name="Filas"/>
+        <TextBlock x:Name="Vacio" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextoSuave}"
+                   Text="Ningún proveedor encendido. Clic derecho → Proveedores."/>
       </StackPanel>
     </Grid>
   </Grid>

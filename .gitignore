@@ -14,3 +14,4 @@ arte/salida/
 # Compilacion de .NET
 bin/
 obj/
+.claude/settings.local.json

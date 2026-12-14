@@ -1,0 +1,48 @@
+namespace Pulso.Nucleo;
+
+/// <summary>Donde vive cada cosa. Todo local; nada se sincroniza.</summary>
+public static class Rutas
+{
+    static readonly string Casa = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    /// <summary>Preferencias (%APPDATA%\VillarJA\Pulso).</summary>
+    public static string Config { get; set; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VillarJA", "Pulso");
+
+    /// <summary>Datos: claude.json de la linea de estado, historial, proveedores por archivo, log.</summary>
+    public static string Datos { get; set; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VillarJA", "Pulso");
+
+    public static string Historial => Path.Combine(Datos, "historial");
+    public static string ProveedoresPorArchivo => Path.Combine(Datos, "proveedores");
+    public static string ClaudeLineaDeEstado => Path.Combine(Datos, "claude.json");
+
+    public static string ClaudeProyectos => Path.Combine(
+        Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") ?? Path.Combine(Casa, ".claude"), "projects");
+
+    public static string CodexSesiones => Path.Combine(
+        Environment.GetEnvironmentVariable("CODEX_HOME") ?? Path.Combine(Casa, ".codex"), "sessions");
+}
+
+/// <summary>Registro de errores minimo, para diagnosticar sin consola.</summary>
+public static class Registro
+{
+    static readonly Lock Cerrojo = new();
+
+    public static void Escribir(string donde, Exception e) => Escribir(donde, $"{e.GetType().Name}: {e.Message}");
+
+    public static void Escribir(string donde, string mensaje)
+    {
+        try
+        {
+            lock (Cerrojo)
+            {
+                Directory.CreateDirectory(Rutas.Datos);
+                var ruta = Path.Combine(Rutas.Datos, "pulso.log");
+                if (File.Exists(ruta) && new FileInfo(ruta).Length > 256 * 1024) File.Delete(ruta);
+                File.AppendAllText(ruta, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [{donde}] {mensaje}{Environment.NewLine}");
+            }
+        }
+        catch { }
+    }
+}

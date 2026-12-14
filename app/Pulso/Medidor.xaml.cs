@@ -2,74 +2,118 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Pulso.Nucleo;
 
 namespace Pulso;
 
-/// <summary>Una fila del panel: servicio, % de las 5 h (barra gruesa) y de la semana (fina).</summary>
+/// <summary>
+/// Una fila del panel: proveedor, lo que QUEDA de la ventana corta (cifra y barra gruesa, que se
+/// vacia como la Gota) y de la semana (barra fina). Rojo solo cuando queda 30 % o menos.
+/// La marca oscura es el ritmo uniforme: si la barra queda por debajo, se gasta mas rapido de lo
+/// que dura la ventana.
+/// </summary>
 public partial class Medidor : UserControl
 {
-    static readonly Brush Claro = Congelar(new LinearGradientBrush(
-        Color.FromRgb(0xCF, 0xCF, 0xCF), Color.FromRgb(0xF5, 0xF5, 0xF5), 0));
-    static readonly Brush Rojo = Congelar(new LinearGradientBrush(
-        Color.FromRgb(0x8B, 0x0A, 0x20), Color.FromRgb(0xD8, 0x20, 0x3C), 0));
-    static readonly Brush PuntoVivo = Congelar(new SolidColorBrush(Color.FromRgb(0xD8, 0x20, 0x3C)));
-    static readonly Brush Gris = Congelar(new SolidColorBrush(Color.FromRgb(0x7A, 0x7A, 0x7C)));
-    static readonly Brush PuntoQuieto = Congelar(new SolidColorBrush(Color.FromRgb(0x5A, 0x5A, 0x5C)));
-
+    static readonly Brush Claro = Congelar(new LinearGradientBrush(Color.FromRgb(0xCF, 0xCF, 0xCF), Color.FromRgb(0xF5, 0xF5, 0xF5), 0));
+    static readonly Brush Rojo = Congelar(new LinearGradientBrush(Color.FromRgb(0xC4, 0x12, 0x30), Color.FromRgb(0xD8, 0x20, 0x3C), 0));
+    static readonly Brush Gris = Congelar(new SolidColorBrush(Color.FromRgb(0xA8, 0xA8, 0xA8)));
+    static readonly Brush PuntoVivo = Congelar(new SolidColorBrush(Color.FromRgb(0xED, 0xED, 0xED)));
+    static readonly Brush PuntoQuieto = Congelar(new SolidColorBrush(Color.FromRgb(0x6F, 0x6F, 0x6F)));
+    static readonly Brush PuntoAviso = Congelar(new SolidColorBrush(Color.FromRgb(0xFF, 0x8A, 0x80)));
     static Brush Congelar(Brush b) { b.Freeze(); return b; }
 
-    Uso? _uso;
-    string _sinDatos = "Sin datos todavía";
+    Lectura? _lectura;
+    TimeSpan _ventana = TimeSpan.FromHours(5);
 
     public Medidor() => InitializeComponent();
 
-    public string Titulo { set => Nombre.Text = value; }
-    public string SinDatos { set => _sinDatos = value; }
-
-    public void Mostrar(Uso? uso)
+    /// <summary>Vista compacta: solo nombre, cifra y barra (sin semana ni textos).</summary>
+    public bool Compacto
     {
-        _uso = uso;
+        set
+        {
+            var v = value ? Visibility.Collapsed : Visibility.Visible;
+            FilaSemana.Visibility = Detalle.Visibility = v;
+            if (value) Aviso.Visibility = Visibility.Collapsed;
+            _compacto = value;
+        }
+    }
+    bool _compacto;
+
+    public void Mostrar(Lectura lectura, TimeSpan ventanaCorta)
+    {
+        _lectura = lectura;
+        _ventana = ventanaCorta;
+        Nombre.Text = lectura.Nombre;
         Refrescar();
     }
 
     /// <summary>Recalcula textos y barras (las cuentas atras cambian con el reloj).</summary>
     public void Refrescar()
     {
+        if (_lectura is null) return;
         var ancho = Math.Max(0, ActualWidth);
-        if (_uso is null)
+        var ahora = DateTimeOffset.Now;
+        var uso = _lectura.Uso;
+        if (uso is null)
         {
             Porcentaje.Text = "–";
-            Barra5.Width = BarraSem.Width = 0;
-            Detalle.Text = _sinDatos;
+            Barra.Width = BarraSem.Width = 0;
+            Ritmo.Visibility = Visibility.Collapsed;
+            Detalle.Text = _lectura.Mensaje ?? "Sin datos todavía";
+            Aviso.Visibility = Visibility.Collapsed;
             Punto.Fill = PuntoQuieto;
             return;
         }
-        var c5 = _uso.CincoHoras?.UsadoAhora;
-        var sem = _uso.Semanal?.UsadoAhora;
-        Porcentaje.Text = c5 is null ? "–" : $"{Math.Round(c5.Value)}%";
-        Barra5.Width = ancho * (c5 ?? 0) / 100;
-        Barra5.Background = (c5 ?? 0) >= 70 ? Rojo : Claro;
-        BarraSem.Width = ancho * (sem ?? 0) / 100;
-        BarraSem.Background = (sem ?? 0) >= 70 ? Rojo : Gris;
+        var q = Queda.De(uso, ahora);
+        Porcentaje.Text = q.Corta is null ? "–" : $"{Math.Round(q.Corta.Value)}%";
+        Barra.Width = ancho * (q.Corta ?? 0) / 100;
+        Barra.Background = q.Corta is <= 30 ? Rojo : Claro;
+        BarraSem.Width = ancho * (q.Larga ?? 0) / 100;
+        BarraSem.Background = q.Larga is <= 30 ? Rojo : Gris;
+
+        if (Animos.Ritmo(uso.Corta, _ventana, ahora) is { } r)
+        {
+            // La marca en lo que deberia quedar con un gasto uniforme.
+            Ritmo.Visibility = Visibility.Visible;
+            Ritmo.Margin = new Thickness(Math.Max(0, ancho * (100 - r) / 100 - 1), 0, 0, 0);
+        }
+        else Ritmo.Visibility = Visibility.Collapsed;
 
         var partes = new System.Collections.Generic.List<string>();
-        if (_uso.CincoHoras?.Reinicia is { } r && r > DateTimeOffset.Now) partes.Add($"renueva en {Falta(r)}");
-        if (sem is not null) partes.Add($"sem. {Math.Round(sem.Value)}%");
+        if (q.Vuelve is { } rr && rr > ahora) partes.Add($"{(q.Corta is <= 0 ? "vuelve" : "renueva")} en {Falta(rr - ahora)}");
+        if (q.Larga is not null) partes.Add($"sem. {Math.Round(q.Larga.Value)}%");
         Detalle.Text = string.Join("  ·  ", partes);
 
-        // Punto rojo: dato fresco (menos de 10 min). Gris: dato viejo.
-        Punto.Fill = DateTimeOffset.Now - _uso.Leido < TimeSpan.FromMinutes(10) ? PuntoVivo : PuntoQuieto;
-        ToolTip = $"Leído {_uso.Leido:HH:mm}" + (_uso.Plan is { } p ? $" · plan {p}" : "")
-                  + (_uso.Semanal?.Reinicia is { } rs ? $"\nSemana: se reinicia {rs:ddd d MMM, HH:mm}" : "");
+        if (_compacto) Aviso.Visibility = Visibility.Collapsed;
+        else if (_lectura.Estado == EstadoLectura.Error)
+        {
+            Aviso.Text = $"⚠ {_lectura.Mensaje}";
+            Aviso.Visibility = Visibility.Visible;
+            Punto.Fill = PuntoAviso;
+        }
+        else if (ahora - uso.Leido > TimeSpan.FromMinutes(10))
+        {
+            Aviso.Text = $"dato de hace {Falta(ahora - uso.Leido)} ({uso.Fuente})";
+            Aviso.Visibility = Visibility.Visible;
+            Punto.Fill = PuntoQuieto;
+        }
+        else
+        {
+            Aviso.Visibility = Visibility.Collapsed;
+            Punto.Fill = PuntoVivo;
+        }
+        ToolTip = $"{_lectura.Nombre}: leído {uso.Leido.ToLocalTime():HH:mm} ({uso.Fuente})"
+                  + (uso.Plan is { } p ? $" · plan {p}" : "")
+                  + (uso.Larga?.Reinicia is { } rs ? $"\nSemana: se renueva {rs.ToLocalTime():ddd d MMM, HH:mm}" : "");
     }
 
-    public static string Falta(DateTimeOffset cuando)
+    public static string Falta(TimeSpan d)
     {
-        var d = cuando - DateTimeOffset.Now;
         if (d.TotalMinutes < 1) return "<1 min";
         if (d.TotalHours < 1) return $"{(int)d.TotalMinutes} min";
-        if (d.TotalDays < 1) return $"{(int)d.TotalHours}h {d.Minutes:00}m";
-        return $"{(int)d.TotalDays}d {d.Hours}h";
+        if (d.TotalDays < 1) return $"{(int)d.TotalHours} h {d.Minutes:00} min";
+        return $"{(int)d.TotalDays} d {d.Hours} h";
     }
 
     protected override void OnRenderSizeChanged(SizeChangedInfo info)

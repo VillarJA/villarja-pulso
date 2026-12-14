@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Text.Json;
 using System.Windows.Media.Imaging;
+using Pulso.Nucleo;
 
 namespace Pulso;
 
