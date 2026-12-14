@@ -19,6 +19,8 @@
 - **Consumo (0.3, terminal real, 25 s)**: reposo **0,94 % de un núcleo**, 57 MB privados; respirando
   dos muñecos ~6 %.
 - 31 pruebas. Capturas de validación en `arte/salida/v03/` (no versionadas).
+- **Sonda verificada en real**: sin actividad de Claude entre 21:03 y 21:08 no hubo ninguna; al
+  volver a trabajar saltó a las 21:08:26 (6 min 46 s después de la anterior), 0,00074 USD.
 
 ## Estado al 13-dic-2026, 20:40 (versión 0.2 instalada)
 
