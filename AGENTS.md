@@ -52,7 +52,11 @@ Pulso.exe --captura x.png [--vista …] [--personaje …] [--medida …] [--tama
 
 - **Nada se anima en reposo.** Una animación continua en WPF cuesta 8–12 % de un núcleo. El muñeco
   solo respira o hace su gesto mientras su servicio gasta (`Activo`), a 15 fps o menos; los relojes
-  de animación con `FillBehavior.Stop`. Medir el consumo tras cualquier cambio visual (meta: reposo
+  de animación con `FillBehavior.Stop`. **Lo que se mueve poco, por pasos**: la ventana es
+  transparente y cada dibujo la compone entera, así que la respiración solo cambia la posición cuando
+  avanza medio píxel de pantalla (~2 dibujos/s): 3,1 % en vez de 8,6 % (WPF), 4,5 % en vez de 16,2 %
+  (Avalonia). Una animación del compositor de Avalonia fue peor (26 %: dibuja a la frecuencia de la
+  pantalla). Medir el consumo tras cualquier cambio visual (meta: reposo
   ≤ 1 % de un núcleo).
 - **Disparadores por actividad: límite de frecuencia, no «esperar calma».** Mientras se trabaja los
   registros se escriben sin parar y la calma no llega nunca (la sonda no saltaba).

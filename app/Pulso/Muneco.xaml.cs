@@ -47,8 +47,10 @@ public partial class Muneco : UserControl
             Tic += AlTic;
             if (!Quieto && !Reloj.IsEnabled) Reloj.Start();
         };
-        Unloaded += (_, _) => { Tic -= AlTic; Parar(); };
+        // Fuera del arbol, el reloj de respirar se para (si no, lo retiene y sigue corriendo).
+        Unloaded += (_, _) => { Tic -= AlTic; Parar(); PararRespiracion(); _respirando = false; };
         _fotograma.Tick += (_, _) => SiguienteFotograma();
+        _respiracion.Tick += (_, _) => PasoRespirar();
         _turno = Azar.Next(3);
     }
 
@@ -134,16 +136,16 @@ public partial class Muneco : UserControl
         Parpado2.BeginAnimation(ScaleTransform.ScaleYProperty, a);
     }
 
-    /// <summary>Respira (1,5-2,5 px a 15 fps, mas lento cuanto mas cansado) mientras su servicio gasta.</summary>
+    /// <summary>Respira (1,5-2,5 px, mas lento cuanto mas cansado) mientras su servicio gasta.</summary>
     public void Respirar(bool activo)
     {
         if (Quieto || Array.IndexOf(Environment.GetCommandLineArgs(), "--sin-respirar") >= 0) activo = false;
         if (activo == _respirando) return;
         _respirando = activo;
-        if (!activo) { Respira.BeginAnimation(TranslateTransform.YProperty, null); Parar(); return; }
+        if (!activo) { PararRespiracion(); Parar(); return; }
         // Al cambiar de personaje respirando, el que tiene gesto de trabajo no sigue con la
         // respiracion del anterior (revision de Codex, 14-dic-2026, B1).
-        Respira.BeginAnimation(TranslateTransform.YProperty, null);
+        PararRespiracion();
         // Clawd y las de Codex tienen su propio gesto de «trabajando» (pocos fotogramas por segundo:
         // cuesta menos que respirar a 15 fps).
         if (_personaje?.Gesto("trabajando", _clave) is { Count: > 0 } trabajo)
@@ -151,19 +153,41 @@ public partial class Muneco : UserControl
             Reproducir(trabajo, _personaje is PersonajeClawd ? 3 : 8, bucle: true);
             return;
         }
-        var segundos = _animo switch { Animo.Fresco => 1.7, Animo.Concentrado => 1.5, Animo.Cansado => 2.4, Animo.Agotado => 3.0, _ => 3.6 };
-        var amplitud = Width / 55 * (_animo >= Animo.Agotado ? 0.6 : 1);
-        var a = new DoubleAnimation(0, -amplitud, TimeSpan.FromSeconds(segundos))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
-        };
-        Timeline.SetDesiredFrameRate(a, 15);
-        Respira.BeginAnimation(TranslateTransform.YProperty, a);
+        _respiraSegundos = _animo switch { Animo.Fresco => 1.7, Animo.Concentrado => 1.5, Animo.Cansado => 2.4, Animo.Agotado => 3.0, _ => 3.6 };
+        _respiraAmplitud = Width / 55 * (_animo >= Animo.Agotado ? 0.6 : 1);
+        _respiraInicio = DateTime.UtcNow;
+        _ultimoPaso = double.NaN;
+        _respiracion.Start();
     }
 
-    public void Detener() { Respira.BeginAnimation(TranslateTransform.YProperty, null); Parar(); }
+    // Antes, un reloj de animacion a 15 fps: redibujaba la ventana (transparente, se compone
+    // entera) 15 veces por segundo, 8,6 % de un nucleo. Ahora un tic a 15 fps que solo cambia la
+    // posicion cuando la gota avanza medio pixel de pantalla: unos 2 dibujos por segundo, igual de
+    // suave a la vista (en Avalonia bajo de 16,2 % a 4,5 %).
+    readonly DispatcherTimer _respiracion = new() { Interval = TimeSpan.FromMilliseconds(1000.0 / 15) };
+    DateTime _respiraInicio;
+    double _respiraSegundos, _respiraAmplitud, _ultimoPaso = double.NaN;
+
+    void PasoRespirar()
+    {
+        // Ida y vuelta con aceleracion senoidal (lo que hacia SineEase EaseInOut con AutoReverse).
+        var fase = (DateTime.UtcNow - _respiraInicio).TotalSeconds / _respiraSegundos % 2;
+        var t = fase <= 1 ? fase : 2 - fase;
+        var y = -_respiraAmplitud * (1 - Math.Cos(Math.PI * t)) / 2;
+        var escala = VisualTreeHelper.GetDpi(this).DpiScaleY * Escala;
+        y = Math.Round(y * escala * 2) / (escala * 2);
+        if (y == _ultimoPaso) return;
+        _ultimoPaso = y;
+        Respira.Y = y;
+    }
+
+    void PararRespiracion()
+    {
+        _respiracion.Stop();
+        Respira.Y = 0;
+    }
+
+    public void Detener() { PararRespiracion(); Parar(); }
 
     /// <summary>Al volver el servicio: un salto, si el personaje lo tiene (las de Codex).</summary>
     public void Celebrar()

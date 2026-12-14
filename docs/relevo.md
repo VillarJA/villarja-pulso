@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.8.1** en el repo (instalada: 0.7.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.8.2** en el repo (instalada: 0.7.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -81,6 +81,8 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   Control activo sin respirar: 1,9 %. Tabla en `docs/multiplataforma.md`.
 - `instalar.ps1` ya no revienta si `dotnet` no está en el PATH (lo busca en `DOTNET_ROOT` y
   `Program Files`; si falta, avisa con el comando de `winget`). Probado en los tres casos.
+- **0.8.2**: la WPF respira con el mismo dibujo por medio píxel: 3,1 % de un núcleo respirando
+  (antes 8,6 %); Avalonia, en la misma medición, 6,0 %. Comprobado con una grabación que respira.
 - Auditoría de seguridad y revisión de código de la interfaz Avalonia, hechas por Codex
   (`codex exec -s read-only`): 12 hallazgos, ninguno alto, 11 corregidos y probados; el de los avisos
   de Avalonia en Windows, aceptado (tabla en `docs/seguridad/auditoria.md`). WPF y Avalonia ya no
@@ -88,8 +90,8 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Pendiente
 
-1. **Llevar el dibujo por medio píxel a la WPF** (hoy reloj de animación a 15 fps: 8,6 % respirando;
-   en Avalonia bajó de 16,2 % a 4,5 %).
+1. **Instalar 0.8.2** en el equipo de Edwin (`scripts\instalar.ps1`; la instalada es 0.7) y, si
+   se quiere, publicar la Release (`v0.8.2`).
 2. **Ajustes e Historial en Avalonia** (las dos ventanas; ~1 sesión).
 3. **Linux**: probar en GitHub Codespaces con escritorio (`desktop-lite`); pruebas sin pantalla con
    `Avalonia.Headless.XUnit` y capturas en la CI. Después, `instalar.sh` y zip `linux-x64`.
@@ -100,7 +102,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Siguiente paso
 
-Ajustes e Historial en Avalonia, o antes llevar el dibujo por medio píxel a la WPF (lo que se instala).
+Instalar 0.8.2; después, Ajustes e Historial en Avalonia.
 
 ## Historia corta
 

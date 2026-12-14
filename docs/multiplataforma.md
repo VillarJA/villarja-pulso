@@ -57,6 +57,13 @@ probaron tres formas de respirar en Avalonia, y un control activo sin respirar:
 | Avalonia respirando, redibujo a 15 fps (0.8.0) | 16,20 % | 78 MB |
 | Avalonia respirando, animación del compositor | 26,17 % | 86 MB |
 
+**0.8.2, la WPF con el mismo dibujo por medio píxel** (14-dic 13:10, carga 25 % → 5 %):
+
+| | En reposo | Respirando | Memoria privada |
+|---|---|---|---|
+| WPF | 2,19 % | **3,07 %** (antes 8,57 %) | 59–63 MB |
+| Avalonia | 1,46 % | 5,96 % | 78–80 MB |
+
 Todo el gasto de más al respirar era redibujar: la ventana es transparente y cada dibujo la
 compone entera. Con el dibujo por medio píxel (unos 2 por segundo) Avalonia respirando gasta la
 mitad que la WPF. En reposo queda ~0,6 puntos por encima y pesa 10–20 MB más. Faltan Ajustes e

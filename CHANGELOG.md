@@ -2,6 +2,13 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.8.2 — 14-dic
+
+- **La WPF respira con un tercio del coste**: el mismo dibujo por medio píxel que Avalonia (un tic a
+  15 fps que solo mueve la gota cuando avanza medio píxel de pantalla) en vez del reloj de animación
+  que redibujaba 15 veces por segundo. Respirando: **3,1 % de un núcleo** (antes 8,6 %); en reposo,
+  igual. Avalonia, en la misma medición: 6,0 %.
+
 ## 0.8.1 — 14-dic
 
 - **Avalonia respira a la mitad de coste que la WPF**: la gota solo se redibuja cuando avanza medio
