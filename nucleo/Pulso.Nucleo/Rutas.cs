@@ -13,8 +13,13 @@ public static class Rutas
     public static string Datos { get; set; } = Environment.GetEnvironmentVariable("PULSO_DATOS") ?? Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VillarJA", "Pulso");
 
-    /// <summary>PULSO_DATOS/PULSO_CONFIG: instancia aislada (pruebas); no choca con la instalada.</summary>
-    public static bool Aislada => Environment.GetEnvironmentVariable("PULSO_DATOS") is not null;
+    /// <summary>
+    /// PULSO_DATOS y PULSO_CONFIG: instancia aislada (pruebas); no choca con la instalada. Hacen falta
+    /// las dos: con una sola seguiria compartiendo datos o configuracion con la abierta (Codex, B2).
+    /// </summary>
+    public static bool Aislada =>
+        !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PULSO_DATOS")) &&
+        !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PULSO_CONFIG"));
 
     public static string Historial => Path.Combine(Datos, "historial");
     public static string ProveedoresPorArchivo => Path.Combine(Datos, "proveedores");

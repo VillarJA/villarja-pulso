@@ -485,7 +485,8 @@ public partial class MainWindow : Window
         siempre.Click += (_, _) => { _config.SiempreVisible = siempre.IsChecked; Topmost = siempre.IsChecked; _config.Guardar(); };
         menu.Items.Add(siempre);
         var inicio = new MenuItem { Header = "Iniciar con Windows", IsCheckable = true, Tag = "si:inicio" };
-        inicio.Click += (_, _) => Inicio.ConWindows = inicio.IsChecked;
+        // En una captura no se toca el arranque de Windows (revision de Codex, A2).
+        inicio.Click += (_, _) => { if (!Captura.Activa) Inicio.ConWindows = inicio.IsChecked; };
         menu.Items.Add(inicio);
 
         menu.Items.Add(new Separator());

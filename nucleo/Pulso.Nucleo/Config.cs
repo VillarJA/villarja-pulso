@@ -95,7 +95,8 @@ public sealed class Config
         try
         {
             Directory.CreateDirectory(Rutas.Config);
-            var tmp = Archivo + ".tmp";
+            // Temporal propio de este proceso: dos instancias que guardan a la vez no se pisan el .tmp.
+            var tmp = $"{Archivo}.{Environment.ProcessId}.tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(this, Json));
             File.Move(tmp, Archivo, overwrite: true);
         }

@@ -13,7 +13,7 @@
     <AssemblyName>Pulso.Avalonia</AssemblyName>
     <RootNamespace>Pulso.Av</RootNamespace>
     <ApplicationIcon>..\Pulso\Assets\pulso.ico</ApplicationIcon>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
     <Company>Villar JA</Company>
     <Product>Villar JA Pulso</Product>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>

@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.8.0** en el repo (instalada: 0.7.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.8.1** en el repo (instalada: 0.7.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 62 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 88 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -76,11 +76,20 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   comprobar con una grabación que el personaje respira en `--activo` en las dos: respirando, WPF
   11,8 % y Avalonia 14,6 % de un núcleo (~23 % más); en reposo, ruido (WPF 5,1 %, Avalonia 3,0 %).
   Avalonia, 8–18 MB más. La diferencia está en la animación.
+- **0.8.1**: Avalonia respira redibujando solo cada medio píxel de pantalla. Con el equipo en calma:
+  4,5 % de un núcleo respirando (WPF 8,6 %; Avalonia antes 16,2 %; compositor 26,2 %, descartado).
+  Control activo sin respirar: 1,9 %. Tabla en `docs/multiplataforma.md`.
+- `instalar.ps1` ya no revienta si `dotnet` no está en el PATH (lo busca en `DOTNET_ROOT` y
+  `Program Files`; si falta, avisa con el comando de `winget`). Probado en los tres casos.
+- Auditoría de seguridad y revisión de código de la interfaz Avalonia, hechas por Codex
+  (`codex exec -s read-only`): 12 hallazgos, ninguno alto, 11 corregidos y probados; el de los avisos
+  de Avalonia en Windows, aceptado (tabla en `docs/seguridad/auditoria.md`). WPF y Avalonia ya no
+  pueden abrirse a la vez (mismo mutex). Segunda pasada de Codex: 3 parciales y 1 nuevo, corregidos. 88 pruebas.
 
 ## Pendiente
 
-1. **Respirar con animaciones del compositor en Avalonia** (hoy `DispatcherTimer` a 15 fps en el
-   hilo de la interfaz) y volver a medir con `scripts\medir-comparar.ps1`, con las demás apps cerradas.
+1. **Llevar el dibujo por medio píxel a la WPF** (hoy reloj de animación a 15 fps: 8,6 % respirando;
+   en Avalonia bajó de 16,2 % a 4,5 %).
 2. **Ajustes e Historial en Avalonia** (las dos ventanas; ~1 sesión).
 3. **Linux**: probar en GitHub Codespaces con escritorio (`desktop-lite`); pruebas sin pantalla con
    `Avalonia.Headless.XUnit` y capturas en la CI. Después, `instalar.sh` y zip `linux-x64`.
@@ -91,7 +100,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Siguiente paso
 
-Pasar la respiración de Avalonia al compositor y medir; después, Ajustes e Historial.
+Ajustes e Historial en Avalonia, o antes llevar el dibujo por medio píxel a la WPF (lo que se instala).
 
 ## Historia corta
 

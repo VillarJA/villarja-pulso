@@ -112,7 +112,7 @@ sealed class SistemaLinux : ISistema
     public string TextoInicio => "Abrir al iniciar sesión";
 
     static string Autostart => Path.Combine(
-        Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"),
+        Escritorio.CarpetaConfig(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
         "autostart", "villarja-pulso.desktop");
 
     public bool IniciaConSistema
@@ -121,13 +121,14 @@ sealed class SistemaLinux : ISistema
         set
         {
             if (!value) { File.Delete(Autostart); return; }
+            // Exec con los escapes de la especificacion de Desktop Entry (Escritorio.ArgumentoExec).
+            var exec = Escritorio.ArgumentoExec(ISistema.RutaExe) ?? throw new InvalidOperationException("La ruta del programa no se puede poner en un .desktop");
             Directory.CreateDirectory(Path.GetDirectoryName(Autostart)!);
-            // Exec entre comillas (especificacion de .desktop): la ruta puede tener espacios.
             File.WriteAllText(Autostart, $"""
                 [Desktop Entry]
                 Type=Application
                 Name=Villar JA Pulso
-                Exec="{ISistema.RutaExe.Replace("\"", "")}"
+                Exec={exec}
                 X-GNOME-Autostart-enabled=true
                 NoDisplay=true
 

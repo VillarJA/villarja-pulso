@@ -106,6 +106,9 @@ public sealed class MainWindow : Window
         AplicarOpacidad();
         AplicarTamano();
         Opened += (_, _) => { Colocar(); IniciarAtajo(); };
+        // Alt+F4 o el sistema cierran la ventana: con ShutdownMode.OnExplicitShutdown la app seguiria
+        // viva sin ventana. Se cancela ese cierre y se sale por Cerrar (revision de Codex, B4).
+        Closing += (_, e) => { if (_cerrando) return; e.Cancel = true; Avalonia.Threading.Dispatcher.UIThread.Post(Cerrar); };
         PositionChanged += (_, _) => { if (!Captura.Activa) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
         _guardarPosicion.Tick += (_, _) => { _guardarPosicion.Stop(); _config.X = Position.X; _config.Y = Position.Y; _config.Guardar(); };
 
@@ -521,7 +524,7 @@ public sealed class MainWindow : Window
         menu.Items.Add(Opcion("Siempre visible", () => _config.SiempreVisible,
             () => { _config.SiempreVisible = !_config.SiempreVisible; Topmost = _config.SiempreVisible; Guardar(); }, radio: false));
         menu.Items.Add(Opcion(_sistema.TextoInicio, () => _sistema.IniciaConSistema,
-            () => { try { _sistema.IniciaConSistema = !_sistema.IniciaConSistema; } catch (Exception e) { Registro.Escribir("inicio", e); } }, radio: false));
+            () => { if (Captura.Activa) return; try { _sistema.IniciaConSistema = !_sistema.IniciaConSistema; } catch (Exception e) { Registro.Escribir("inicio", e); } }, radio: false));
 
         menu.Items.Add(new Separator());
         var leer = new MenuItem { Header = "Actualizar ahora" };
@@ -566,13 +569,19 @@ public sealed class MainWindow : Window
         }
     }
 
+    bool _cerrando;
+
+    /// <summary>Salida de la app: guarda, suelta el atajo, la bandeja y los proveedores. Se puede
+    /// llamar varias veces (menu, bandeja, Alt+F4).</summary>
     internal void Cerrar()
     {
+        if (_cerrando) return;
+        _cerrando = true;
         if (!Captura.Activa) { _config.X = Position.X; _config.Y = Position.Y; _config.Guardar(); }
         if (_atajoRegistrado) _sistema.QuitarAtajo(this);
         if (Bandeja is not null) Bandeja.IsVisible = false;
         _catalogo.Dispose();
-        (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown();
+        (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown(Environment.ExitCode);
     }
 
     internal void Detener()

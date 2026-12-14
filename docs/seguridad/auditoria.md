@@ -71,6 +71,37 @@ ya puede todo).
 | El zip de Releases no va firmado (Authenticode) | SmartScreen avisará; se publica su SHA-256 junto al zip. Firmar exige un certificado de pago |
 | Clawd y mascotas de Codex en un repo público | Decisión de Edwin (14-dic-2026); fuera de la licencia MIT (`NOTICE.md`) y se retiran si los titulares lo piden |
 
+## Segunda revisión: interfaz Avalonia (0.8.1, 14-dic-2026, por Codex)
+
+Revisión externa con Codex (`codex exec`, solo lectura) de la interfaz Avalonia (entró en 0.8.0 sin
+pasar por la auditoría) y de los cambios de 0.8.1. 12 hallazgos, ninguno alto; comprobados uno a
+uno contra el código y corregidos 11. Los que también estaban en la WPF se arreglaron en las dos.
+
+| # | Sev. | Hallazgo | Arreglo |
+|---|---|---|---|
+| A1 | Media | Arranque de Linux: `XDG_CONFIG_HOME` vacío o relativo dejaba el `.desktop` en la carpeta de trabajo | `Escritorio.CarpetaConfig`: solo rutas absolutas; si no, `~/.config`. Pruebas |
+| A2 | Media | En `--captura` el menú podía encender proveedores, lanzar la sonda (cuesta) o tocar el arranque | `Catalogo.Encender` y `ActualizarTodos` no hacen nada sin arrancar; el arranque, tampoco en captura. Prueba |
+| A3 | Baja | El plazo de la descarga de Codex no cubría el cuerpo (`ResponseHeadersRead`) | `CancellationTokenSource` de 60 s en petición, flujo y lecturas (Avalonia y WPF) |
+| A4 | Baja | `Exec` del `.desktop` quitaba las comillas de la ruta en vez de escaparlas | `Escritorio.ArgumentoExec` con los escapes de Desktop Entry; rechaza saltos de línea. Pruebas |
+| B1 | Media | Al cambiar de personaje respirando, el gesto del nuevo y la respiración del anterior iban a la vez | Se para la respiración antes de elegir (Avalonia y WPF) |
+| B2 | Media | WPF y Avalonia abiertas a la vez se pisaban la configuración (y el `.tmp`) | Mismo mutex (`Local\VillarJA.Pulso`): no pueden abrirse a la vez; `.tmp` con el id del proceso |
+| B3 | Media | Una captura que no podía escribir dejaba el proceso abierto | `try/finally`: siempre cierra, con código 1 si falló. Probado |
+| B4 | Media | Alt+F4 cerraba la ventana pero la app seguía viva (`OnExplicitShutdown`) | El cierre del sistema pasa por `Cerrar()` (idempotente). Probado con `WM_CLOSE` |
+| B5 | Baja | Una hoja de Codex dañada no se volvía a bajar nunca | Se borra y se baja otra vez, una sola vez por sesión (Avalonia y WPF) |
+| B6 | Baja | Avalonia en Windows no muestra los avisos (solo los anota) | **Aceptado**: es experimental y en Windows se instala la WPF, que sí avisa. Pendiente para cuando sustituya a la WPF |
+| C1 | Media | `medir-comparar.ps1` podía dejar procesos y variables cambiadas si se interrumpía | `finally`: para solo sus procesos y devuelve las variables que hubiera |
+| C2 | Baja | Carpeta temporal fija: dos mediciones a la vez se borraban los datos | Carpeta propia por ejecución (`pulso-comparar-<guid>`), borrada al final |
+
+Codex verificó los arreglos en una segunda pasada: 8 cerrados, 3 parciales y uno nuevo, también
+corregidos antes de publicar: A2 (la WPF aún dejaba tocar el arranque de Windows en una captura), A4
+(rechazar `=` en la ruta de `Exec`), B2 (una instancia solo es «aislada» con `PULSO_DATOS` **y**
+`PULSO_CONFIG`; con una sola compartía la configuración y se saltaba el mutex) y N1 (`File.Delete`
+de una hoja dañada sin permiso lanzaba `UnauthorizedAccessException`). Codex corre en solo lectura y
+no pudo compilar (MSBuild no puede escribir sus temporales): las pruebas se corrieron aparte.
+
+Sin regresiones de los 7 hallazgos de 0.7 (A1 es de la misma familia que el #1). Sin lectura de
+credenciales ni datos personales en el código revisado.
+
 ## Ajustes del repo al hacerlo público
 
 Secret scanning y push protection, Dependabot alerts y security updates, avisos privados de

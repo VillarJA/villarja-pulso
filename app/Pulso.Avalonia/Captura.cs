@@ -39,15 +39,21 @@ static class Captura
             w.Background = new SolidColorBrush(Color.FromRgb(0x5B, 0x6E, 0x8C));
             Dispatcher.UIThread.Post(() =>
             {
-                var tam = w.ClientSize;
-                using var bmp = new RenderTargetBitmap(new PixelSize((int)(tam.Width * 2), (int)(tam.Height * 2)), new Vector(192, 192));
-                bmp.Render(w);
-                // Avalonia 12 marca obsoleto Save(Stream) a favor de BitmapEncoderOptions (abstracta,
-                // sin documentar aun); sigue funcionando. Cambiarlo cuando haya una opcion PNG publica.
+                // Pase lo que pase, la captura termina (y con codigo 1 si fallo): quien la espera no
+                // se queda colgado (revision de Codex, B3).
+                try
+                {
+                    var tam = w.ClientSize;
+                    using var bmp = new RenderTargetBitmap(new PixelSize((int)(tam.Width * 2), (int)(tam.Height * 2)), new Vector(192, 192));
+                    bmp.Render(w);
+                    // Avalonia 12 marca obsoleto Save(Stream) a favor de BitmapEncoderOptions (abstracta,
+                    // sin documentar aun); sigue funcionando. Cambiarlo cuando haya una opcion PNG publica.
 #pragma warning disable CS0618
-                using (var fs = File.Create(ruta)) bmp.Save(fs);
+                    using (var fs = File.Create(ruta)) bmp.Save(fs);
 #pragma warning restore CS0618
-                w.Cerrar();
+                }
+                catch (Exception e) { Registro.Escribir("captura", e); Environment.ExitCode = 1; }
+                finally { w.Cerrar(); }
             }, DispatcherPriority.Background);
         };
         t.Start();
@@ -78,8 +84,9 @@ static class Captura
             GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
             Medir();
             csv.Append($"# cambios: {i}\n");
-            File.WriteAllText(ruta, csv.ToString());
-            w.Cerrar();
+            try { File.WriteAllText(ruta, csv.ToString()); }
+            catch (Exception e) { Registro.Escribir("captura", e); Environment.ExitCode = 1; }
+            finally { w.Cerrar(); }
         };
         cambio.Start(); medida.Start();
     }

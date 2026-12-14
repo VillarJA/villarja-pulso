@@ -141,6 +141,9 @@ public partial class Muneco : UserControl
         if (activo == _respirando) return;
         _respirando = activo;
         if (!activo) { Respira.BeginAnimation(TranslateTransform.YProperty, null); Parar(); return; }
+        // Al cambiar de personaje respirando, el que tiene gesto de trabajo no sigue con la
+        // respiracion del anterior (revision de Codex, 14-dic-2026, B1).
+        Respira.BeginAnimation(TranslateTransform.YProperty, null);
         // Clawd y las de Codex tienen su propio gesto de «trabajando» (pocos fotogramas por segundo:
         // cuesta menos que respirar a 15 fps).
         if (_personaje?.Gesto("trabajando", _clave) is { Count: > 0 } trabajo)

@@ -16,9 +16,11 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime d) { base.OnFrameworkInitializationCompleted(); return; }
-        // Una sola instancia (las capturas y las instancias aisladas pueden correr a la vez).
+        // Una sola instancia, y el mismo nombre que la WPF: las dos comparten la configuracion y no
+        // pueden estar abiertas a la vez (revision de Codex, B2). Las capturas y las instancias
+        // aisladas (PULSO_DATOS/PULSO_CONFIG) si pueden.
         var primero = true;
-        if (!Captura.Activa && !Rutas.Aislada) _unico = new Mutex(true, "VillarJA.Pulso.Avalonia", out primero);
+        if (!Captura.Activa && !Rutas.Aislada) _unico = new Mutex(true, @"Local\VillarJA.Pulso", out primero);
         if (!primero) { d.Shutdown(); return; }
         Dispatcher_Errores();
 

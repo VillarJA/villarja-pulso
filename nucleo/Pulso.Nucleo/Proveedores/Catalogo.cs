@@ -74,6 +74,8 @@ public sealed class Catalogo : IDisposable
     /// <summary>Enciende o apaga un proveedor. Encenderlo lo inicia; apagarlo lo deja quieto.</summary>
     public void Encender(string id, bool si)
     {
+        // En una captura no se enciende nada ni se guarda (revision de Codex, 14-dic-2026, A2).
+        if (!_arrancar) return;
         var p = Todos.FirstOrDefault(x => x.Id == id);
         if (p is null) return;
         if (si) { _config.Apagados.Remove(id); p.Iniciar(); }
@@ -82,7 +84,8 @@ public sealed class Catalogo : IDisposable
         Lista?.Invoke();
     }
 
-    public Task ActualizarTodos() => Task.WhenAll(Encendidos.Select(p => p.Actualizar()));
+    /// <summary>Lee todos ya (incluida la sonda de Claude, que cuesta). Nada en una captura.</summary>
+    public Task ActualizarTodos() => !_arrancar ? Task.CompletedTask : Task.WhenAll(Encendidos.Select(p => p.Actualizar()));
 
     public void Dispose()
     {

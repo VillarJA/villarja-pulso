@@ -43,8 +43,24 @@ gota sube y baja 1–2 px):
 Respirando, Avalonia gasta ~23 % más de CPU (antes ~40 %); en reposo las dos medidas son ruido de
 una sola muestra (la WPF salió por encima). Avalonia pesa 8–18 MB más. Conclusión: la diferencia
 está en la animación (un `DispatcherTimer` a 15 fps que mueve la gota en el hilo de la interfaz).
-Siguiente: respirar con animaciones del compositor de Avalonia (hilo de render) y volver a medir;
-para una cifra limpia, medir con las demás apps cerradas.
+
+**Tercera comparación, con el equipo en calma** (14-dic 12:30, carga 7 % al empezar; 0.8.1). Se
+probaron tres formas de respirar en Avalonia, y un control activo sin respirar:
+
+| | CPU | Memoria privada |
+|---|---|---|
+| WPF en reposo | 1,67 % de un núcleo | 60 MB |
+| Avalonia en reposo | 2,32 % | 81 MB |
+| WPF respirando (reloj de animación a 15 fps) | 8,57 % | 64 MB |
+| Avalonia activo **sin** respirar (control) | 1,88 % | 74 MB |
+| Avalonia respirando, **dibujo por medio píxel** (0.8.1) | **4,53 %** | 75 MB |
+| Avalonia respirando, redibujo a 15 fps (0.8.0) | 16,20 % | 78 MB |
+| Avalonia respirando, animación del compositor | 26,17 % | 86 MB |
+
+Todo el gasto de más al respirar era redibujar: la ventana es transparente y cada dibujo la
+compone entera. Con el dibujo por medio píxel (unos 2 por segundo) Avalonia respirando gasta la
+mitad que la WPF. En reposo queda ~0,6 puntos por encima y pesa 10–20 MB más. Faltan Ajustes e
+Historial para poder decidir si sustituye a la WPF en Windows.
 
 ## Qué ya es multiplataforma (0.7)
 
@@ -91,7 +107,7 @@ Lo que no cambia: Claude se lee con la línea de estado y la sonda (`claude -p`)
 
 | Nivel | Qué | Dónde | Coste |
 |---|---|---|---|
-| 1. Núcleo | `dotnet test --project tests/Pulso.Pruebas` (62 pruebas, incluidas las de seguridad y procesos) | Linux en cada PR; **los tres** con *Run workflow* en Actions | Linux ×1; Windows ×2 y macOS ×10 solo a mano |
+| 1. Núcleo | `dotnet test --project tests/Pulso.Pruebas` (88 pruebas, incluidas las de seguridad y procesos) | Linux en cada PR; **los tres** con *Run workflow* en Actions | Linux ×1; Windows ×2 y macOS ×10 solo a mano |
 | 2. Interfaz sin pantalla | `Avalonia.Headless.XUnit` (12.2): abrir cada vista, cambiar medida y personaje, comprobar textos y que cifra, barra y personaje no se contradicen; capturas con `--captura` renderizadas sin ventana | Los tres sistemas en CI (mismo flujo) | Igual que el 1 |
 | 3. Capturas comparadas | `Pulso --captura x.png --vista … --personaje …` en cada sistema y comparación con las de referencia (diferencia de píxeles con tolerancia por las fuentes) | CI, como artefacto del job | Igual |
 | 4. Integración del sistema | Bandeja, avisos, inicio con el sistema, atajo, pantalla completa, línea de estado real | **A mano**, con la lista de abajo | — |

@@ -33,6 +33,8 @@ public sealed class PersonajeCodex : Personaje
     // Decodificada al 75 %: celdas de 144x156 (6,5 MB en memoria en vez de 11,5).
     const int Ancho = 1152, Celda = 144, AltoCelda = 156;
     static readonly HashSet<string> Bajando = [];
+    // Hojas que salieron dañadas en esta sesion: se borran y se bajan una vez mas, no en bucle.
+    static readonly HashSet<string> Rebajadas = [];
 
     readonly BitmapSource _hoja;
     readonly Dictionary<(int, int), ImageSource> _cache = new();
@@ -49,7 +51,7 @@ public sealed class PersonajeCodex : Personaje
         var nombre = id.Replace("codex-", "");
         if (Mascotas.All(m => m.Id != nombre)) return null;
         var ruta = Archivo(nombre);
-        if (!File.Exists(ruta)) { _ = Descargar(nombre, id); return null; }
+        if (!File.Exists(ruta)) { lock (Bajando) if (Rebajadas.Contains(nombre) && !Bajando.Contains(nombre)) return null; _ = Descargar(nombre, id); return null; }
         try
         {
             var b = new BitmapImage();
@@ -63,7 +65,12 @@ public sealed class PersonajeCodex : Personaje
         }
         catch (Exception e) when (e is IOException or NotSupportedException or FileFormatException)
         {
+            // Hoja dañada: se borra y se baja otra vez (una sola vez por sesion; revision de Codex, B5).
             Registro.Escribir("mascota", $"{nombre}: {e.Message}");
+            lock (Bajando) if (!Rebajadas.Add(nombre)) return null;
+            try { File.Delete(ruta); }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Registro.Escribir("mascota", $"{nombre}: {x.Message}"); return null; }
+            _ = Descargar(nombre, id);
             return null;
         }
     }
@@ -74,18 +81,21 @@ public sealed class PersonajeCodex : Personaje
         try
         {
             Directory.CreateDirectory(Carpeta);
+            // Plazo para toda la descarga, cuerpo incluido: el Timeout de HttpClient acaba con las
+            // cabeceras (ResponseHeadersRead). Revision de Codex, A3.
+            using var plazo = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(60));
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("villarja-pulso");
             // Tope de tamano y firma RIFF/WEBP antes de guardar: el decodificador de imagenes no
             // recibe nada que no parezca una hoja (las reales pesan 0,5-1 MB).
-            using var resp = await http.GetAsync($"{Origen}/{nombre}-spritesheet-v4.webp", HttpCompletionOption.ResponseHeadersRead);
+            using var resp = await http.GetAsync($"{Origen}/{nombre}-spritesheet-v4.webp", HttpCompletionOption.ResponseHeadersRead, plazo.Token);
             resp.EnsureSuccessStatusCode();
             if (resp.Content.Headers.ContentLength > TopeBytes) throw new InvalidDataException("hoja demasiado grande");
-            await using var flujo = await resp.Content.ReadAsStreamAsync();
+            await using var flujo = await resp.Content.ReadAsStreamAsync(plazo.Token);
             using var memoria = new MemoryStream();
             var bufer = new byte[81920];
             int leidos;
-            while ((leidos = await flujo.ReadAsync(bufer)) > 0)
+            while ((leidos = await flujo.ReadAsync(bufer, plazo.Token)) > 0)
             {
                 memoria.Write(bufer, 0, leidos);
                 if (memoria.Length > TopeBytes) throw new InvalidDataException("hoja demasiado grande");

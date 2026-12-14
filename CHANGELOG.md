@@ -2,6 +2,23 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.8.1 — 14-dic
+
+- **Avalonia respira a la mitad de coste que la WPF**: la gota solo se redibuja cuando avanza medio
+  píxel de pantalla (unos 2 dibujos por segundo en vez de 15), igual de suave a la vista. Medido con
+  el equipo en calma: 4,5 % de un núcleo respirando (WPF: 8,6 %; antes, Avalonia 16,2 %). Una
+  animación del compositor de Avalonia salió peor (26,2 %: dibuja a la frecuencia de la pantalla).
+- `instalar.ps1`: si `dotnet` no está en el PATH lo busca en `DOTNET_ROOT` y en `Program Files`, y
+  si no está instalado avisa con el comando de `winget` en vez de fallar con un error de PowerShell.
+- `medir-comparar.ps1 -Control`: mide también Avalonia activo sin respirar; carpeta propia por
+  ejecución y limpieza aunque se interrumpa.
+- **Revisión de seguridad y de código de la interfaz Avalonia, hecha por Codex**
+  (`docs/seguridad/auditoria.md`): 12 hallazgos, ninguno alto; 11 corregidos (arranque en Linux con
+  `XDG_CONFIG_HOME` relativo y `Exec` mal escapado, la captura podía encender proveedores o la sonda,
+  plazo de descarga, hoja de Codex dañada, respiración y gesto a la vez, WPF y Avalonia pisándose la
+  configuración, captura fallida colgada, Alt+F4 dejaba la app viva). Los que estaban también en la
+  WPF, arreglados en las dos; Codex verificó los arreglos en una segunda pasada. 88 pruebas.
+
 ## 0.8.0 — 14-dic
 
 - **Interfaz en Avalonia, experimental** (`app/Pulso.Avalonia`, fase 1 de

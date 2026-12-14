@@ -17,13 +17,25 @@ function Comprobar($nombre, $ok, $si, $no) {
 Write-Host 'Requisitos:'
 # Zip de una Release: Pulso.exe ya compilado junto a la carpeta scripts.
 $desdeZip = Test-Path (Join-Path $repo 'Pulso.exe')
+$falta = if ($desdeZip) { 'winget install Microsoft.DotNet.DesktopRuntime.11' } else { 'winget install Microsoft.DotNet.SDK.11' }
+# dotnet puede no estar en el PATH (recien instalado, terminal abierta antes): con 'Stop', llamarlo
+# sin comprobar lanza CommandNotFoundException en vez del aviso.
+if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
+  $dotnetDir = @($env:DOTNET_ROOT, (Join-Path $env:ProgramFiles 'dotnet')) |
+    Where-Object { $_ -and (Test-Path (Join-Path $_ 'dotnet.exe')) } | Select-Object -First 1
+  if ($dotnetDir) { $env:Path = "$dotnetDir;$env:Path" }
+  else {
+    Write-Host "  [falta] .NET 11 - no esta instalado: $falta (o https://dotnet.microsoft.com/download)" -ForegroundColor Red
+    exit 1
+  }
+}
 if ($desdeZip) {
   $rt = (& dotnet --list-runtimes 2>$null) -match '^Microsoft\.WindowsDesktop\.App 11\.'
-  Comprobar '.NET 11 Desktop Runtime' $rt 'para ejecutar' 'falta: winget install Microsoft.DotNet.DesktopRuntime.11'
+  Comprobar '.NET 11 Desktop Runtime' $rt 'para ejecutar' "falta: $falta"
   if (-not $rt) { throw 'Sin .NET 11 Desktop Runtime Pulso no arranca.' }
 } else {
   $sdk = (& dotnet --list-sdks 2>$null) -match '^11\.'
-  Comprobar '.NET 11 SDK' $sdk 'para compilar' 'falta: winget install Microsoft.DotNet.SDK.11'
+  Comprobar '.NET 11 SDK' $sdk 'para compilar' "falta: $falta"
   if (-not $sdk) { throw 'Sin .NET 11 SDK no se puede compilar.' }
 }
 $node = Get-Command node -ErrorAction SilentlyContinue

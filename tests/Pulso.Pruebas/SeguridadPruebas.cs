@@ -16,6 +16,41 @@ public sealed class SeguridadPruebas : IDisposable
         Rutas.Datos = Path.Combine(_carpeta, "datos");
     }
 
+    [Fact]
+    public void AisladaSoloConDatosYConfig()
+    {
+        // Revision de Codex (B2): con una sola variable comparte la configuracion de la instalada,
+        // asi que no puede saltarse el mutex de instancia unica.
+        var (d, c) = (Environment.GetEnvironmentVariable("PULSO_DATOS"), Environment.GetEnvironmentVariable("PULSO_CONFIG"));
+        try
+        {
+            Environment.SetEnvironmentVariable("PULSO_DATOS", _carpeta);
+            Environment.SetEnvironmentVariable("PULSO_CONFIG", null);
+            Assert.False(Rutas.Aislada);
+            Environment.SetEnvironmentVariable("PULSO_CONFIG", _carpeta);
+            Assert.True(Rutas.Aislada);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("PULSO_DATOS", d);
+            Environment.SetEnvironmentVariable("PULSO_CONFIG", c);
+        }
+    }
+
+    [Fact]
+    public void EnUnaCapturaNoSeEnciendeNiSeLeeNada()
+    {
+        // Revision de Codex (14-dic-2026, A2): el menu de una captura no debe gastar ni guardar.
+        var config = new Config();
+        config.Apagados.Add("codex");
+        using var catalogo = new Catalogo(config, new Historial(Path.Combine(_carpeta, "historial")));
+        catalogo.Iniciar(arrancar: false);
+        catalogo.Encender("codex", true);
+        Assert.Contains("codex", config.Apagados);
+        Assert.False(File.Exists(Path.Combine(Rutas.Config, "config.json")));
+        Assert.True(catalogo.ActualizarTodos().IsCompletedSuccessfully);
+    }
+
     [Theory]
     [InlineData("sonnet")]
     [InlineData("haiku")]

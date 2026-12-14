@@ -35,6 +35,7 @@ public sealed class Muneco : Grid
     readonly TextBlock _zeta = new() { Text = "z", FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0xED, 0xED, 0xED)), Opacity = 0, RenderTransform = new TranslateTransform() };
     readonly TranslateTransform _respira = new();
 
+
     Personaje? _personaje;
     string _clave = "";
     Animo _animo;
@@ -155,7 +156,7 @@ public sealed class Muneco : Grid
         _parpado1.ScaleY = _parpado2.ScaleY = y;
     }
 
-    // ---------- respirar: 15 fps, solo mientras su servicio gasta ----------
+    // ---------- respirar: tic a 15 fps, dibujo por medio pixel, solo mientras su servicio gasta ----------
 
     readonly DispatcherTimer _respiracion = new() { Interval = TimeSpan.FromMilliseconds(1000.0 / 15) };
     DateTime _respiraInicio;
@@ -166,7 +167,10 @@ public sealed class Muneco : Grid
         if (Quieto || Arg("--sin-respirar")) activo = false;
         if (activo == _respirando) return;
         _respirando = activo;
-        if (!activo) { _respiracion.Stop(); _respira.Y = 0; Parar(); return; }
+        if (!activo) { PararRespiracion(); Parar(); return; }
+        // Al cambiar de personaje respirando, el que tiene gesto de trabajo no debe seguir con la
+        // respiracion del anterior (revision de Codex, B1).
+        PararRespiracion();
         if (_personaje?.Gesto("trabajando", _clave) is { Count: > 0 } trabajo)
         {
             Reproducir(trabajo, _personaje is PersonajeClawd ? 3 : 8, bucle: true);
@@ -175,7 +179,15 @@ public sealed class Muneco : Grid
         _respiraSegundos = _animo switch { Animo.Fresco => 1.7, Animo.Concentrado => 1.5, Animo.Cansado => 2.4, Animo.Agotado => 3.0, _ => 3.6 };
         _respiraAmplitud = Width / 55 * (_animo >= Animo.Agotado ? 0.6 : 1);
         _respiraInicio = DateTime.UtcNow;
+        _ultimoPaso = double.NaN;
         _respiracion.Start();
+    }
+
+    double _ultimoPaso = double.NaN;
+    void PararRespiracion()
+    {
+        _respiracion.Stop();
+        _respira.Y = 0;
     }
 
     void PasoRespirar()
@@ -183,15 +195,23 @@ public sealed class Muneco : Grid
         // Ida y vuelta con aceleracion senoidal (como SineEase EaseInOut con AutoReverse).
         var fase = (DateTime.UtcNow - _respiraInicio).TotalSeconds / _respiraSegundos % 2;
         var t = fase <= 1 ? fase : 2 - fase;
-        _respira.Y = -_respiraAmplitud * (1 - Math.Cos(Math.PI * t)) / 2;
+        var y = -_respiraAmplitud * (1 - Math.Cos(Math.PI * t)) / 2;
+        // Solo se redibuja cuando la gota avanza medio pixel de pantalla: con 1-2 px de amplitud son
+        // unos 2 dibujos por segundo en vez de 15, y a la vista es igual de suave. Medido el 14-dic:
+        // 4,5 % de un nucleo respirando (16,2 % redibujando a 15 fps; 26,2 % con una animacion del
+        // compositor, que dibuja a la frecuencia de la pantalla).
+        var escala = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        y = Math.Round(y * escala * 2) / (escala * 2);
+        if (y == _ultimoPaso) return;
+        _ultimoPaso = y;
+        _respira.Y = y;
     }
 
     public void Detener()
     {
-        _respiracion.Stop();
+        PararRespiracion();
         _parpadeo.Stop();
         _sueno.Stop();
-        _respira.Y = 0;
         _respirando = false;
         Parar();
     }
