@@ -40,8 +40,18 @@ actualizar, el mismo comando. Para quitarlo: `scripts\desinstalar.ps1 [-BorrarDa
   - **Cómo medir**: lo que queda (100 → 0), lo usado (0 → 100) o como cada servicio (Claude cuenta lo
     usado, como su `/usage`; Codex lo que queda). La etiqueta «queda» o «usado» va siempre junto a la
     cifra. La Gota siempre muestra con su líquido lo que queda.
-  - Personaje (Gota, Pulso, Bit), proveedores (encender, apagar, añadir por archivo), sonda de
-    Claude, siempre visible, iniciar con Windows, historial (exportar CSV), actualizar, ocultar, salir.
+  - Personaje de serie, proveedores, sonda de Claude, **Ajustes…**, **Historial de consumo…**,
+    actualizar, siempre visible, iniciar con Windows, ocultar, salir.
+- **Ajustes** (todo se aplica al momento): vista, cómo medir, **personaje de serie y uno por
+  servicio** (p. ej. Gota para Claude y Bit para Codex), proveedores (encender, apagar, ordenar,
+  añadir por archivo), avisos de Windows y su umbral (20/30/40 %, también donde la barra pasa a
+  rojo), sonda de Claude y su frecuencia (5–30 min), transparencia (opaco, medio, vidrio), siempre
+  visible, iniciar con Windows y borrar el historial.
+- **Historial de consumo**: lo que quedaba de cada servicio en 24 h o 7 días, tabla por día (mínimo
+  que quedó en 5 h y en la semana, sondas y su coste, agotados y errores), lo que gasta el propio
+  widget, abrir carpeta y exportar CSV.
+- **Avisos**: una notificación de Windows al bajar del umbral, al agotarse y al volver; una vez por
+  cruce, nunca repetida.
 - **Doble clic**: alterna entre la vista elegida y solo el muñeco.
 - **Arrastrar**: lo mueve; recuerda la posición.
 
@@ -79,6 +89,7 @@ proveedor, cada sonda de Claude con su coste, y cada 15 min la CPU y la memoria 
 ```powershell
 & D:\VillarJA\corporate\villarja-pulso\scripts\consumo.ps1     # ahora + resumen por día
 & D:\VillarJA\corporate\villarja-pulso\scripts\estado.ps1      # diagnóstico rápido
+& D:\VillarJA\corporate\villarja-pulso\scripts\estres-memoria.ps1  # fugas: 360 cambios de vista en 3 min
 ```
 
 Medido (i5-1035G1): en reposo ~1,9 % de un núcleo (0,25 % del total) y ~55 MB privados; mientras
@@ -108,5 +119,6 @@ La CI (`.github/workflows/ci.yml`) corre las pruebas en Linux, solo en PR.
 Revisar el diseño sin capturar el escritorio (no arranca proveedores ni toca la configuración):
 
 ```powershell
-Pulso.exe --captura salida.png [--vista completa|compacta|minima] [--personaje gota|pulso|bit] [--uso 85]
+Pulso.exe --captura salida.png [--vista duo|lista|tira|compacta|minima] [--medida queda|usado|servicio]
+          [--personaje gota|pulso|bit] [--uso 85] [--menu] [--ventana ajustes|historial]
 ```

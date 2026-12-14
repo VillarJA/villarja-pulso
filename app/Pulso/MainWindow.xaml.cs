@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using Pulso.Nucleo;
 using Pulso.Nucleo.Proveedores;
+using Pulso.Ventanas;
 using Forms = System.Windows.Forms;
 
 namespace Pulso;
@@ -23,7 +24,10 @@ public partial class MainWindow : Window
     readonly DispatcherTimer _guardarPosicion = new() { Interval = TimeSpan.FromSeconds(1) };
     readonly DispatcherTimer _medirme = new() { Interval = TimeSpan.FromMinutes(15) };
     readonly Forms.NotifyIcon _bandeja;
-    Personaje _personaje;
+    Ajustes? _ajustes;
+    HistorialVentana? _ventanaHistorial;
+    // Lo que quedaba en la lectura anterior, por proveedor (para avisar solo en los cruces).
+    readonly Dictionary<string, double> _quedaAntes = new();
 
     // Lo que esta pintado ahora: una tarjeta por proveedor (muñeco opcional + medidor).
     sealed record Tarjeta(IProveedor Proveedor, Muneco? Muneco, Medidor Medidor);
@@ -46,12 +50,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _personaje = Personaje.Cargar(Captura.Personaje ?? _config.Personaje);
         if (Captura.Vista is { } v) _config.Vista = v;
         if (Captura.Medida is { } m) _config.Medida = m;
         _catalogo = new Catalogo(_config, _historial);
 
         Topmost = _config.SiempreVisible;
+        AplicarOpacidad();
         Loaded += (_, _) => Colocar();
         LocationChanged += (_, _) => { if (!Captura.Activa) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
         _guardarPosicion.Tick += (_, _) => { _guardarPosicion.Stop(); _config.X = Left; _config.Y = Top; _config.Guardar(); };
@@ -122,6 +126,36 @@ public partial class MainWindow : Window
     // ---------- vistas ----------
 
     static string Corto(IProveedor p) => p.Id == "claude" ? "Claude" : p.Nombre;
+    Personaje PersonajeDe(string proveedor) => Personaje.Cargar(Captura.Personaje ?? _config.PersonajeDe(proveedor));
+
+    /// <summary>Aplica un cambio de Ajustes: vista, transparencia, siempre visible, personajes…</summary>
+    internal void AplicarConfig()
+    {
+        Topmost = _config.SiempreVisible;
+        AplicarOpacidad();
+        ArmarVista();
+    }
+
+    void AplicarOpacidad()
+    {
+        // Opaco 95 %, medio 85 %, vidrio 72 %: el texto mantiene el contraste sobre el carbon.
+        byte a = _config.Opacidad switch { "medio" => 0xD9, "vidrio" => 0xB8, _ => 0xF2 };
+        Panel.Background = new LinearGradientBrush(Color.FromArgb(a, 0x1C, 0x1C, 0x1C), Color.FromArgb(a, 0x12, 0x12, 0x12), 90);
+    }
+
+    internal void AbrirAjustes()
+    {
+        if (_ajustes is { IsLoaded: true }) { _ajustes.Activate(); return; }
+        _ajustes = new Ajustes(_config, _catalogo, _historial, () => Dispatcher.BeginInvoke(AplicarConfig));
+        _ajustes.Show();
+    }
+
+    internal void AbrirHistorial()
+    {
+        if (_ventanaHistorial is { IsLoaded: true }) { _ventanaHistorial.Activate(); return; }
+        _ventanaHistorial = new HistorialVentana(_historial, _catalogo.Encendidos, Captura.Activa ? Captura.HistorialEjemplo : null);
+        _ventanaHistorial.Show();
+    }
     static Muneco NuevoMuneco(double lado) => new() { Width = lado, Height = lado, HorizontalAlignment = HorizontalAlignment.Center };
 
     FrameworkElement Cabecera(Thickness margen)
@@ -280,8 +314,9 @@ public partial class MainWindow : Window
             var p = t.Proveedor;
             var l = Lecturas.Para(p, Captura.Activa);
             var medida = Medidas.Elegir(_config.Medida, p.MedidaNativa);
-            t.Medidor.Mostrar(l, p.VentanaCorta, medida, _config.Vista is "duo" or "tira" or "compacta" ? Corto(p) : null);
+            t.Medidor.Mostrar(l, p.VentanaCorta, medida, _config.Vista is "duo" or "tira" or "compacta" ? Corto(p) : null, _config.Umbral);
             var queda = l.Uso is { } u ? Queda.De(u, ahora).Minimo : 100;
+            if (l.Uso is not null) Avisar(p, queda, l);
             if (l.Uso is { } uu)
             {
                 // Solo es actividad si sube dentro de la misma fuente: al arrancar, pasar del dato viejo
@@ -293,14 +328,14 @@ public partial class MainWindow : Window
             }
             if (t.Muneco is { } mu)
             {
-                mu.Poner(_personaje, queda, gris: l.Uso is null || l.Estado == EstadoLectura.Error);
+                mu.Poner(PersonajeDe(p.Id), queda, gris: l.Uso is null || l.Estado == EstadoLectura.Error);
                 mu.Respirar(Activo(p.Id));
             }
         }
 
         if (_munecoMinimo is not null && _puntosMinimo is not null)
         {
-            _munecoMinimo.Poner(_personaje, peor is null ? 100 : quedaPeor, gris: peor is null);
+            _munecoMinimo.Poner(PersonajeDe(peor?.Proveedor ?? "claude"), peor is null ? 100 : quedaPeor, gris: peor is null);
             _munecoMinimo.Respirar(_tarjetas.Any(t => Activo(t.Proveedor.Id)));
             _puntosMinimo.Children.Clear();
             foreach (var t in _tarjetas)
@@ -338,6 +373,23 @@ public partial class MainWindow : Window
         ToolTip = $"{texto}\nDoble clic: {(_config.Vista == "minima" ? "volver al panel" : "solo el muñeco")} · Clic derecho: ajustes";
     }
 
+    /// <summary>Notificacion de Windows en los cruces (umbral, agotado, volvio). Nunca repetida.</summary>
+    void Avisar(IProveedor p, double queda, Lectura l)
+    {
+        var antes = _quedaAntes.TryGetValue(p.Id, out var a) ? a : (double?)null;
+        _quedaAntes[p.Id] = queda;
+        if (!_config.Avisos || Captura.Activa) return;
+        var vuelve = l.Uso is { } u && Queda.De(u, DateTimeOffset.Now).Vuelve is { } v && v > DateTimeOffset.Now ? $" Vuelve en {Medidor.Falta(v - DateTimeOffset.Now)}." : "";
+        var (titulo, texto) = Avisos.Que(antes, queda, _config.Umbral) switch
+        {
+            Aviso.BajoUmbral => ($"{p.Nombre}: queda {Math.Round(queda)} %", $"Va por debajo del {_config.Umbral} %.{vuelve}"),
+            Aviso.Agotado => ($"{p.Nombre} se agotó", $"Sin margen hasta que se renueve.{vuelve}"),
+            Aviso.Volvio => ($"{p.Nombre} ya volvió", $"Queda {Math.Round(queda)} %."),
+            _ => (null, null),
+        };
+        if (titulo is not null && texto is not null) _bandeja.ShowBalloonTip(6000, titulo, texto, Forms.ToolTipIcon.None);
+    }
+
     bool Activo(string id) => _subida.TryGetValue(id, out var t) && DateTime.Now - t < Actividad;
 
     void Medirme()
@@ -365,7 +417,7 @@ public partial class MainWindow : Window
     {
         "vista" => _config.Vista,
         "medida" => _config.Medida,
-        "personaje" => _personaje.Id,
+        "personaje" => _config.Personaje,
         _ => "",
     };
 
@@ -389,7 +441,7 @@ public partial class MainWindow : Window
             medida.Items.Add(Opcion(t, "medida", id, v => { _config.Medida = v; _config.Guardar(); Actualizar(); }));
         menu.Items.Add(medida);
 
-        var personajes = new MenuItem { Header = "Personaje" };
+        var personajes = new MenuItem { Header = "Personaje (de serie)" };
         foreach (var id in Personaje.Todos)
             personajes.Items.Add(Opcion(Personaje.Titulo(id), "personaje", id, CambiarPersonaje));
         menu.Items.Add(personajes);
@@ -402,6 +454,14 @@ public partial class MainWindow : Window
         menu.Items.Add(sonda);
 
         menu.Items.Add(new Separator());
+        var ajustes = new MenuItem { Header = "Ajustes…" };
+        ajustes.Click += (_, _) => AbrirAjustes();
+        menu.Items.Add(ajustes);
+        var verHistorial = new MenuItem { Header = "Historial de consumo…" };
+        verHistorial.Click += (_, _) => AbrirHistorial();
+        menu.Items.Add(verHistorial);
+
+        menu.Items.Add(new Separator());
         var siempre = new MenuItem { Header = "Siempre visible", IsCheckable = true, Tag = "si:siempre" };
         siempre.Click += (_, _) => { _config.SiempreVisible = siempre.IsChecked; Topmost = siempre.IsChecked; _config.Guardar(); };
         menu.Items.Add(siempre);
@@ -410,14 +470,6 @@ public partial class MainWindow : Window
         menu.Items.Add(inicio);
 
         menu.Items.Add(new Separator());
-        var historial = new MenuItem { Header = "Historial de consumo" };
-        var csv = new MenuItem { Header = "Exportar CSV (últimos 30 días)" };
-        csv.Click += (_, _) => ExportarCsv();
-        var carpetaHist = new MenuItem { Header = "Abrir la carpeta del historial" };
-        carpetaHist.Click += (_, _) => AbrirCarpeta(Rutas.Historial);
-        historial.Items.Add(csv);
-        historial.Items.Add(carpetaHist);
-        menu.Items.Add(historial);
         var leer = new MenuItem { Header = "Actualizar ahora" };
         leer.Click += async (_, _) => await _catalogo.ActualizarTodos();
         menu.Items.Add(leer);
@@ -478,20 +530,10 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{ruta}\"") { UseShellExecute = true });
     }
 
-    void ExportarCsv()
-    {
-        var puntos = _historial.Desde(DateTimeOffset.Now.AddDays(-30));
-        var ruta = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"pulso-consumo-{DateTime.Now:yyyy-MM-dd}.csv");
-        // Con BOM: Excel lo abre en UTF-8 y respeta las tildes.
-        File.WriteAllText(ruta, Historial.Csv(puntos), new System.Text.UTF8Encoding(true));
-        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{ruta}\"") { UseShellExecute = true });
-    }
-
     void CambiarPersonaje(string id)
     {
         _config.Personaje = id;
         _config.Guardar();
-        _personaje = Personaje.Cargar(id);
         Actualizar();
     }
 
@@ -500,6 +542,8 @@ public partial class MainWindow : Window
         _config.X = Left; _config.Y = Top; _config.Guardar();
         _bandeja.Visible = false;
         _bandeja.Dispose();
+        _ajustes?.Close();
+        _ventanaHistorial?.Close();
         _catalogo.Dispose();
         Application.Current.Shutdown();
     }
@@ -512,4 +556,13 @@ public partial class MainWindow : Window
         _munecoMinimo?.Detener();
     }
     internal ContextMenu Menu => ContextMenu!;
+
+    /// <summary>Prueba de estres (solo en modo captura): cambia vista y personajes sin guardar.</summary>
+    internal void ProbarCambio(string vista, string claude, string codex)
+    {
+        _config.Vista = vista;
+        _config.Personajes["claude"] = claude;
+        _config.Personajes["codex"] = codex;
+        ArmarVista();
+    }
 }

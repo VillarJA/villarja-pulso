@@ -29,6 +29,7 @@ public sealed class HistorialPruebas : IDisposable
         h.RegistrarSonda(0.004, true, T0.AddHours(1));
         h.RegistrarSonda(0.03, false, T0.AddHours(2));
         h.RegistrarWidget(1.9, 52, T0.AddHours(2));
+        h.RegistrarIncidencia("codex", "Codex no responde", T0.AddHours(3));
         var puntos = h.Desde(T0.AddDays(-1));
         var dias = Historial.PorDia(puntos, TimeZoneInfo.Utc);
         var d = Assert.Single(dias);
@@ -37,11 +38,12 @@ public sealed class HistorialPruebas : IDisposable
         Assert.Equal(2, d.Sondas);
         Assert.Equal(0.034, d.UsdSondas, 6);
         Assert.Equal(52, d.MbMax);
+        Assert.Equal(1, d.Errores);
 
         var csv = Historial.Csv(puntos, TimeZoneInfo.Utc);
         Assert.StartsWith("fecha;hora;clase;proveedor;", csv);
         Assert.Contains("2026-12-13;13:00:00;uso;claude;90;6;prueba", csv);
-        Assert.Equal(6, csv.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
+        Assert.Equal(7, csv.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
     }
 
     [Fact]

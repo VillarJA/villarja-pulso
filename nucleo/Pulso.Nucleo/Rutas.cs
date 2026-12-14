@@ -6,12 +6,15 @@ public static class Rutas
     static readonly string Casa = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// <summary>Preferencias (%APPDATA%\VillarJA\Pulso).</summary>
-    public static string Config { get; set; } = Path.Combine(
+    public static string Config { get; set; } = Environment.GetEnvironmentVariable("PULSO_CONFIG") ?? Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VillarJA", "Pulso");
 
     /// <summary>Datos: claude.json de la linea de estado, historial, proveedores por archivo, log.</summary>
-    public static string Datos { get; set; } = Path.Combine(
+    public static string Datos { get; set; } = Environment.GetEnvironmentVariable("PULSO_DATOS") ?? Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VillarJA", "Pulso");
+
+    /// <summary>PULSO_DATOS/PULSO_CONFIG: instancia aislada (pruebas); no choca con la instalada.</summary>
+    public static bool Aislada => Environment.GetEnvironmentVariable("PULSO_DATOS") is not null;
 
     public static string Historial => Path.Combine(Datos, "historial");
     public static string ProveedoresPorArchivo => Path.Combine(Datos, "proveedores");

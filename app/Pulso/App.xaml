@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
   <Application.Resources>
+    <ResourceDictionary>
+    <ResourceDictionary.MergedDictionaries>
+      <ResourceDictionary Source="Estilos.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
     <!-- Marca Villar JA, tema oscuro (corporate/villarja-marca/design-system/tokens) -->
     <Color x:Key="Carbon">#1A1A1A</Color>
     <Color x:Key="Rojo">#C41230</Color>
@@ -109,5 +113,6 @@
         </Setter.Value>
       </Setter>
     </Style>
+    </ResourceDictionary>
   </Application.Resources>
 </Application>

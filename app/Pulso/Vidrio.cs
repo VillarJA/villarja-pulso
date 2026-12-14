@@ -27,6 +27,16 @@ static class Vidrio
     const int DWMSBT_NONE = 1;
     const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
 
+    /// <summary>Barra de titulo oscura (Windows 10 20H1+ / 11) para las ventanas normales.</summary>
+    public static void TituloOscuro(Window w)
+    {
+        var h = new WindowInteropHelper(w).EnsureHandle();
+        int si = 1;
+        DwmSetWindowAttribute(h, 20, ref si, 4); // DWMWA_USE_IMMERSIVE_DARK_MODE
+        int borde = 0x001C1C1C;                  // COLORREF 0x00BBGGRR
+        DwmSetWindowAttribute(h, 35, ref borde, 4); // DWMWA_CAPTION_COLOR
+    }
+
     public static void Aplicar(Window w)
     {
         var h = new WindowInteropHelper(w).Handle;

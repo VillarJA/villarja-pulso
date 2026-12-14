@@ -44,6 +44,17 @@ public sealed class ConfigPruebas : IDisposable
     }
 
     [Fact]
+    public void PersonajePorProveedorConRespaldo()
+    {
+        var c = Config.Cargar();
+        c.Personajes["codex"] = "bit";
+        c.Guardar();
+        var d = Config.Cargar();
+        Assert.Equal("bit", d.PersonajeDe("codex"));
+        Assert.Equal("gota", d.PersonajeDe("claude"));
+    }
+
+    [Fact]
     public void GuardaYCarga()
     {
         var c = Config.Cargar();

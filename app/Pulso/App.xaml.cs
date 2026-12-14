@@ -14,7 +14,7 @@ public partial class App : Application
         // Una sola instancia: si ya corre, no se abre otra.
         // Las capturas (--captura) pueden correr junto al widget abierto.
         var primero = true;
-        if (Array.IndexOf(e.Args, "--captura") < 0) _unico = new Mutex(true, @"Local\VillarJA.Pulso", out primero);
+        if (Array.IndexOf(e.Args, "--captura") < 0 && !Rutas.Aislada) _unico = new Mutex(true, @"Local\VillarJA.Pulso", out primero);
         if (!primero)
         {
             Shutdown();

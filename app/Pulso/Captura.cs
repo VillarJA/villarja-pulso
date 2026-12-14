@@ -57,14 +57,14 @@ static class Captura
         return puntos;
     }
 
-    static void Guardar(Visual v, double ancho, double alto, string ruta, bool fondo = true)
+    static void Guardar(Visual v, double ancho, double alto, string ruta, bool fondo = true, Color? color = null)
     {
         var bmp = new RenderTargetBitmap((int)(ancho * 2), (int)(alto * 2), 192, 192, PixelFormats.Pbgra32);
-        if (fondo)
+        if (fondo || color is not null)
         {
             var f = new DrawingVisual();
             using (var dc = f.RenderOpen())
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x5B, 0x6E, 0x8C)), null, new Rect(0, 0, bmp.Width, bmp.Height));
+                dc.DrawRectangle(new SolidColorBrush(color ?? Color.FromRgb(0x5B, 0x6E, 0x8C)), null, new Rect(0, 0, bmp.Width, bmp.Height));
             bmp.Render(f);
         }
         bmp.Render(v);
@@ -79,6 +79,8 @@ static class Captura
         if (Valor("--captura") is not { } ruta) return;
         w.QuitarBandeja();
         if (Array.IndexOf(A, "--menu") >= 0) { CapturarMenu(w, ruta); return; }
+        if (Valor("--ventana") is { } cual) { CapturarVentana(w, cual, ruta); return; }
+        if (Valor("--estres") is { } seg) { Estres(w, int.Parse(seg), ruta); return; }
         var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         t.Tick += (_, _) =>
         {
@@ -88,6 +90,61 @@ static class Captura
             var raiz = w.RaizVisual;
             Guardar(w, raiz.ActualWidth + 28, raiz.ActualHeight + 28, ruta);
             // Sin Cerrar(): no se guarda la posicion ni nada de la configuracion.
+            Application.Current.Shutdown();
+        };
+        t.Start();
+    }
+
+    /// <summary>
+    /// --estres N: durante N segundos cambia de vista y de personajes cada medio segundo (lo que mas
+    /// objetos crea) y apunta la memoria cada 10 s en un CSV (la ruta de --captura). Al final fuerza
+    /// una recoleccion: si la memoria no vuelve, hay una fuga.
+    /// </summary>
+    static void Estres(MainWindow w, int segundos, string ruta)
+    {
+        var vistas = Config.Vistas;
+        var personajes = Pulso.Personaje.Todos;
+        var inicio = DateTime.Now;
+        var i = 0;
+        var csv = new System.Text.StringBuilder("segundo;gestionada_mb;privada_mb;trabajo_mb\n");
+        void Medir()
+        {
+            var p = System.Diagnostics.Process.GetCurrentProcess();
+            csv.Append($"{(int)(DateTime.Now - inicio).TotalSeconds};{GC.GetTotalMemory(false) / 1048576.0:0.0};{p.PrivateMemorySize64 / 1048576.0:0.0};{p.WorkingSet64 / 1048576.0:0.0}\n".Replace(',', '.'));
+        }
+        Medir();
+        var cambio = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        var medida = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        cambio.Tick += (_, _) => { w.ProbarCambio(vistas[i % vistas.Length], personajes[i % personajes.Length], personajes[(i + 1) % personajes.Length]); i++; };
+        medida.Tick += (_, _) =>
+        {
+            Medir();
+            if ((DateTime.Now - inicio).TotalSeconds < segundos) return;
+            cambio.Stop(); medida.Stop();
+            w.ProbarCambio("duo", "gota", "gota");
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            Medir();
+            csv.Append($"# cambios: {i}\n");
+            File.WriteAllText(ruta, csv.ToString());
+            Application.Current.Shutdown();
+        };
+        cambio.Start(); medida.Start();
+    }
+
+    /// <summary>--ventana ajustes|historial: abre esa ventana y guarda su contenido.</summary>
+    static void CapturarVentana(MainWindow w, string cual, string ruta)
+    {
+        if (cual == "historial") w.AbrirHistorial(); else w.AbrirAjustes();
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        t.Tick += (_, _) =>
+        {
+            t.Stop();
+            foreach (Window v in Application.Current.Windows)
+            {
+                if (v == w || v.Content is not FrameworkElement c) continue;
+                c.UpdateLayout();
+                Guardar(c, c.ActualWidth, c.ActualHeight, ruta, fondo: false, color: Color.FromRgb(0x1C, 0x1C, 0x1C));
+            }
             Application.Current.Shutdown();
         };
         t.Start();

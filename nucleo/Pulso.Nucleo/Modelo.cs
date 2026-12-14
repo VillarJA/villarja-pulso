@@ -90,3 +90,21 @@ public static class Medidas
     /// <summary>Valor a mostrar (0-100) a partir de lo que queda.</summary>
     public static double Valor(Medida m, double queda) => m == Medida.Queda ? queda : 100 - queda;
 }
+
+public enum Aviso { Ninguno, BajoUmbral, Agotado, Volvio }
+
+public static class Avisos
+{
+    /// <summary>
+    /// Que avisar al pasar de <paramref name="antes"/> a <paramref name="ahora"/> (lo que queda, 0-100).
+    /// Solo en los cruces, nunca de forma repetida: bajar del umbral, llegar a 0 y volver.
+    /// </summary>
+    public static Aviso Que(double? antes, double ahora, int umbral)
+    {
+        if (antes is not { } a) return Aviso.Ninguno; // primera lectura: no hay cruce
+        if (a > 0 && ahora <= 0) return Aviso.Agotado;
+        if (a <= 0 && ahora > 0) return Aviso.Volvio;
+        if (a > umbral && ahora <= umbral) return Aviso.BajoUmbral;
+        return Aviso.Ninguno;
+    }
+}

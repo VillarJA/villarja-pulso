@@ -1,6 +1,26 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 13-dic-2026, 21:40 (Claude Code, Opus 5.5)
+> Última sesión: 13-dic-2026, 22:00 (Claude Code, Opus 5.5)
+
+## Estado al 13-dic-2026, 22:00 (versión 0.4 instalada)
+
+- **Ventana de Ajustes** (`app/Pulso/Ventanas/Ajustes.cs`): todo al momento, controles propios
+  (segmentos e interruptores de `Estilos.xaml`, barra de título oscura). Vista, cómo medir,
+  **personaje de serie y uno por servicio** (`Config.Personajes`), proveedores (encender, apagar,
+  ordenar, por archivo), **avisos de Windows** en los cruces y **umbral** (20/30/40 %, también el
+  rojo), sonda y su frecuencia, **transparencia**, siempre visible, inicio con Windows, borrar historial.
+- **Ventana de Historial** (`Ventanas/HistorialVentana.cs`): gráfica 24 h / 7 días, tabla por día
+  (mínimo que quedó, sondas y su coste, agotados, errores), lo que gasta el widget, CSV.
+- El historial apunta ahora las **incidencias** (proveedor que deja de responder).
+- **Memoria**: estrés de vistas (`scripts/estres-memoria.ps1`, 348 cambios en 3 min): gestionada
+  3–9 MB, privada plana en 66–74 MB → **sin fugas en la interfaz**. En la 0.3 instalada se vio
+  70,7 → 80,2 MB en 15 min con la sonda y Codex activos: **pendiente** confirmar si se estabiliza
+  (`scripts/consumo.ps1 -Dias 1` mañana; el widget se mide solo cada 15 min). La prueba aislada de
+  proveedores (`scripts/estres-proveedores.ps1`, con `PULSO_DATOS`/`PULSO_CONFIG`) no pudo
+  terminar: el equipo estaba al 100 % de CPU por OneDrive, Enlace Móvil y un emulador de Android.
+- Comprobado: los `claude.exe` sueltos que aparecen son de la app de escritorio de Claude, no de la
+  sonda.
+- 38 pruebas. Propuestas de personajes y ajustes: `docs/diseno/propuestas.md`.
 
 ## Estado al 13-dic-2026, 21:40 (versión 0.3 instalada)
 
@@ -43,7 +63,7 @@
 
 ## Pendiente (siguiente sesión)
 
-1. `DESIGN.md` con las tres vistas y las ventanas Historial y Ajustes (hoy en el menú).
+1. Edwin elige personajes nuevos y ajustes de `docs/diseno/propuestas.md`; `DESIGN.md`.
 2. `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` (pendiente del sí
    de Edwin) para que la actualización automática de Claude Code no lo vuelva a romper.
 3. Medir la memoria tras un día (`scripts/consumo.ps1 -Dias 1`): en la 0.1 subió de 46 a 69 MB.

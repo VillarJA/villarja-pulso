@@ -80,3 +80,15 @@ public class MedidaPruebas
         Assert.Equal(42, Medidas.Valor(Medida.Usado, 58));
     }
 }
+
+public class AvisoPruebas
+{
+    [Theory]
+    [InlineData(null, 10.0, Aviso.Ninguno)]   // primera lectura
+    [InlineData(45.0, 28.0, Aviso.BajoUmbral)]
+    [InlineData(28.0, 20.0, Aviso.Ninguno)]     // ya estaba bajo: no se repite
+    [InlineData(5.0, 0.0, Aviso.Agotado)]
+    [InlineData(0.0, 100.0, Aviso.Volvio)]
+    [InlineData(0.0, 0.0, Aviso.Ninguno)]
+    public void SoloEnLosCruces(double? antes, double ahora, Aviso esperado) => Assert.Equal(esperado, Avisos.Que(antes, ahora, 30));
+}

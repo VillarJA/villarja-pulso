@@ -11,6 +11,7 @@ namespace Pulso.Nucleo;
 /// - <c>uso</c>: % de cada ventana de un proveedor (solo si cambio o cada 15 min).
 /// - <c>sonda</c>: cada sonda de Claude, con su coste en USD equivalentes.
 /// - <c>widget</c>: lo que gasta el propio widget (CPU media y memoria), cada 15 min.
+/// - <c>error</c>: un proveedor que dejo de responder (solo al pasar a error, no repetido).
 /// </summary>
 public sealed class Historial
 {
@@ -72,6 +73,9 @@ public sealed class Historial
     public void RegistrarSonda(double usd, bool conDato, DateTimeOffset? ahora = null) =>
         Escribir(new Punto((ahora ?? DateTimeOffset.Now).ToUnixTimeMilliseconds(), "sonda", "claude", Usd: Math.Round(usd, 5), Fuente: conDato ? "ok" : "sin dato"));
 
+    public void RegistrarIncidencia(string proveedor, string mensaje, DateTimeOffset? ahora = null) =>
+        Escribir(new Punto((ahora ?? DateTimeOffset.Now).ToUnixTimeMilliseconds(), "error", proveedor, Fuente: mensaje));
+
     public void RegistrarWidget(double cpu, double mb, DateTimeOffset? ahora = null) =>
         Escribir(new Punto((ahora ?? DateTimeOffset.Now).ToUnixTimeMilliseconds(), "widget", Cpu: Math.Round(cpu, 2), Mb: Math.Round(mb, 1)));
 
@@ -102,7 +106,7 @@ public sealed class Historial
     }
 
     /// <summary>Resumen por dia local: maximo de cada ventana por proveedor, sondas y su coste.</summary>
-    public sealed record Dia(DateOnly Fecha, Dictionary<string, (double? MaxCorta, double? MaxLarga)> Proveedores, int Sondas, double UsdSondas, double? CpuMedia, double? MbMax);
+    public sealed record Dia(DateOnly Fecha, Dictionary<string, (double? MaxCorta, double? MaxLarga)> Proveedores, int Sondas, double UsdSondas, double? CpuMedia, double? MbMax, int Errores = 0);
 
     public static List<Dia> PorDia(IEnumerable<Punto> puntos, TimeZoneInfo? zona = null)
     {
@@ -119,7 +123,8 @@ public sealed class Historial
                 var widget = g.Where(p => p.Clase == "widget").ToList();
                 return new Dia(g.Key, prov, sondas.Count, Math.Round(sondas.Sum(p => p.Usd ?? 0), 4),
                     widget.Count > 0 ? Math.Round(widget.Average(p => p.Cpu ?? 0), 2) : null,
-                    widget.Count > 0 ? widget.Max(p => p.Mb) : null);
+                    widget.Count > 0 ? widget.Max(p => p.Mb) : null,
+                    g.Count(p => p.Clase == "error"));
             })
             .ToList();
     }

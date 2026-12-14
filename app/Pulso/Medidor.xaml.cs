@@ -49,8 +49,11 @@ public partial class Medidor : UserControl
         }
     }
 
-    public void Mostrar(Lectura lectura, TimeSpan ventanaCorta, Medida medida, string? nombreCorto = null)
+    int _umbral = 30;
+
+    public void Mostrar(Lectura lectura, TimeSpan ventanaCorta, Medida medida, string? nombreCorto = null, int umbral = 30)
     {
+        _umbral = umbral;
         _lectura = lectura;
         _ventana = ventanaCorta;
         _medida = medida;
@@ -84,9 +87,9 @@ public partial class Medidor : UserControl
         double? valorSem = q.Larga is { } ql ? Medidas.Valor(_medida, ql) : null;
         Porcentaje.Text = PorcentajeC.Text = valor is null ? "–" : $"{Math.Round(valor.Value)}%";
         Barra.Width = ancho * (valor ?? 0) / 100;
-        Barra.Background = q.Corta is <= 30 ? Rojo : Claro;
+        Barra.Background = q.Corta <= _umbral ? Rojo : Claro;
         BarraSem.Width = ancho * (valorSem ?? 0) / 100;
-        BarraSem.Background = q.Larga is <= 30 ? Rojo : Gris;
+        BarraSem.Background = q.Larga <= _umbral ? Rojo : Gris;
 
         if (Animos.Ritmo(uso.Corta, _ventana, ahora) is { } r)
         {

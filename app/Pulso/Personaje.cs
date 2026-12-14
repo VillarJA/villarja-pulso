@@ -18,9 +18,9 @@ public sealed class Personaje
 
     public static string Titulo(string id) => id switch
     {
-        "gota" => "Gota — la energía que queda",
-        "pulso" => "Pulso — el asistente",
-        "bit" => "Bit — el cubo",
+        "gota" => "Gota",
+        "pulso" => "Pulso",
+        "bit" => "Bit",
         _ => id,
     };
 
@@ -32,9 +32,18 @@ public sealed class Personaje
 
     Personaje(string id) => Id = id;
 
+    static readonly Dictionary<string, Personaje> Cargados = new();
+
+    /// <summary>Un personaje se carga una vez y se comparte (dos servicios con la Gota usan las mismas imagenes).</summary>
     public static Personaje Cargar(string id)
     {
         if (Array.IndexOf(Todos, id) < 0) id = "gota";
+        if (Cargados.TryGetValue(id, out var ya)) return ya;
+        return Cargados[id] = Leer(id);
+    }
+
+    static Personaje Leer(string id)
+    {
         var p = new Personaje(id);
         using var s = Assembly.GetExecutingAssembly()
             .GetManifestResourceStream($"Pulso.Assets.personajes.{id}.personaje.json")
@@ -73,6 +82,9 @@ public sealed class Personaje
         b.BeginInit();
         b.UriSource = new Uri($"pack://application:,,,/Assets/personajes/{Id}/{clave}.png");
         b.CacheOption = BitmapCacheOption.OnLoad;
+        // Se ven a 72-124 px (hasta ~190 px reales con escalado al 150 %): decodificar a 256 en vez de
+        // 384 reduce a menos de la mitad la memoria de cada sprite (21 sprites en total).
+        b.DecodePixelWidth = 256;
         b.EndInit();
         b.Freeze();
         _cache[clave] = b;

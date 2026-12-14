@@ -59,9 +59,12 @@ public sealed class Catalogo : IDisposable
     void Agregar(IProveedor p)
     {
         lock (_todos) _todos.Add(p);
+        var estadoAntes = EstadoLectura.SinDatos;
         p.Cambio += l =>
         {
             if (l.Uso is { } u && l.Estado == EstadoLectura.Ok) _historial.RegistrarUso(l.Proveedor, u);
+            if (l.Estado == EstadoLectura.Error && estadoAntes != EstadoLectura.Error) _historial.RegistrarIncidencia(l.Proveedor, l.Mensaje ?? "error");
+            estadoAntes = l.Estado;
             Cambio?.Invoke(l);
         };
         // Apagado = no lee (no gasta: ni procesos ni sondas).

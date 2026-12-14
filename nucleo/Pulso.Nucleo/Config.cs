@@ -10,8 +10,10 @@ public sealed class Config
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
     static string Archivo => Path.Combine(Rutas.Config, "config.json");
 
-    /// <summary>gota (de serie), pulso o bit.</summary>
+    /// <summary>Personaje de serie: gota, pulso o bit.</summary>
     public string Personaje { get; set; } = "gota";
+    /// <summary>Personaje propio de un proveedor (id → personaje); si no esta, el de serie.</summary>
+    public Dictionary<string, string> Personajes { get; set; } = new();
     /// <summary>duo, lista, tira, compacta o minima.</summary>
     public string Vista { get; set; } = "duo";
     /// <summary>La vista a la que vuelve el doble clic desde «minima».</summary>
@@ -19,6 +21,12 @@ public sealed class Config
     /// <summary>queda, usado o servicio (cada uno como en su propia app).</summary>
     public string Medida { get; set; } = "queda";
     public bool SiempreVisible { get; set; } = true;
+    /// <summary>Aviso (rojo y notificacion) cuando lo que queda baja de este %.</summary>
+    public int Umbral { get; set; } = 30;
+    /// <summary>Notificacion de Windows al cruzar el umbral, al agotarse y al volver.</summary>
+    public bool Avisos { get; set; } = true;
+    /// <summary>opaco, medio o vidrio (transparencia del panel).</summary>
+    public string Opacidad { get; set; } = "opaco";
     public double? X { get; set; }
     public double? Y { get; set; }
 
@@ -43,6 +51,9 @@ public sealed class Config
 
     public bool Encendido(string id) => !Apagados.Contains(id);
 
+    public string PersonajeDe(string proveedor) =>
+        Personajes.TryGetValue(proveedor, out var p) && !string.IsNullOrEmpty(p) ? p : Personaje;
+
     public static Config Cargar()
     {
         Config c;
@@ -57,6 +68,10 @@ public sealed class Config
         if (!Vistas.Contains(c.Vista)) c.Vista = "duo";
         if (!Vistas.Contains(c.VistaAnterior) || c.VistaAnterior == "minima") c.VistaAnterior = "duo";
         if (c.Medida is not ("queda" or "usado" or "servicio")) c.Medida = "queda";
+        if (c.Opacidad is not ("opaco" or "medio" or "vidrio")) c.Opacidad = "opaco";
+        c.Umbral = Math.Clamp(c.Umbral, 5, 60);
+        c.MinutosSonda = Math.Clamp(c.MinutosSonda, 1, 60);
+        c.Personajes ??= new();
         return c;
     }
 
