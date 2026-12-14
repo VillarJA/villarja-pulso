@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.7.0** en el repo (instalada: 0.6.0) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.7.0 instalada** · **repo público, MIT**
 
 ## Objetivo
 
@@ -18,6 +18,10 @@ para que otros lo usen. Uso: `README.md`; reglas:
   cada servicio. **14 personajes** (Gota, Vela, Reloj, Pulso, Bit, Clawd, 8 de Codex), uno por
   servicio. **Ajustes** e **Historial** en ventanas. Avisos con umbral, **proyección de
   agotamiento**, **ocultar en pantalla completa**, **tamaño**, **atajo Ctrl+Alt+P**, transparencia.
+- **Consumo (0.7, terminal real, 14-dic 09:09, 90 s tras 4 min de arrancar)**: 0,75 % de un
+  núcleo (0,09 % del total), 61 MB. La carga del equipo subió al 100 % durante la muestra
+  (Defender, OneDrive, ffmpeg): la cifra puede ir algo alta. Sonda desde `Datos\sonda` y Codex desde
+  `Datos\codex`: funcionan (sonda ok, 0,0021 USD; Codex en vivo).
 - **Consumo (0.6, terminal real, 90 s tras arrancar)**: 0,97 % de un núcleo (0,12 % del total),
   59 MB. Hoy, 25 sondas de Claude: 0,020 USD equivalentes en total.
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
@@ -60,8 +64,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Pendiente
 
-1. **Instalar la 0.7 en el equipo de Edwin** (`scripts\instalar.ps1`) y medir el consumo en la
-   terminal real (`scripts\medir-todo.ps1`); el cambio no es visual, pero la sonda cambió de carpeta.
+1. ~~Instalar la 0.7 y medir~~: hecho el 14-dic-2026, 09:05 (ver Estado).
 2. **Linux y macOS** (`docs/multiplataforma.md`): interfaz en Avalonia 12 + `ISistema` por sistema.
    Antes: ¿hay un Mac?, ¿Wayland o X11?, ¿Avalonia también en Windows? ~3 sesiones.
 3. Revisar `docs/inventario.md` (borrador) y, si se aprueba, `estado.mjs --escribir`.
@@ -72,7 +75,8 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Siguiente paso
 
-Instalar la 0.7 y medir; después decidir el arranque de Linux/macOS.
+Decidir el arranque de Linux/macOS (¿Mac para probar?, ¿Wayland o X11?, ¿Avalonia también en
+Windows?) y empezar por la interfaz en Avalonia (`docs/multiplataforma.md`).
 
 ## Historia corta
 
