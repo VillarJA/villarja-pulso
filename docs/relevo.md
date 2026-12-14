@@ -1,6 +1,24 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 13-dic-2026, 20:40 (Claude Code, Opus 5.5)
+> Última sesión: 13-dic-2026, 21:40 (Claude Code, Opus 5.5)
+
+## Estado al 13-dic-2026, 21:40 (versión 0.3 instalada)
+
+- **Vistas, todas a elegir** (clic derecho → Vista): Dúo, Lista, Tira (con gráfica de 24 h),
+  Compacta y Solo el muñeco. En Dúo, Lista y Tira **cada servicio tiene su gota**. Doble clic
+  alterna con «solo el muñeco». Edwin pidió las tres variantes seleccionables (no eligió una).
+- **Cómo medir** (clic derecho): lo que queda, lo usado o como cada servicio (Claude usado como su
+  `/usage`, Codex queda). La etiqueta «queda»/«usado» va siempre junto a la cifra; la Gota siempre
+  muestra lo que queda; el rojo, siempre cuando queda ≤ 30 %.
+- **Menú oscuro propio** (plantillas de ContextMenu, MenuItem y Separator en `App.xaml`): Edwin vio
+  la columna clara y el check azul de Windows. Validado con `Pulso.exe --captura x.png --menu`.
+- **Arreglos**: la sonda no saltaba mientras se trabajaba (esperaba 10 s de calma que nunca
+  llegaban: ahora decide como mucho cada 10 s; igual en Codex). El aviso de dato viejo iba en rojo
+  de error; ahora en gris. Al arrancar respiraba 2 min en falso (cambio de fuente terminal → sonda);
+  ahora solo cuenta la subida dentro de la misma fuente.
+- **Consumo (0.3, terminal real, 25 s)**: reposo **0,94 % de un núcleo**, 57 MB privados; respirando
+  dos muñecos ~6 %.
+- 31 pruebas. Capturas de validación en `arte/salida/v03/` (no versionadas).
 
 ## Estado al 13-dic-2026, 20:40 (versión 0.2 instalada)
 
@@ -23,8 +41,7 @@
 
 ## Pendiente (siguiente sesión)
 
-1. Elección de variante → `DESIGN.md` → implementar la vista elegida y las ventanas Historial y
-   Ajustes (hoy en el menú).
+1. `DESIGN.md` con las tres vistas y las ventanas Historial y Ajustes (hoy en el menú).
 2. `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` (pendiente del sí
    de Edwin) para que la actualización automática de Claude Code no lo vuelva a romper.
 3. Medir la memoria tras un día (`scripts/consumo.ps1 -Dias 1`): en la 0.1 subió de 46 a 69 MB.

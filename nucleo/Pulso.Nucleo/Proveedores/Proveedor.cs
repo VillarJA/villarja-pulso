@@ -12,6 +12,8 @@ public interface IProveedor : IDisposable
     string Nombre { get; }
     /// <summary>Duracion de la ventana corta (para el ritmo): 5 h en Claude y Codex.</summary>
     TimeSpan VentanaCorta { get; }
+    /// <summary>Como lo cuenta su propia app (para la medida «como cada servicio»).</summary>
+    Medida MedidaNativa { get; }
     Lectura Actual { get; }
     event Action<Lectura>? Cambio;
     void Iniciar();
@@ -33,6 +35,7 @@ public abstract class ProveedorBase : IProveedor
     public string Id { get; }
     public string Nombre { get; protected set; }
     public virtual TimeSpan VentanaCorta => TimeSpan.FromHours(5);
+    public virtual Medida MedidaNativa => Medida.Queda;
     public Lectura Actual { get; private set; }
     public event Action<Lectura>? Cambio;
 

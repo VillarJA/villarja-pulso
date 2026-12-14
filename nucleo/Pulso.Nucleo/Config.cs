@@ -12,8 +12,12 @@ public sealed class Config
 
     /// <summary>gota (de serie), pulso o bit.</summary>
     public string Personaje { get; set; } = "gota";
-    /// <summary>completa, compacta o minima.</summary>
-    public string Vista { get; set; } = "completa";
+    /// <summary>duo, lista, tira, compacta o minima.</summary>
+    public string Vista { get; set; } = "duo";
+    /// <summary>La vista a la que vuelve el doble clic desde «minima».</summary>
+    public string VistaAnterior { get; set; } = "duo";
+    /// <summary>queda, usado o servicio (cada uno como en su propia app).</summary>
+    public string Medida { get; set; } = "queda";
     public bool SiempreVisible { get; set; } = true;
     public double? X { get; set; }
     public double? Y { get; set; }
@@ -33,6 +37,8 @@ public sealed class Config
     [JsonPropertyName("SoloMuneco")]
     public bool? SoloMunecoAntiguo { get; set; }
 
+    public static readonly string[] Vistas = ["duo", "lista", "tira", "compacta", "minima"];
+
     public OpcionesSonda Sonda => new(SondaClaude, TimeSpan.FromMinutes(Math.Max(1, MinutosSonda)), ModeloSonda);
 
     public bool Encendido(string id) => !Apagados.Contains(id);
@@ -47,7 +53,10 @@ public sealed class Config
         catch (Exception e) { Registro.Escribir("config", e); c = new(); }
         if (c.SoloMunecoAntiguo is true) c.Vista = "minima";
         c.SoloMunecoAntiguo = null;
-        if (c.Vista is not ("completa" or "compacta" or "minima")) c.Vista = "completa";
+        if (c.Vista == "completa") c.Vista = "lista"; // 0.2: la «completa» era la lista
+        if (!Vistas.Contains(c.Vista)) c.Vista = "duo";
+        if (!Vistas.Contains(c.VistaAnterior) || c.VistaAnterior == "minima") c.VistaAnterior = "duo";
+        if (c.Medida is not ("queda" or "usado" or "servicio")) c.Medida = "queda";
         return c;
     }
 

@@ -34,23 +34,27 @@ actualizar, el mismo comando. Para quitarlo: `scripts\desinstalar.ps1 [-BorrarDa
 
 ## Uso
 
-- **Clic derecho** en el muñeco o en el icono de la bandeja: proveedores (encender, apagar, añadir
-  por archivo), sonda de Claude, vista (completa, compacta, solo el muñeco), personaje (Gota, Pulso,
-  Bit), siempre visible, iniciar con Windows, historial (exportar CSV), actualizar, ocultar, salir.
-- **Doble clic** en el muñeco: alterna entre la vista completa y solo el muñeco.
+- **Clic derecho** en el widget o en el icono de la bandeja:
+  - **Vista**: Dúo (una gota grande por servicio), Lista (filas), Tira (horizontal, con la gráfica de
+    24 h), Compacta (solo barras) o Solo el muñeco.
+  - **Cómo medir**: lo que queda (100 → 0), lo usado (0 → 100) o como cada servicio (Claude cuenta lo
+    usado, como su `/usage`; Codex lo que queda). La etiqueta «queda» o «usado» va siempre junto a la
+    cifra. La Gota siempre muestra con su líquido lo que queda.
+  - Personaje (Gota, Pulso, Bit), proveedores (encender, apagar, añadir por archivo), sonda de
+    Claude, siempre visible, iniciar con Windows, historial (exportar CSV), actualizar, ocultar, salir.
+- **Doble clic**: alterna entre la vista elegida y solo el muñeco.
 - **Arrastrar**: lo mueve; recuerda la posición.
 
 ### Qué muestra
 
-Todo es **lo que queda**: la cifra («queda 58 %»), la barra gruesa (ventana de 5 h) y el líquido
-de la Gota bajan juntos. La barra fina es la semana. La marca oscura sobre la barra es lo que
+De serie, todo es **lo que queda**: la cifra («queda 58 %»), la barra gruesa (ventana de 5 h) y el
+líquido de la Gota bajan juntos (se puede cambiar a «lo usado» en «Cómo medir»). La barra fina es la semana. La marca oscura sobre la barra es lo que
 quedaría con un gasto uniforme: si la barra está por debajo, se está gastando más rápido de lo que
 dura la ventana. Rojo solo cuando queda 30 % o menos.
 
-**Con dos servicios no se reparte 50/50**: cada uno tiene su propia fila y su propia ventana. El
-muñeco sigue al que **menos** margen tiene (el más apretado de los dos, contando también la
-semana); si cualquiera se agota, se duerme hasta que vuelva. En las variantes de diseño A y C cada
-servicio tiene su propia gota (pendiente de elegir, `docs/diseno/brief.md`).
+**Con dos servicios no se reparte 50/50**: en Dúo, Lista y Tira **cada servicio tiene su propia
+gota**, que se vacía con su propia ventana y se duerme si ese servicio se agota. En «Solo el muñeco»
+hay una sola gota, la del servicio con menos margen, y un punto por servicio debajo.
 
 Ánimos: fresco (queda > 60 %), concentrado (30–60 %), cansado (10–30 %), agotado (< 10 %) y
 dormido (0 %). Solo respira mientras el uso sube (está trabajando); en reposo, quieto y parpadeando.

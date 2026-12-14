@@ -2,33 +2,46 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              SnapsToDevicePixels="True">
-  <StackPanel>
-    <Grid>
+  <StackPanel x:Name="Todo">
+    <!-- Cabecera en fila: nombre a la izquierda, cifra a la derecha (Lista, Tira, Compacta) -->
+    <Grid x:Name="CabFila">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-        <Ellipse x:Name="Punto" Width="7" Height="7" Margin="0,0,7,4" Fill="#6F6F6F" VerticalAlignment="Bottom"/>
-        <TextBlock x:Name="Nombre" FontFamily="{StaticResource Texto}" FontSize="13" FontWeight="SemiBold"
-                   Foreground="{StaticResource TextoFuerte}" VerticalAlignment="Bottom"/>
+        <Ellipse x:Name="Punto" Width="7" Height="7" Margin="0,0,7,5" Fill="#6F6F6F" VerticalAlignment="Bottom"/>
+        <TextBlock x:Name="Nombre" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextoFuerte}"
+                   VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-        <TextBlock Text="queda " FontSize="12" Foreground="{StaticResource TextoSuave}" VerticalAlignment="Bottom" Margin="0,0,2,4"/>
-        <TextBlock x:Name="Porcentaje" FontFamily="{StaticResource Texto}" FontSize="20" FontWeight="SemiBold"
-                   Foreground="{StaticResource TextoFuerte}" TextOptions.TextFormattingMode="Display" Text="–"/>
+        <TextBlock x:Name="Etiqueta" Text="queda" FontSize="12" Foreground="{StaticResource TextoSuave}"
+                   VerticalAlignment="Bottom" Margin="8,0,4,4"/>
+        <TextBlock x:Name="Porcentaje" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextoFuerte}"
+                   TextOptions.TextFormattingMode="Display" Text="–"/>
       </StackPanel>
     </Grid>
-    <!-- Ventana corta (5 h): lo que queda, con la marca de ritmo -->
-    <Grid Height="5" Margin="0,6,0,0">
+    <!-- Cabecera en columna, centrada (Duo) -->
+    <StackPanel x:Name="CabColumna" Visibility="Collapsed" HorizontalAlignment="Center">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <Ellipse x:Name="PuntoC" Width="7" Height="7" Margin="0,0,7,0" Fill="#6F6F6F" VerticalAlignment="Center"/>
+        <TextBlock x:Name="NombreC" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextoFuerte}"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
+        <TextBlock x:Name="EtiquetaC" Text="queda" FontSize="12" Foreground="{StaticResource TextoSuave}" VerticalAlignment="Bottom" Margin="0,0,4,5"/>
+        <TextBlock x:Name="PorcentajeC" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextoFuerte}"
+                   TextOptions.TextFormattingMode="Display" Text="–"/>
+      </StackPanel>
+    </StackPanel>
+    <!-- Ventana corta (5 h), con la marca de ritmo -->
+    <Grid Height="5" Margin="0,7,0,0">
       <Border Background="{StaticResource Pista}" CornerRadius="2.5"/>
       <Border x:Name="Barra" HorizontalAlignment="Left" Width="0" CornerRadius="2.5"/>
-      <Border x:Name="Ritmo" HorizontalAlignment="Left" Width="2" Background="#1A1A1A" BorderBrush="#F5F5F5"
-              BorderThickness="0.5" CornerRadius="1" Visibility="Collapsed"/>
+      <Border x:Name="Ritmo" HorizontalAlignment="Left" Width="3" Margin="0,-1" Background="#121212" BorderBrush="#EDEDED"
+              BorderThickness="1" CornerRadius="1.5" Visibility="Collapsed"/>
     </Grid>
     <!-- Semana -->
     <Grid x:Name="FilaSemana" Height="2" Margin="0,5,0,0">
       <Border Background="{StaticResource Pista}" CornerRadius="1"/>
       <Border x:Name="BarraSem" HorizontalAlignment="Left" Width="0" CornerRadius="1"/>
     </Grid>
-    <TextBlock x:Name="Detalle" Margin="0,5,0,0" FontFamily="{StaticResource Texto}" FontSize="12"
-               Foreground="{StaticResource TextoSuave}" TextTrimming="CharacterEllipsis"/>
-    <TextBlock x:Name="Aviso" Margin="0,2,0,0" FontSize="12" Foreground="#FF8A80" TextWrapping="Wrap" Visibility="Collapsed"/>
+    <TextBlock x:Name="Detalle" Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource TextoSuave}" TextTrimming="CharacterEllipsis"/>
+    <TextBlock x:Name="Aviso" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap" Visibility="Collapsed"/>
   </StackPanel>
 </UserControl>

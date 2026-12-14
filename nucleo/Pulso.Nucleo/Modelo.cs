@@ -70,3 +70,23 @@ public sealed record Queda(double? Corta, double? Larga, DateTimeOffset? Vuelve)
     /// <summary>Lo que queda del limite mas apretado (manda el animo y la Gota).</summary>
     public double Minimo => Math.Min(Corta ?? 100, Larga ?? 100);
 }
+
+/// <summary>Como se lee la cifra y la barra: lo que queda (100 → 0) o lo usado (0 → 100).</summary>
+public enum Medida { Queda, Usado }
+
+public static class Medidas
+{
+    /// <summary>
+    /// Preferencia del usuario: «queda», «usado» o «servicio» (cada uno como en su propia app:
+    /// Claude cuenta lo usado, Codex lo que queda).
+    /// </summary>
+    public static Medida Elegir(string preferencia, Medida nativa) => preferencia switch
+    {
+        "usado" => Medida.Usado,
+        "queda" => Medida.Queda,
+        _ => nativa,
+    };
+
+    /// <summary>Valor a mostrar (0-100) a partir de lo que queda.</summary>
+    public static double Valor(Medida m, double queda) => m == Medida.Queda ? queda : 100 - queda;
+}

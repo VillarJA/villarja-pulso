@@ -15,7 +15,8 @@ public sealed class ConfigPruebas : IDisposable
     {
         var c = Config.Cargar();
         Assert.Equal("gota", c.Personaje);
-        Assert.Equal("completa", c.Vista);
+        Assert.Equal("duo", c.Vista);
+        Assert.Equal("queda", c.Medida);
         Assert.True(c.SondaClaude);
         Assert.True(c.Encendido("claude"));
     }
@@ -30,6 +31,16 @@ public sealed class ConfigPruebas : IDisposable
         Assert.Equal("bit", c.Personaje);
         c.Guardar();
         Assert.DoesNotContain("SoloMuneco", File.ReadAllText(Path.Combine(_carpeta, "config.json")));
+    }
+
+    [Fact]
+    public void LaVistaCompletaDeLa02PasaALista()
+    {
+        Directory.CreateDirectory(_carpeta);
+        File.WriteAllText(Path.Combine(_carpeta, "config.json"), """{"Vista":"completa","Medida":"rara"}""");
+        var c = Config.Cargar();
+        Assert.Equal("lista", c.Vista);
+        Assert.Equal("queda", c.Medida);
     }
 
     [Fact]

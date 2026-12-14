@@ -6,7 +6,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using Pulso.Nucleo;
 using Pulso.Nucleo.Proveedores;
@@ -19,65 +19,58 @@ public partial class MainWindow : Window
     readonly Config _config = Config.Cargar();
     readonly Historial _historial = new();
     readonly Catalogo _catalogo;
-    readonly Dictionary<string, Medidor> _filas = new();
     readonly DispatcherTimer _reloj = new() { Interval = TimeSpan.FromSeconds(30) };
-    readonly DispatcherTimer _parpadeo = new();
     readonly DispatcherTimer _guardarPosicion = new() { Interval = TimeSpan.FromSeconds(1) };
     readonly DispatcherTimer _medirme = new() { Interval = TimeSpan.FromMinutes(15) };
-    readonly Random _azar = new();
     readonly Forms.NotifyIcon _bandeja;
     Personaje _personaje;
-    Animo _animo = Animo.Fresco;
-    string _clave = "";
-    // Actividad: el uso subio hace poco. Solo entonces respira (animar sin parar cuesta CPU).
-    readonly Dictionary<string, double> _anterior = new();
-    DateTime _ultimaSubida = DateTime.MinValue;
-    bool _respirando;
+
+    // Lo que esta pintado ahora: una tarjeta por proveedor (muñeco opcional + medidor).
+    sealed record Tarjeta(IProveedor Proveedor, Muneco? Muneco, Medidor Medidor);
+    readonly List<Tarjeta> _tarjetas = [];
+    Muneco? _munecoMinimo;
+    StackPanel? _puntosMinimo;
+    Tendencia? _tendencia;
+    DateTime _tendenciaLeida = DateTime.MinValue;
+    readonly TextBlock _estado = new() { FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0xA8, 0xA8, 0xA8)), HorizontalAlignment = HorizontalAlignment.Right };
+
+    // Actividad por proveedor: el uso subio hace poco. Solo entonces respira su muñeco.
+    readonly Dictionary<string, (double Valor, string Fuente)> _anterior = new();
+    readonly Dictionary<string, DateTime> _subida = new();
     static readonly TimeSpan Actividad = TimeSpan.FromMinutes(2);
-    // Medida del propio consumo (CPU media entre dos medidas).
     TimeSpan _cpuAntes;
     DateTime _cuandoAntes = DateTime.UtcNow;
 
     static bool Arg(string a) => Array.IndexOf(Environment.GetCommandLineArgs(), a) >= 0;
-    static readonly bool SinRespirar = Arg("--sin-respirar");
-    static readonly bool SinParpadeo = Arg("--sin-parpadeo");
-    // Si Windows tiene las animaciones desactivadas, no respira ni parpadea.
-    static bool Quieto => SinParpadeo || !SystemParameters.ClientAreaAnimation;
 
     public MainWindow()
     {
         InitializeComponent();
         _personaje = Personaje.Cargar(Captura.Personaje ?? _config.Personaje);
         if (Captura.Vista is { } v) _config.Vista = v;
+        if (Captura.Medida is { } m) _config.Medida = m;
         _catalogo = new Catalogo(_config, _historial);
 
         Topmost = _config.SiempreVisible;
-        AplicarVista();
-        Loaded += (_, _) => { CacheMuneco.RenderAtScale = VisualTreeHelper.GetDpi(this).DpiScaleX; Colocar(); };
+        Loaded += (_, _) => Colocar();
         LocationChanged += (_, _) => { if (!Captura.Activa) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
         _guardarPosicion.Tick += (_, _) => { _guardarPosicion.Stop(); _config.X = Left; _config.Y = Top; _config.Guardar(); };
         if (!Arg("--capas")) SourceInitialized += (_, _) => Vidrio.Aplicar(this);
 
         _catalogo.Cambio += _ => Dispatcher.BeginInvoke(Actualizar);
-        _catalogo.Lista += () => Dispatcher.BeginInvoke(() => { RehacerFilas(); Actualizar(); });
+        _catalogo.Lista += () => Dispatcher.BeginInvoke(ArmarVista);
 
         _reloj.Tick += (_, _) => Actualizar();
         _reloj.Start();
-        _parpadeo.Tick += (_, _) => Parpadear();
-        ProgramarParpadeo();
-        if (!Quieto) _parpadeo.Start();
         _cpuAntes = Process.GetCurrentProcess().TotalProcessorTime;
         _medirme.Tick += (_, _) => Medirme();
         _medirme.Start();
 
-        MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 1) try { DragMove(); } catch (InvalidOperationException) { } };
-        Muneco.MouseLeftButtonDown += (_, e) =>
+        // Arrastrar mueve; doble clic alterna entre «solo el muñeco» y la vista de antes.
+        MouseLeftButtonDown += (_, e) =>
         {
-            if (e.ClickCount != 2) return;
-            _config.Vista = _config.Vista == "minima" ? "completa" : "minima";
-            _config.Guardar();
-            AplicarVista();
-            e.Handled = true;
+            if (e.ClickCount == 2) { AlternarMinima(); e.Handled = true; return; }
+            try { DragMove(); } catch (InvalidOperationException) { }
         };
         ContextMenu = CrearMenu();
 
@@ -87,15 +80,12 @@ public partial class MainWindow : Window
             if (e.Button == Forms.MouseButtons.Left) { Show(); Activate(); }
             else if (e.Button == Forms.MouseButtons.Right) { Activate(); ContextMenu!.IsOpen = true; }
         };
-
-        if (Arg("--sin-cache")) Muneco.CacheMode = null;
-        // --activo: simula uso subiendo (para medir el consumo mientras respira).
-        if (Arg("--activo")) _ultimaSubida = DateTime.Now.AddYears(1);
+        // --activo: simula uso subiendo (para medir el consumo mientras respiran).
+        if (Arg("--activo")) foreach (var id in new[] { "claude", "codex" }) _subida[id] = DateTime.Now.AddYears(1);
 
         if (!Captura.Activa) _historial.Podar(_config.DiasHistorial);
         _catalogo.Iniciar(arrancar: !Captura.Activa);
-        RehacerFilas();
-        Actualizar();
+        ArmarVista();
         Captura.SiSePide(this);
     }
 
@@ -121,74 +111,234 @@ public partial class MainWindow : Window
         }
     }
 
-    void AplicarVista()
+    void AlternarMinima()
     {
-        var minima = _config.Vista == "minima";
-        Datos.Visibility = minima ? Visibility.Collapsed : Visibility.Visible;
-        ColDatos.Width = minima ? new GridLength(0) : new GridLength(_config.Vista == "compacta" ? 150 : 190);
-        Panel.Visibility = minima ? Visibility.Collapsed : Visibility.Visible;
-        Contenido.Margin = minima ? new Thickness(0) : new Thickness(10, 8, 18, 12);
-        foreach (var m in _filas.Values) m.Compacto = _config.Vista == "compacta";
+        if (_config.Vista == "minima") _config.Vista = _config.VistaAnterior;
+        else { _config.VistaAnterior = _config.Vista; _config.Vista = "minima"; }
+        _config.Guardar();
+        ArmarVista();
+    }
+
+    // ---------- vistas ----------
+
+    static string Corto(IProveedor p) => p.Id == "claude" ? "Claude" : p.Nombre;
+    static Muneco NuevoMuneco(double lado) => new() { Width = lado, Height = lado, HorizontalAlignment = HorizontalAlignment.Center };
+
+    FrameworkElement Cabecera(Thickness margen)
+    {
+        var g = new Grid { Margin = margen };
+        g.Children.Add(new TextBlock { Text = "PULSO", FontFamily = (FontFamily)FindResource("Display"), FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("TextoFuerte") });
+        if (_estado.Parent is Panel viejo) viejo.Children.Remove(_estado);
+        g.Children.Add(_estado);
+        return g;
+    }
+
+    void ArmarVista()
+    {
+        foreach (var t in _tarjetas) t.Muneco?.Detener();
+        _tarjetas.Clear();
+        _munecoMinimo = null;
+        _puntosMinimo = null;
+        _tendencia = null;
+        var provs = _catalogo.Encendidos;
+        var vista = _config.Vista;
+        Panel.Visibility = vista == "minima" ? Visibility.Collapsed : Visibility.Visible;
+        Panel.CornerRadius = new CornerRadius(vista == "tira" ? 14 : 22);
+
+        if (provs.Count == 0 && vista != "minima")
+        {
+            var vacio = new StackPanel { Width = 280 };
+            vacio.Children.Add(Cabecera(new Thickness(18, 14, 18, 0)));
+            vacio.Children.Add(new TextBlock { Text = "Ningún proveedor encendido.", Margin = new Thickness(18, 12, 18, 8), FontSize = 12, Foreground = (Brush)FindResource("TextoSuave") });
+            var boton = new Button { Content = "Elegir proveedores", Margin = new Thickness(18, 0, 18, 16), HorizontalAlignment = HorizontalAlignment.Left, Style = (Style)FindResource("BotonOscuro") };
+            boton.Click += (_, _) => { ContextMenu!.PlacementTarget = boton; ContextMenu.IsOpen = true; };
+            vacio.Children.Add(boton);
+            Vista.Content = vacio;
+            Actualizar();
+            return;
+        }
+
+        Vista.Content = vista switch
+        {
+            "lista" => VistaLista(provs),
+            "tira" => VistaTira(provs),
+            "compacta" => VistaCompacta(provs),
+            "minima" => VistaMinima(provs),
+            _ => VistaDuo(provs),
+        };
+        Actualizar();
+    }
+
+    // A · Duo: una gota grande por servicio, en columnas.
+    FrameworkElement VistaDuo(IReadOnlyList<IProveedor> provs)
+    {
+        var raiz = new StackPanel();
+        raiz.Children.Add(Cabecera(new Thickness(18, 14, 18, 0)));
+        var cols = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 4, 10, 16) };
+        foreach (var p in provs)
+        {
+            var col = new StackPanel { Width = 156 };
+            var mu = NuevoMuneco(96);
+            var me = new Medidor { Disposicion = Disposicion.Columna, Width = 128, Margin = new Thickness(0, 2, 0, 0) };
+            col.Children.Add(mu);
+            col.Children.Add(me);
+            cols.Children.Add(col);
+            _tarjetas.Add(new Tarjeta(p, mu, me));
+        }
+        raiz.Children.Add(cols);
+        return raiz;
+    }
+
+    // B · Lista: una fila por servicio, gota a la izquierda.
+    FrameworkElement VistaLista(IReadOnlyList<IProveedor> provs)
+    {
+        var raiz = new StackPanel { Width = 360 };
+        raiz.Children.Add(Cabecera(new Thickness(18, 14, 18, 0)));
+        var filas = new StackPanel { Margin = new Thickness(14, 6, 18, 16) };
+        foreach (var p in provs)
+        {
+            var g = new Grid { Margin = new Thickness(0, filas.Children.Count == 0 ? 0 : 10, 0, 0) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition());
+            var mu = NuevoMuneco(72);
+            mu.VerticalAlignment = VerticalAlignment.Center;
+            var me = new Medidor { Disposicion = Disposicion.Fila, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(me, 1);
+            g.Children.Add(mu);
+            g.Children.Add(me);
+            filas.Children.Add(g);
+            _tarjetas.Add(new Tarjeta(p, mu, me));
+        }
+        raiz.Children.Add(filas);
+        return raiz;
+    }
+
+    // C · Tira: horizontal y baja, con la grafica de 24 h.
+    FrameworkElement VistaTira(IReadOnlyList<IProveedor> provs)
+    {
+        var raiz = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 6, 12, 6) };
+        raiz.Children.Add(new TextBlock
+        {
+            Text = "PULSO", FontFamily = (FontFamily)FindResource("Display"), FontSize = 12, FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)FindResource("TextoFuerte"), VerticalAlignment = VerticalAlignment.Center,
+            LayoutTransform = new RotateTransform(-90), Margin = new Thickness(0, 0, 8, 0),
+        });
+        foreach (var p in provs)
+        {
+            raiz.Children.Add(Divisor());
+            var mu = NuevoMuneco(72);
+            mu.VerticalAlignment = VerticalAlignment.Center;
+            mu.Margin = new Thickness(6, 0, 4, 0);
+            var me = new Medidor { Disposicion = Disposicion.Chip, Width = 200, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            raiz.Children.Add(mu);
+            raiz.Children.Add(me);
+            _tarjetas.Add(new Tarjeta(p, mu, me));
+        }
+        raiz.Children.Add(Divisor());
+        _tendencia = new Tendencia { Width = 96, Height = 44, Margin = new Thickness(10, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+        _tendenciaLeida = DateTime.MinValue;
+        raiz.Children.Add(_tendencia);
+        return raiz;
+    }
+
+    static Rectangle Divisor() => new() { Width = 1, Fill = new SolidColorBrush(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)), Margin = new Thickness(0, 8, 0, 8) };
+
+    // Compacta: una linea por servicio, sin muñeco.
+    FrameworkElement VistaCompacta(IReadOnlyList<IProveedor> provs)
+    {
+        var raiz = new StackPanel { Width = 250, Margin = new Thickness(16, 12, 16, 14) };
+        foreach (var p in provs)
+        {
+            var me = new Medidor { Disposicion = Disposicion.Compacta, Margin = new Thickness(0, raiz.Children.Count == 0 ? 0 : 8, 0, 0) };
+            raiz.Children.Add(me);
+            _tarjetas.Add(new Tarjeta(p, null, me));
+        }
+        return raiz;
+    }
+
+    // Minima: solo el muñeco del servicio mas apretado y un punto por servicio.
+    FrameworkElement VistaMinima(IReadOnlyList<IProveedor> provs)
+    {
+        var raiz = new StackPanel { Width = 132 };
+        _munecoMinimo = NuevoMuneco(124);
+        raiz.Children.Add(_munecoMinimo);
+        _puntosMinimo = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) };
+        raiz.Children.Add(_puntosMinimo);
+        foreach (var p in provs) _tarjetas.Add(new Tarjeta(p, null, new Medidor()));
+        return raiz;
     }
 
     // ---------- datos ----------
 
-    void RehacerFilas()
-    {
-        Filas.Children.Clear();
-        _filas.Clear();
-        var primero = true;
-        foreach (var p in _catalogo.Encendidos)
-        {
-            var m = new Medidor { Margin = new Thickness(0, primero ? 0 : 12, 0, 0), Compacto = _config.Vista == "compacta" };
-            _filas[p.Id] = m;
-            Filas.Children.Add(m);
-            primero = false;
-        }
-        Vacio.Visibility = _filas.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
     void Actualizar()
     {
         var ahora = DateTimeOffset.Now;
-        var encendidos = _catalogo.Encendidos;
-        foreach (var p in encendidos)
-            if (_filas.TryGetValue(p.Id, out var m)) m.Mostrar(Lecturas.Para(p, Captura.Activa), p.VentanaCorta);
+        Lectura? peor = null;
+        double quedaPeor = 101;
+        foreach (var t in _tarjetas)
+        {
+            var p = t.Proveedor;
+            var l = Lecturas.Para(p, Captura.Activa);
+            var medida = Medidas.Elegir(_config.Medida, p.MedidaNativa);
+            t.Medidor.Mostrar(l, p.VentanaCorta, medida, _config.Vista is "duo" or "tira" or "compacta" ? Corto(p) : null);
+            var queda = l.Uso is { } u ? Queda.De(u, ahora).Minimo : 100;
+            if (l.Uso is { } uu)
+            {
+                // Solo es actividad si sube dentro de la misma fuente: al arrancar, pasar del dato viejo
+                // de la terminal a la sonda no es «estar gastando» (lo ponia a respirar 2 min en falso).
+                var v = uu.Peor;
+                if (_anterior.TryGetValue(p.Id, out var antes) && antes.Fuente == uu.Fuente && v > antes.Valor + 0.01) _subida[p.Id] = DateTime.Now;
+                _anterior[p.Id] = (v, uu.Fuente);
+                if (queda < quedaPeor) { quedaPeor = queda; peor = l; }
+            }
+            if (t.Muneco is { } mu)
+            {
+                mu.Poner(_personaje, queda, gris: l.Uso is null || l.Estado == EstadoLectura.Error);
+                mu.Respirar(Activo(p.Id));
+            }
+        }
 
-        // Muñeco: sigue al proveedor con menos margen (lo que queda del mas apretado).
-        var conDatos = encendidos.Select(p => Lecturas.Para(p, Captura.Activa)).Where(l => l.Uso is not null).ToList();
-        var queda = conDatos.Count == 0 ? 100 : conDatos.Min(l => Queda.De(l.Uso!, ahora).Minimo);
-        foreach (var p in conDatos)
+        if (_munecoMinimo is not null && _puntosMinimo is not null)
         {
-            var v = p.Uso!.Peor;
-            if (_anterior.TryGetValue(p.Proveedor, out var antes) && v > antes + 0.01) _ultimaSubida = DateTime.Now;
-            _anterior[p.Proveedor] = v;
+            _munecoMinimo.Poner(_personaje, peor is null ? 100 : quedaPeor, gris: peor is null);
+            _munecoMinimo.Respirar(_tarjetas.Any(t => Activo(t.Proveedor.Id)));
+            _puntosMinimo.Children.Clear();
+            foreach (var t in _tarjetas)
+            {
+                var l = Lecturas.Para(t.Proveedor, Captura.Activa);
+                var q = l.Uso is { } u ? Queda.De(u, ahora).Minimo : (double?)null;
+                _puntosMinimo.Children.Add(new Ellipse
+                {
+                    Width = 9, Height = 9, Margin = new Thickness(3, 0, 3, 0),
+                    Fill = new SolidColorBrush(q is null ? Color.FromRgb(0x6F, 0x6F, 0x6F) : q <= 30 ? Color.FromRgb(0xD8, 0x20, 0x3C) : Color.FromRgb(0xED, 0xED, 0xED)),
+                    ToolTip = $"{t.Proveedor.Nombre}: {(q is null ? "sin datos" : $"queda {Math.Round(q.Value)} %")}",
+                });
+            }
         }
-        var animo = Animos.De(100 - queda);
-        var clave = _personaje.Clave(100 - queda, animo);
-        if (clave != _clave || animo != _animo)
-        {
-            _animo = animo;
-            _clave = clave;
-            Sprite.Source = _personaje.Imagen(clave);
-            PonerOjos();
-            _respirando = false;
-        }
-        Respirar(DateTime.Now - _ultimaSubida < Actividad);
-        Estado.Text = animo switch
+
+        var quien = peor is null ? "" : Corto(_tarjetas.First(t => t.Proveedor.Id == peor.Proveedor).Proveedor);
+        _estado.Text = peor is null ? "" : Animos.De(100 - quedaPeor) switch
         {
             Animo.Fresco => "con energía",
             Animo.Concentrado => "a buen ritmo",
-            Animo.Cansado => "cansándose",
-            Animo.Agotado => "casi sin energía",
-            _ => "descansando",
+            Animo.Cansado => $"{quien} se cansa",
+            Animo.Agotado => $"{quien} casi sin energía",
+            _ => $"{quien} descansando",
         };
 
-        var textos = encendidos.Select(p => p.Actual.Uso is { } u ? $"{p.Nombre}: queda {Math.Round(Queda.De(u, ahora).Corta ?? 0)}%" : $"{p.Nombre}: –");
+        if (_tendencia is not null && DateTime.Now - _tendenciaLeida > TimeSpan.FromMinutes(5))
+        {
+            _tendenciaLeida = DateTime.Now;
+            _tendencia.Poner(_tarjetas.Select(t => t.Proveedor.Id), Captura.Activa ? Captura.HistorialEjemplo() : _historial.Desde(DateTimeOffset.Now.AddHours(-24)));
+        }
+
+        var textos = _tarjetas.Select(t => Lecturas.Para(t.Proveedor, Captura.Activa)).Select(l => l.Uso is { } u ? $"{l.Nombre}: queda {Math.Round(Queda.De(u, ahora).Corta ?? 0)}%" : $"{l.Nombre}: –");
         var texto = string.Join(" · ", textos);
         _bandeja.Text = texto.Length > 120 ? texto[..120] : texto;
-        Muneco.ToolTip = $"{texto}\nDoble clic: {(_config.Vista == "minima" ? "mostrar el panel" : "solo el muñeco")}";
+        ToolTip = $"{texto}\nDoble clic: {(_config.Vista == "minima" ? "volver al panel" : "solo el muñeco")} · Clic derecho: ajustes";
     }
+
+    bool Activo(string id) => _subida.TryGetValue(id, out var t) && DateTime.Now - t < Actividad;
 
     void Medirme()
     {
@@ -201,148 +351,61 @@ public partial class MainWindow : Window
         _historial.RegistrarWidget(pct, p.PrivateMemorySize64 / 1024.0 / 1024.0);
     }
 
-    // ---------- cara ----------
-
-    void PonerOjos()
-    {
-        var o = _personaje.OjosDe(_clave);
-        var lado = Muneco.Width;
-        var alto = o.Alto * lado;
-        var (factor, giro, ancho) = _animo switch
-        {
-            Animo.Fresco => (1.0, 0.0, 0.56),
-            Animo.Concentrado => (0.62, 0.0, 0.62),
-            Animo.Cansado => (0.42, 7.0, 0.66),
-            Animo.Agotado => (0.26, 14.0, 0.70),
-            _ => (0.13, 0.0, 0.85),
-        };
-        foreach (var (ojo, x, y, g, signo) in new[] { (Ojo1, o.X1, o.Y1, Giro1, -1), (Ojo2, o.X2, o.Y2, Giro2, 1) })
-        {
-            var w = alto * ancho;
-            var h = Math.Max(2.2, alto * factor);
-            ojo.Width = w;
-            ojo.Height = h;
-            ojo.RadiusX = ojo.RadiusY = Math.Min(w, h) / 2;
-            g.Angle = signo * giro; // los ojos cansados caen hacia fuera
-            Canvas.SetLeft(ojo, x * lado - w / 2);
-            Canvas.SetTop(ojo, y * lado - h / 2 + (alto - h) * 0.25);
-        }
-        Zeta.BeginAnimation(OpacityProperty, null);
-        Zeta.Opacity = 0;
-    }
-
-    void ProgramarParpadeo() => _parpadeo.Interval = TimeSpan.FromMilliseconds(_azar.Next(4000, 9000));
-
-    void Parpadear()
-    {
-        ProgramarParpadeo();
-        if (!IsVisible || Quieto) return;
-        if (_animo == Animo.Dormido) { Dormir(); return; }
-        var a = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(170), FillBehavior = FillBehavior.Stop };
-        a.KeyFrames.Add(new EasingDoubleKeyFrame(0.08, KeyTime.FromPercent(0.45)));
-        a.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromPercent(1)));
-        Timeline.SetDesiredFrameRate(a, 30);
-        Parpado1.BeginAnimation(ScaleTransform.ScaleYProperty, a);
-        Parpado2.BeginAnimation(ScaleTransform.ScaleYProperty, a);
-    }
-
-    /// <summary>
-    /// Respira (2-3 px arriba y abajo a 15 fps, mas lento cuanto mas cansado) solo mientras el uso
-    /// sube: asi se ve que esta trabajando. En reposo queda quieto y solo parpadea.
-    /// </summary>
-    void Respirar(bool activo)
-    {
-        if (SinRespirar || Quieto) activo = false;
-        if (activo == _respirando) return;
-        _respirando = activo;
-        if (!activo)
-        {
-            Respira.BeginAnimation(TranslateTransform.YProperty, null);
-            return;
-        }
-        var segundos = _animo switch { Animo.Fresco => 1.7, Animo.Concentrado => 1.5, Animo.Cansado => 2.4, Animo.Agotado => 3.0, _ => 3.6 };
-        var a = new DoubleAnimation(0, _animo >= Animo.Agotado ? -1.5 : -2.5, TimeSpan.FromSeconds(segundos))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
-        };
-        Timeline.SetDesiredFrameRate(a, 15);
-        Respira.BeginAnimation(TranslateTransform.YProperty, a);
-    }
-
-    void Dormir()
-    {
-        // Una «z» que sube y se desvanece; se repite con el temporizador del parpadeo, sin bucle.
-        var sb = new Storyboard { FillBehavior = FillBehavior.Stop };
-        var op = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(4) };
-        op.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0)));
-        op.KeyFrames.Add(new LinearDoubleKeyFrame(0.9, KeyTime.FromPercent(0.25)));
-        op.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0.7)));
-        op.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1)));
-        var sube = new DoubleAnimation(4, -14, TimeSpan.FromSeconds(2.8));
-        Timeline.SetDesiredFrameRate(sb, 20);
-        Storyboard.SetTarget(op, Zeta); Storyboard.SetTargetProperty(op, new PropertyPath(OpacityProperty));
-        Storyboard.SetTarget(sube, Zeta); Storyboard.SetTargetProperty(sube, new PropertyPath("RenderTransform.Y"));
-        sb.Children.Add(op); sb.Children.Add(sube);
-        sb.Begin();
-    }
-
     // ---------- menu ----------
+
+    // Opciones excluyentes (vista, medida, personaje): la marca se recalcula al abrir el menu.
+    MenuItem Opcion(string titulo, string grupo, string id, Action<string> elegir)
+    {
+        var item = new MenuItem { Header = titulo, IsCheckable = true, Tag = $"{grupo}:{id}" };
+        item.Click += (_, _) => elegir(id);
+        return item;
+    }
+
+    string Actual(string grupo) => grupo switch
+    {
+        "vista" => _config.Vista,
+        "medida" => _config.Medida,
+        "personaje" => _personaje.Id,
+        _ => "",
+    };
 
     ContextMenu CrearMenu()
     {
-        var menu = new ContextMenu { Style = (Style)FindResource("MenuOscuro") };
-
-        var proveedores = new MenuItem { Header = "Proveedores" };
-        menu.Opened += (_, _) =>
-        {
-            proveedores.Items.Clear();
-            foreach (var p in _catalogo.Todos)
-            {
-                var item = new MenuItem { Header = p.Nombre, IsCheckable = true, IsChecked = _config.Encendido(p.Id) };
-                item.Click += (_, _) => _catalogo.Encender(p.Id, item.IsChecked);
-                proveedores.Items.Add(item);
-            }
-            proveedores.Items.Add(new Separator());
-            var carpeta = new MenuItem { Header = "Añadir por archivo… (abre la carpeta)" };
-            carpeta.Click += (_, _) => AbrirCarpeta(Rutas.ProveedoresPorArchivo);
-            proveedores.Items.Add(carpeta);
-        };
-        menu.Items.Add(proveedores);
-
-        var sonda = new MenuItem { Header = $"Sonda de Claude (cada {_config.MinutosSonda} min si lo usas)", IsCheckable = true };
-        menu.Opened += (_, _) => sonda.IsChecked = _config.SondaClaude;
-        sonda.Click += (_, _) => { _config.SondaClaude = sonda.IsChecked; _config.Guardar(); };
-        menu.Items.Add(sonda);
+        var menu = new ContextMenu();
 
         var vista = new MenuItem { Header = "Vista" };
-        foreach (var (id, titulo) in new[] { ("completa", "Completa"), ("compacta", "Compacta"), ("minima", "Solo el muñeco") })
-        {
-            var item = new MenuItem { Header = titulo, IsCheckable = true, Tag = id };
-            item.Click += (_, _) => { _config.Vista = id; _config.Guardar(); AplicarVista(); };
-            vista.Items.Add(item);
-        }
-        menu.Opened += (_, _) => { foreach (MenuItem m in vista.Items) m.IsChecked = (string)m.Tag == _config.Vista; };
+        foreach (var (id, t) in new[] { ("duo", "Dúo: una gota por servicio"), ("lista", "Lista: filas"), ("tira", "Tira: horizontal"), ("compacta", "Compacta: solo barras"), ("minima", "Solo el muñeco") })
+            vista.Items.Add(Opcion(t, "vista", id, v =>
+            {
+                if (v == "minima" && _config.Vista != "minima") _config.VistaAnterior = _config.Vista;
+                _config.Vista = v;
+                _config.Guardar();
+                ArmarVista();
+            }));
         menu.Items.Add(vista);
+
+        var medida = new MenuItem { Header = "Cómo medir" };
+        foreach (var (id, t) in new[] { ("queda", "Lo que queda (100 → 0)"), ("usado", "Lo usado (0 → 100)"), ("servicio", "Como cada servicio (Claude usado, Codex queda)") })
+            medida.Items.Add(Opcion(t, "medida", id, v => { _config.Medida = v; _config.Guardar(); Actualizar(); }));
+        menu.Items.Add(medida);
 
         var personajes = new MenuItem { Header = "Personaje" };
         foreach (var id in Personaje.Todos)
-        {
-            var item = new MenuItem { Header = Personaje.Titulo(id), IsCheckable = true, Tag = id };
-            item.Click += (_, _) => CambiarPersonaje(id);
-            personajes.Items.Add(item);
-        }
-        menu.Opened += (_, _) => { foreach (MenuItem m in personajes.Items) m.IsChecked = (string)m.Tag == _personaje.Id; };
+            personajes.Items.Add(Opcion(Personaje.Titulo(id), "personaje", id, CambiarPersonaje));
         menu.Items.Add(personajes);
 
-        var siempre = new MenuItem { Header = "Siempre visible", IsCheckable = true };
-        menu.Opened += (_, _) => siempre.IsChecked = _config.SiempreVisible;
+        var proveedores = new MenuItem { Header = "Proveedores" };
+        menu.Items.Add(proveedores);
+
+        var sonda = new MenuItem { Header = $"Sonda de Claude (si lo usas, cada {_config.MinutosSonda} min)", IsCheckable = true, Tag = "si:sonda" };
+        sonda.Click += (_, _) => { _config.SondaClaude = sonda.IsChecked; _config.Guardar(); };
+        menu.Items.Add(sonda);
+
+        menu.Items.Add(new Separator());
+        var siempre = new MenuItem { Header = "Siempre visible", IsCheckable = true, Tag = "si:siempre" };
         siempre.Click += (_, _) => { _config.SiempreVisible = siempre.IsChecked; Topmost = siempre.IsChecked; _config.Guardar(); };
         menu.Items.Add(siempre);
-
-        var inicio = new MenuItem { Header = "Iniciar con Windows", IsCheckable = true };
-        menu.Opened += (_, _) => inicio.IsChecked = Inicio.ConWindows;
+        var inicio = new MenuItem { Header = "Iniciar con Windows", IsCheckable = true, Tag = "si:inicio" };
         inicio.Click += (_, _) => Inicio.ConWindows = inicio.IsChecked;
         menu.Items.Add(inicio);
 
@@ -355,17 +418,58 @@ public partial class MainWindow : Window
         historial.Items.Add(csv);
         historial.Items.Add(carpetaHist);
         menu.Items.Add(historial);
-
         var leer = new MenuItem { Header = "Actualizar ahora" };
         leer.Click += async (_, _) => await _catalogo.ActualizarTodos();
         menu.Items.Add(leer);
+
+        menu.Items.Add(new Separator());
         var ocultar = new MenuItem { Header = "Ocultar (queda en la bandeja)" };
         ocultar.Click += (_, _) => Hide();
         menu.Items.Add(ocultar);
         var salir = new MenuItem { Header = "Salir" };
         salir.Click += (_, _) => Cerrar();
         menu.Items.Add(salir);
+
+        menu.Opened += (_, _) =>
+        {
+            RehacerProveedores(proveedores);
+            Remarcar(menu);
+        };
+        RehacerProveedores(proveedores);
         return menu;
+    }
+
+    void RehacerProveedores(MenuItem padre)
+    {
+        padre.Items.Clear();
+        foreach (var p in _catalogo.Todos)
+        {
+            var item = new MenuItem { Header = p.Nombre, IsCheckable = true, IsChecked = _config.Encendido(p.Id), StaysOpenOnClick = true };
+            item.Click += (_, _) => _catalogo.Encender(p.Id, item.IsChecked);
+            padre.Items.Add(item);
+        }
+        padre.Items.Add(new Separator());
+        var carpeta = new MenuItem { Header = "Añadir por archivo… (abre la carpeta)" };
+        carpeta.Click += (_, _) => AbrirCarpeta(Rutas.ProveedoresPorArchivo);
+        padre.Items.Add(carpeta);
+    }
+
+    void Remarcar(ItemsControl padre)
+    {
+        foreach (var o in padre.Items)
+        {
+            if (o is not MenuItem m) continue;
+            if (m.Tag is string tag)
+            {
+                var (grupo, id) = (tag[..tag.IndexOf(':')], tag[(tag.IndexOf(':') + 1)..]);
+                m.IsChecked = grupo switch
+                {
+                    "si" => id switch { "sonda" => _config.SondaClaude, "siempre" => _config.SiempreVisible, "inicio" => Inicio.ConWindows, _ => false },
+                    _ => Actual(grupo) == id,
+                };
+            }
+            Remarcar(m);
+        }
     }
 
     static void AbrirCarpeta(string ruta)
@@ -377,7 +481,7 @@ public partial class MainWindow : Window
     void ExportarCsv()
     {
         var puntos = _historial.Desde(DateTimeOffset.Now.AddDays(-30));
-        var ruta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"pulso-consumo-{DateTime.Now:yyyy-MM-dd}.csv");
+        var ruta = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"pulso-consumo-{DateTime.Now:yyyy-MM-dd}.csv");
         // Con BOM: Excel lo abre en UTF-8 y respeta las tildes.
         File.WriteAllText(ruta, Historial.Csv(puntos), new System.Text.UTF8Encoding(true));
         Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{ruta}\"") { UseShellExecute = true });
@@ -388,7 +492,6 @@ public partial class MainWindow : Window
         _config.Personaje = id;
         _config.Guardar();
         _personaje = Personaje.Cargar(id);
-        _clave = "";
         Actualizar();
     }
 
@@ -403,5 +506,10 @@ public partial class MainWindow : Window
 
     internal FrameworkElement RaizVisual => Raiz;
     internal void QuitarBandeja() => _bandeja.Visible = false;
-    internal void Detener() => Respira.BeginAnimation(TranslateTransform.YProperty, null);
+    internal void Detener()
+    {
+        foreach (var t in _tarjetas) t.Muneco?.Detener();
+        _munecoMinimo?.Detener();
+    }
+    internal ContextMenu Menu => ContextMenu!;
 }

@@ -63,3 +63,20 @@ public class QuedaPruebas
         Assert.Equal(Ahora.AddDays(2), q.Vuelve);
     }
 }
+
+public class MedidaPruebas
+{
+    [Theory]
+    [InlineData("queda", Medida.Usado, Medida.Queda)]
+    [InlineData("usado", Medida.Queda, Medida.Usado)]
+    [InlineData("servicio", Medida.Usado, Medida.Usado)]
+    [InlineData("servicio", Medida.Queda, Medida.Queda)]
+    public void PreferenciaYNativa(string pref, Medida nativa, Medida esperada) => Assert.Equal(esperada, Medidas.Elegir(pref, nativa));
+
+    [Fact]
+    public void ValorSegunMedida()
+    {
+        Assert.Equal(58, Medidas.Valor(Medida.Queda, 58));
+        Assert.Equal(42, Medidas.Valor(Medida.Usado, 58));
+    }
+}

@@ -25,6 +25,9 @@ public sealed class Claude : ProveedorBase
 
     public Claude(Func<OpcionesSonda> opciones) : base("claude", "Claude Code") => _opciones = opciones;
 
+    /// <summary>Claude Code (/usage y la app) cuenta lo usado: empieza en 0 %.</summary>
+    public override Medida MedidaNativa => Medida.Usado;
+
     public override void Iniciar()
     {
         Directory.CreateDirectory(Rutas.Datos);
@@ -63,11 +66,18 @@ public sealed class Claude : ProveedorBase
         _reboteLinea = new Timer(_ => LeerLineaDeEstado(), null, TimeSpan.FromMilliseconds(400), Timeout.InfiniteTimeSpan);
     }
 
-    // Una sesion escribe muchas lineas: se espera a 10 s de calma antes de decidir.
+    // Una sesion escribe sin parar mientras trabajas: no se espera a que haya calma (nunca la hay;
+    // asi la sonda no saltaba, 13-dic-2026), sino que se decide como mucho una vez cada 10 s.
+    int _pendiente;
     void ReboteActividad()
     {
+        if (Interlocked.Exchange(ref _pendiente, 1) == 1) return;
         _reboteActividad?.Dispose();
-        _reboteActividad = new Timer(_ => _ = SondearSiToca(), null, TimeSpan.FromSeconds(10), Timeout.InfiniteTimeSpan);
+        _reboteActividad = new Timer(_ =>
+        {
+            Interlocked.Exchange(ref _pendiente, 0);
+            _ = SondearSiToca();
+        }, null, TimeSpan.FromSeconds(10), Timeout.InfiniteTimeSpan);
     }
 
     void LeerLineaDeEstado()

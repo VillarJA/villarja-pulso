@@ -6,11 +6,12 @@ using Pulso.Nucleo;
 
 namespace Pulso;
 
+public enum Disposicion { Fila, Columna, Chip, Compacta }
+
 /// <summary>
-/// Una fila del panel: proveedor, lo que QUEDA de la ventana corta (cifra y barra gruesa, que se
-/// vacia como la Gota) y de la semana (barra fina). Rojo solo cuando queda 30 % o menos.
-/// La marca oscura es el ritmo uniforme: si la barra queda por debajo, se gasta mas rapido de lo
-/// que dura la ventana.
+/// Los numeros de un proveedor: cifra con su etiqueta («queda» o «usado»), barra de la ventana
+/// corta con la marca de ritmo, barra fina de la semana, cuenta atras y avisos.
+/// Rojo solo cuando queda 30 % o menos, sea cual sea la medida elegida.
 /// </summary>
 public partial class Medidor : UserControl
 {
@@ -19,32 +20,42 @@ public partial class Medidor : UserControl
     static readonly Brush Gris = Congelar(new SolidColorBrush(Color.FromRgb(0xA8, 0xA8, 0xA8)));
     static readonly Brush PuntoVivo = Congelar(new SolidColorBrush(Color.FromRgb(0xED, 0xED, 0xED)));
     static readonly Brush PuntoQuieto = Congelar(new SolidColorBrush(Color.FromRgb(0x6F, 0x6F, 0x6F)));
-    static readonly Brush PuntoAviso = Congelar(new SolidColorBrush(Color.FromRgb(0xFF, 0x8A, 0x80)));
+    static readonly Brush ColorError = Congelar(new SolidColorBrush(Color.FromRgb(0xFF, 0x8A, 0x80)));
     static Brush Congelar(Brush b) { b.Freeze(); return b; }
 
     Lectura? _lectura;
     TimeSpan _ventana = TimeSpan.FromHours(5);
+    Medida _medida = Medida.Queda;
+    Disposicion _disp = Disposicion.Fila;
 
     public Medidor() => InitializeComponent();
 
-    /// <summary>Vista compacta: solo nombre, cifra y barra (sin semana ni textos).</summary>
-    public bool Compacto
+    public Disposicion Disposicion
     {
+        get => _disp;
         set
         {
-            var v = value ? Visibility.Collapsed : Visibility.Visible;
-            FilaSemana.Visibility = Detalle.Visibility = v;
-            if (value) Aviso.Visibility = Visibility.Collapsed;
-            _compacto = value;
+            _disp = value;
+            var columna = value == Disposicion.Columna;
+            CabFila.Visibility = columna ? Visibility.Collapsed : Visibility.Visible;
+            CabColumna.Visibility = columna ? Visibility.Visible : Visibility.Collapsed;
+            var compacta = value == Disposicion.Compacta;
+            FilaSemana.Visibility = compacta ? Visibility.Collapsed : Visibility.Visible;
+            Detalle.Visibility = compacta ? Visibility.Collapsed : Visibility.Visible;
+            Porcentaje.FontSize = value switch { Disposicion.Chip => 18, Disposicion.Compacta => 15, _ => 20 };
+            Nombre.FontSize = compacta ? 12 : 13;
+            Detalle.TextAlignment = Aviso.TextAlignment = columna ? TextAlignment.Center : TextAlignment.Left;
+            Detalle.TextWrapping = columna ? TextWrapping.Wrap : TextWrapping.NoWrap;
         }
     }
-    bool _compacto;
 
-    public void Mostrar(Lectura lectura, TimeSpan ventanaCorta)
+    public void Mostrar(Lectura lectura, TimeSpan ventanaCorta, Medida medida, string? nombreCorto = null)
     {
         _lectura = lectura;
         _ventana = ventanaCorta;
-        Nombre.Text = lectura.Nombre;
+        _medida = medida;
+        Nombre.Text = NombreC.Text = nombreCorto ?? lectura.Nombre;
+        Etiqueta.Text = EtiquetaC.Text = medida == Medida.Queda ? "queda" : "usado";
         Refrescar();
     }
 
@@ -52,59 +63,69 @@ public partial class Medidor : UserControl
     public void Refrescar()
     {
         if (_lectura is null) return;
-        var ancho = Math.Max(0, ActualWidth);
+        var ancho = Math.Max(0, Barra.Parent is FrameworkElement f ? f.ActualWidth : ActualWidth);
         var ahora = DateTimeOffset.Now;
         var uso = _lectura.Uso;
         if (uso is null)
         {
-            Porcentaje.Text = "–";
+            Porcentaje.Text = PorcentajeC.Text = "–";
             Barra.Width = BarraSem.Width = 0;
             Ritmo.Visibility = Visibility.Collapsed;
             Detalle.Text = _lectura.Mensaje ?? "Sin datos todavía";
+            Detalle.Visibility = Visibility.Visible;
+            Detalle.TextWrapping = TextWrapping.Wrap;
             Aviso.Visibility = Visibility.Collapsed;
-            Punto.Fill = PuntoQuieto;
+            Punto.Fill = PuntoC.Fill = _lectura.Estado == EstadoLectura.Error ? ColorError : PuntoQuieto;
             return;
         }
+        if (_disp == Disposicion.Compacta) Detalle.Visibility = Visibility.Collapsed;
         var q = Queda.De(uso, ahora);
-        Porcentaje.Text = q.Corta is null ? "–" : $"{Math.Round(q.Corta.Value)}%";
-        Barra.Width = ancho * (q.Corta ?? 0) / 100;
+        double? valor = q.Corta is { } qc ? Medidas.Valor(_medida, qc) : null;
+        double? valorSem = q.Larga is { } ql ? Medidas.Valor(_medida, ql) : null;
+        Porcentaje.Text = PorcentajeC.Text = valor is null ? "–" : $"{Math.Round(valor.Value)}%";
+        Barra.Width = ancho * (valor ?? 0) / 100;
         Barra.Background = q.Corta is <= 30 ? Rojo : Claro;
-        BarraSem.Width = ancho * (q.Larga ?? 0) / 100;
+        BarraSem.Width = ancho * (valorSem ?? 0) / 100;
         BarraSem.Background = q.Larga is <= 30 ? Rojo : Gris;
 
         if (Animos.Ritmo(uso.Corta, _ventana, ahora) is { } r)
         {
-            // La marca en lo que deberia quedar con un gasto uniforme.
+            // Donde estaria la barra con un gasto uniforme.
+            var donde = _medida == Medida.Queda ? 100 - r : r;
             Ritmo.Visibility = Visibility.Visible;
-            Ritmo.Margin = new Thickness(Math.Max(0, ancho * (100 - r) / 100 - 1), 0, 0, 0);
+            Ritmo.Margin = new Thickness(Math.Max(0, ancho * donde / 100 - 1.5), -1, 0, -1);
         }
         else Ritmo.Visibility = Visibility.Collapsed;
 
         var partes = new System.Collections.Generic.List<string>();
         if (q.Vuelve is { } rr && rr > ahora) partes.Add($"{(q.Corta is <= 0 ? "vuelve" : "renueva")} en {Falta(rr - ahora)}");
-        if (q.Larga is not null) partes.Add($"sem. {Math.Round(q.Larga.Value)}%");
-        Detalle.Text = string.Join("  ·  ", partes);
+        if (valorSem is not null) partes.Add($"sem. {Math.Round(valorSem.Value)}%");
+        Detalle.Text = string.Join(_disp == Disposicion.Columna ? "\n" : "  ·  ", partes);
 
-        if (_compacto) Aviso.Visibility = Visibility.Collapsed;
-        else if (_lectura.Estado == EstadoLectura.Error)
+        var compacta = _disp == Disposicion.Compacta;
+        if (_lectura.Estado == EstadoLectura.Error)
         {
             Aviso.Text = $"⚠ {_lectura.Mensaje}";
-            Aviso.Visibility = Visibility.Visible;
-            Punto.Fill = PuntoAviso;
+            Aviso.Foreground = ColorError;
+            Aviso.Visibility = compacta ? Visibility.Collapsed : Visibility.Visible;
+            Punto.Fill = PuntoC.Fill = ColorError;
         }
         else if (ahora - uso.Leido > TimeSpan.FromMinutes(10))
         {
+            // Dato viejo: no es un error, va en gris.
             Aviso.Text = $"dato de hace {Falta(ahora - uso.Leido)} ({uso.Fuente})";
-            Aviso.Visibility = Visibility.Visible;
-            Punto.Fill = PuntoQuieto;
+            Aviso.Foreground = Gris;
+            Aviso.Visibility = compacta ? Visibility.Collapsed : Visibility.Visible;
+            Punto.Fill = PuntoC.Fill = PuntoQuieto;
         }
         else
         {
             Aviso.Visibility = Visibility.Collapsed;
-            Punto.Fill = PuntoVivo;
+            Punto.Fill = PuntoC.Fill = PuntoVivo;
         }
         ToolTip = $"{_lectura.Nombre}: leído {uso.Leido.ToLocalTime():HH:mm} ({uso.Fuente})"
                   + (uso.Plan is { } p ? $" · plan {p}" : "")
+                  + (q.Corta is { } c1 ? $"\nQueda {Math.Round(c1)} % · usado {Math.Round(100 - c1)} % (5 h)" : "")
                   + (uso.Larga?.Reinicia is { } rs ? $"\nSemana: se renueva {rs.ToLocalTime():ddd d MMM, HH:mm}" : "");
     }
 

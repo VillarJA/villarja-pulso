@@ -1,6 +1,7 @@
 # Brief — Villar JA Pulso (vistas, proveedores e historial)
 
-> **Estado:** borrador — falta la aprobación de Edwin y la elección de variante (A, B o C)
+> **Estado:** aprobado el 2026-12-13 — Edwin: «Se puede incorporar todas para las vistas, están muy
+> buenas y que el usuario elija», y que se pueda elegir cómo se mide (queda o usado).
 > Auditoría de variantes (auditor-visual, 13-dic-2026): 1 crítico, 7 altos y 11 medios corregidos en `variantes/generar.mjs`.
 
 ## Objetivo y principios

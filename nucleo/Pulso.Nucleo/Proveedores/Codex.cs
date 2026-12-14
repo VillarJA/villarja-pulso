@@ -29,12 +29,16 @@ public sealed class Codex(TimeSpan cada) : ProveedorBase("codex", "Codex")
         _vigia.Created += (_, _) => Rebotar();
     }
 
-    // Codex escribe muchas lineas seguidas: una consulta 8 s despues de la ultima, como mucho cada 30 s.
+    // Codex escribe sin parar mientras trabaja: como mucho una consulta cada 30 s (no se espera a
+    // que haya calma, que no llega).
+    int _pendiente;
     void Rebotar()
     {
+        if (Interlocked.Exchange(ref _pendiente, 1) == 1) return;
         _rebote?.Dispose();
         _rebote = new Timer(_ =>
         {
+            Interlocked.Exchange(ref _pendiente, 0);
             if (DateTime.UtcNow - _ultima > TimeSpan.FromSeconds(30)) _ = Actualizar();
         }, null, TimeSpan.FromSeconds(8), Timeout.InfiniteTimeSpan);
     }
@@ -76,7 +80,7 @@ public sealed class Codex(TimeSpan cada) : ProveedorBase("codex", "Codex")
                 return id.GetInt32() == 2;
             },
             async entrada => await entrada.WriteLineAsync(
-                """{"id":1,"method":"initialize","params":{"clientInfo":{"name":"villarja-pulso","version":"0.2.0"}}}"""));
+                """{"id":1,"method":"initialize","params":{"clientInfo":{"name":"villarja-pulso","version":"0.3.0"}}}"""));
         return uso;
     }
 
