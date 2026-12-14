@@ -95,8 +95,9 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Pendiente
 
-1. **Publicar la Release `v0.9.0`** si se quiere que otros la tengan (etiqueta en `main`). Instalada
-   ya en el equipo de Edwin el 14-dic. Ver unos días si «Detrás» le funciona en el día a día.
+1. **Ver unos días si «Detrás» le funciona a Edwin en el día a día** (0.9.0 instalada el 14-dic).
+   Release [v0.9.0](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.9.0) publicada el
+   14-dic (zip 3,4 MB y SHA-256 verificados).
    Pendiente de diseño: «Acoplado a un borde» (appbar) y apartarse en Avalonia.
 2. **Ajustes e Historial en Avalonia** (las dos ventanas; ~1 sesión).
 3. **Linux**: probar en GitHub Codespaces con escritorio (`desktop-lite`); pruebas sin pantalla con
