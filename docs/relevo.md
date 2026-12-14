@@ -95,6 +95,16 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Pendiente
 
+Orden acordado con Edwin (14-dic-2026): 1 CI en los tres sistemas · 2 igualar Avalonia con la WPF
+en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 4 Linux · 5 macOS ·
+6 decidir si Avalonia sustituye a la WPF · 7 acoplado a un borde · 8 inventario y propuestas ·
+9 firma del zip. En paralelo, Edwin usa «Detrás» en el día a día.
+
+- **Paso 1 hecho** (14-dic): CI manual [49360786871](https://github.com/VillarJA/villarja-pulso/actions/runs/49360786871)
+  sobre `ebef18f` (0.9.0): Linux, Windows y macOS en verde, 93/93 pruebas en cada uno y Avalonia
+  compila en los tres.
+
+
 1. **Ver unos días si «Detrás» le funciona a Edwin en el día a día** (0.9.0 instalada el 14-dic).
    Release [v0.9.0](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.9.0) publicada el
    14-dic (zip 3,4 MB y SHA-256 verificados).
@@ -109,7 +119,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Siguiente paso
 
-Probar «Detrás» en el día a día; después, Ajustes e Historial en Avalonia o el modo acoplado.
+Paso 2: igualar Avalonia con la WPF en Windows (avisos visibles y apartarse al pasar el ratón).
 
 ## Historia corta
 
