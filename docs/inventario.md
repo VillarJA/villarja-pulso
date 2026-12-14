@@ -1,7 +1,7 @@
 # Inventario — Villar JA Pulso
 
-> **Estado:** borrador (13-dic-2026) — herramienta interna; lo llenó el agente con lo que existe.
-> Falta que Edwin lo revise.
+> **Estado:** borrador (14-dic-2026) — repo público (MIT) desde hoy; lo llenó el agente con lo que
+> existe. Falta que Edwin lo revise.
 
 Valores: **sí** (dónde está) · **parcial** (qué falta) · **no** · **no aplica**.
 
@@ -28,22 +28,23 @@ Valores: **sí** (dónde está) · **parcial** (qué falta) · **no** · **no ap
 
 | Qué | Estado | Notas |
 |---|---|---|
-| Dominio, web, redes, correo | no aplica | Herramienta interna, sin publicación |
+| Dominio, web, redes, correo | no aplica | Se distribuye por GitHub (repo público y Releases) |
 | Datos | sí | Locales: `%LOCALAPPDATA%\VillarJA\Pulso` (historial 90 días), `%APPDATA%\VillarJA\Pulso` (config) |
-| Fiscal, propuesta, contrato | no aplica | Interno |
+| Fiscal, propuesta, contrato | no aplica | Gratuito, licencia MIT (`LICENSE`, `NOTICE.md`) |
 
 ## Técnica
 
 | Qué | Estado | Dónde |
 |---|---|---|
-| Repo | sí | `VillarJA/villarja-pulso` (privado) |
-| Instalación | sí | `scripts/instalar.ps1`, `scripts/desinstalar.ps1` |
-| Pruebas y CI | sí | `tests/Pulso.Pruebas` (42), `.github/workflows/ci.yml` (Linux, solo en PR) |
-| Seguridad | parcial | No lee credenciales ni tiene red salvo la sonda (Claude Code), `codex app-server` y la descarga de las hojas de Codex. Sin auditoría formal (`/seguridad`) |
+| Repo | sí | `VillarJA/villarja-pulso` (público, MIT) |
+| Instalación | sí | `scripts/instalar.ps1` (desde el código o el zip de Releases), `scripts/desinstalar.ps1` |
+| Pruebas y CI | sí | `tests/Pulso.Pruebas` (62), `ci.yml` (Linux en PR; los tres sistemas a mano), `publicar.yml` (Release con etiqueta) |
+| Seguridad | sí | Auditoría del 14-dic-2026 (`docs/seguridad/auditoria.md`), `SECURITY.md`, pruebas en `SeguridadPruebas.cs` |
+| Linux y macOS | parcial | Núcleo sí; interfaz por hacer (`docs/multiplataforma.md`) |
 
 ## Lo que falta, en orden
 
 1. Que Edwin revise este inventario.
-2. Auditoría de seguridad ligera (`/seguridad`): descarga de hojas de Codex, procesos que lanza.
+2. Linux y macOS: interfaz en Avalonia (`docs/multiplataforma.md`).
 3. Android (segunda fase): el PC tendría que publicar el dato para un widget del teléfono.
 4. Gemini: sin fuente para programas (ver `docs/proveedores.md`).

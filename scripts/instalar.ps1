@@ -1,10 +1,11 @@
 # Instala (o actualiza) Villar JA Pulso para el usuario actual, sin permisos de administrador.
 #   1. Comprueba lo que hace falta: .NET 11, Node, Claude Code y Codex (avisa; no instala nada).
-#   2. Publica la app en %LOCALAPPDATA%\Programs\VillarJA Pulso (cierra la que este abierta).
+#   2. Pone la app en %LOCALAPPDATA%\Programs\VillarJA Pulso (cierra la que este abierta):
+#      desde el codigo (clon del repo: compila con el SDK) o desde el zip de una Release (copia).
 #   3. Pone la linea de estado de Claude Code (con copia de ~/.claude/settings.json); si ya hay
 #      otra, no la toca salvo con -ReemplazarLineaDeEstado.
 #   4. Arranca el widget por el Explorador (no depende de esta terminal).
-# Uso: & D:\VillarJA\corporate\villarja-pulso\scripts\instalar.ps1 [-ReemplazarLineaDeEstado] [-SinLineaDeEstado] [-IniciarConWindows]
+# Uso: & .\scripts\instalar.ps1 [-ReemplazarLineaDeEstado] [-SinLineaDeEstado] [-IniciarConWindows]
 param([switch]$ReemplazarLineaDeEstado, [switch]$SinLineaDeEstado, [switch]$IniciarConWindows)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -14,9 +15,17 @@ function Comprobar($nombre, $ok, $si, $no) {
   if ($ok) { Write-Host "  [ok] $nombre - $si" } else { Write-Warning "$nombre - $no" }
 }
 Write-Host 'Requisitos:'
-$sdk = (& dotnet --list-sdks 2>$null) -match '^11\.'
-Comprobar '.NET 11 SDK' $sdk 'para compilar' 'falta: winget install Microsoft.DotNet.SDK.11'
-if (-not $sdk) { throw 'Sin .NET 11 SDK no se puede compilar.' }
+# Zip de una Release: Pulso.exe ya compilado junto a la carpeta scripts.
+$desdeZip = Test-Path (Join-Path $repo 'Pulso.exe')
+if ($desdeZip) {
+  $rt = (& dotnet --list-runtimes 2>$null) -match '^Microsoft\.WindowsDesktop\.App 11\.'
+  Comprobar '.NET 11 Desktop Runtime' $rt 'para ejecutar' 'falta: winget install Microsoft.DotNet.DesktopRuntime.11'
+  if (-not $rt) { throw 'Sin .NET 11 Desktop Runtime Pulso no arranca.' }
+} else {
+  $sdk = (& dotnet --list-sdks 2>$null) -match '^11\.'
+  Comprobar '.NET 11 SDK' $sdk 'para compilar' 'falta: winget install Microsoft.DotNet.SDK.11'
+  if (-not $sdk) { throw 'Sin .NET 11 SDK no se puede compilar.' }
+}
 $node = Get-Command node -ErrorAction SilentlyContinue
 Comprobar 'Node' $node 'linea de estado de Claude Code' 'falta: sin Node no hay linea de estado (la sonda sigue funcionando)'
 $claude = Get-Command claude.cmd, claude -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -26,8 +35,16 @@ Comprobar 'Codex' $codex 'codex app-server' 'no esta en el PATH: Codex se quedar
 
 Get-Process Pulso -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500
-dotnet publish (Join-Path $repo 'app\Pulso\Pulso.csproj') -c Release -r win-x64 --self-contained false -o $destino -nologo -v q
-if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fallo' }
+if ($desdeZip) {
+  New-Item -ItemType Directory -Force $destino | Out-Null
+  Get-ChildItem $repo -Exclude scripts | Copy-Item -Destination $destino -Recurse -Force
+  New-Item -ItemType Directory -Force (Join-Path $destino 'scripts') | Out-Null
+  Copy-Item (Join-Path $repo 'scripts\*.mjs') (Join-Path $destino 'scripts') -Force
+  $repo = $destino  # la linea de estado apunta a la copia instalada, no a Descargas
+} else {
+  dotnet publish (Join-Path $repo 'app\Pulso\Pulso.csproj') -c Release -r win-x64 --self-contained false -o $destino -nologo -v q
+  if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fallo' }
+}
 Write-Host "App en $destino"
 
 if (-not $SinLineaDeEstado -and $node) {

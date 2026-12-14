@@ -20,6 +20,26 @@ public static class Rutas
     public static string ProveedoresPorArchivo => Path.Combine(Datos, "proveedores");
     public static string ClaudeLineaDeEstado => Path.Combine(Datos, "claude.json");
 
+    /// <summary>
+    /// Carpeta de trabajo de la sonda de Claude y de `codex app-server`. Dentro de los datos del
+    /// usuario y no en la carpeta temporal: en Linux y macOS /tmp es compartida y otro usuario
+    /// podria dejar alli un .claude/settings.json con hooks que la sonda ejecutaria (14-dic-2026).
+    /// </summary>
+    public static string Sonda => Path.Combine(Datos, "sonda");
+    public static string CodexTrabajo => Path.Combine(Datos, "codex");
+
+    /// <summary>Crea la carpeta solo para el usuario (0700 en Linux y macOS; en Windows hereda el perfil).</summary>
+    public static string CarpetaPrivada(string ruta)
+    {
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(ruta);
+        else
+        {
+            Directory.CreateDirectory(ruta, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            File.SetUnixFileMode(ruta, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        return ruta;
+    }
+
     public static string ClaudeProyectos => Path.Combine(
         Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") ?? Path.Combine(Casa, ".claude"), "projects");
 

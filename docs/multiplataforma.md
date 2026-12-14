@@ -1,0 +1,86 @@
+# Pulso en Windows, Linux y macOS
+
+> **Estado:** plan (14-dic-2026). Hoy Pulso funciona solo en **Windows**. El núcleo ya es
+> multiplataforma y sus pruebas pasan en los tres sistemas; falta la interfaz.
+
+## Qué ya es multiplataforma (0.7)
+
+| Pieza | Estado |
+|---|---|
+| `nucleo/Pulso.Nucleo` (`net11.0`): proveedores, análisis, historial, configuración | Sí. Pruebas en Linux en cada PR; en Windows y macOS a mano (Actions → ci → *Run workflow*) |
+| Rutas de datos | `Environment.SpecialFolder`: `%LOCALAPPDATA%` / `~/.local/share` (o `XDG_DATA_HOME`) / `~/Library/Application Support` |
+| Procesos lanzados (`claude`, `codex`) | `cmd /c` en Windows, `sh -c` con `ArgumentList` en Linux/macOS, en una carpeta privada 0700 |
+| `scripts/statusline.mjs` y `poner-statusline.mjs` | Node: misma carpeta que el widget en cada sistema |
+
+## Qué falta
+
+| Pieza de Windows | Linux | macOS |
+|---|---|---|
+| Interfaz WPF (`app/Pulso`) | **Avalonia 12** (una sola interfaz para los tres; WPF se retira) | Avalonia 12 |
+| Ventana sin bordes, transparente, siempre encima | Avalonia (`TransparencyLevelHint`, `Topmost`); en Wayland la posición la decide el compositor | Avalonia |
+| Bandeja (`NotifyIcon` de WinForms) | `TrayIcon` de Avalonia (StatusNotifierItem; en GNOME hace falta la extensión AppIndicator) | `TrayIcon` → barra de menús |
+| Avisos (globo de la bandeja) | `notify-send` / D-Bus `org.freedesktop.Notifications` | `UNUserNotificationCenter` (pide permiso) o `osascript` |
+| Iniciar con el sistema (`HKCU\...\Run`) | `~/.config/autostart/villarja-pulso.desktop` | LaunchAgent `~/Library/LaunchAgents/com.villarja.pulso.plist` |
+| Atajo global Ctrl+Alt+P (`RegisterHotKey`) | X11: `XGrabKey`. **Wayland: no hay**; se documenta el atajo del escritorio que lance `pulso --alternar` | `RegisterEventHotKey` (Carbon); puede pedir Accesibilidad |
+| Ocultar en pantalla completa (`SHQueryUserNotificationState`) | X11: `_NET_WM_STATE_FULLSCREEN` de la ventana activa. Wayland: no hay; opción apagada | `CGWindowListCopyWindowInfo` |
+| Vidrio (DWM) | Sin desenfoque; opacidad simple | `NSVisualEffectView` vía `TransparencyLevel.AcrylicBlur` |
+| Imágenes WebP de Codex (WIC) | Avalonia usa Skia: lee WebP | Igual |
+| Abrir carpeta (`explorer.exe`) | `xdg-open` | `open` |
+| CPU y memoria propias (historial) | `Process` de .NET (funciona) | Igual |
+| Instalador (`instalar.ps1`) | `instalar.sh`: `dotnet publish -r linux-x64` → `~/.local/share/villarja-pulso`, `.desktop`, línea de estado | `instalar.sh` → `~/Applications/Pulso.app`; sin firma, el usuario la abre con clic derecho → Abrir |
+| Release | zip `linux-x64` (luego AppImage o Flatpak) | `.app` en zip `osx-arm64`/`osx-x64`; **firma y notarización** necesitan cuenta de Apple Developer (99 USD/año) |
+
+Lo que no cambia: Claude se lee con la línea de estado y la sonda (`claude -p`), Codex con
+`codex app-server`; ambos existen en los tres sistemas.
+
+## Orden de trabajo (≈ 3 sesiones)
+
+1. **Interfaz en Avalonia** (Windows primero, para comparar con la WPF): `app/Pulso.Avalonia`,
+   mismas vistas, `Muneco`, `Medidor`, personajes, Ajustes e Historial. Lo que dependa del sistema
+   va detrás de una interfaz `ISistema` (bandeja, avisos, inicio, atajo, pantalla completa, abrir
+   carpeta) con una clase por sistema. Medir el consumo: la meta sigue siendo ≤ 1 % de un núcleo
+   en reposo (Skia puede costar más que WPF; si no se cumple, no se sustituye WPF en Windows).
+2. **Linux**: `ISistema` para X11 y Wayland, `instalar.sh`, `.desktop`, zip en la Release.
+3. **macOS**: `ISistema`, `.app` con `Info.plist` (`LSUIElement` para no salir en el Dock), Release
+   sin firmar; firma y notarización cuando haya cuenta de Apple Developer.
+
+## Cómo se prueba
+
+| Nivel | Qué | Dónde | Coste |
+|---|---|---|---|
+| 1. Núcleo | `dotnet test --project tests/Pulso.Pruebas` (62 pruebas, incluidas las de seguridad y procesos) | Linux en cada PR; **los tres** con *Run workflow* en Actions | Linux ×1; Windows ×2 y macOS ×10 solo a mano |
+| 2. Interfaz sin pantalla | `Avalonia.Headless.XUnit` (12.2): abrir cada vista, cambiar medida y personaje, comprobar textos y que cifra, barra y personaje no se contradicen; capturas con `--captura` renderizadas sin ventana | Los tres sistemas en CI (mismo flujo) | Igual que el 1 |
+| 3. Capturas comparadas | `Pulso --captura x.png --vista … --personaje …` en cada sistema y comparación con las de referencia (diferencia de píxeles con tolerancia por las fuentes) | CI, como artefacto del job | Igual |
+| 4. Integración del sistema | Bandeja, avisos, inicio con el sistema, atajo, pantalla completa, línea de estado real | **A mano**, con la lista de abajo | — |
+| 5. Consumo | `medir-todo` (CPU y memoria por modo) y `estres-memoria` portados a `pwsh` (corre en los tres) | Equipo real, sin carga | — |
+
+Dónde probar a mano:
+
+- **Linux**: en este equipo, **WSL 2 con WSLg** (`wsl --install -d Ubuntu-24.04`) para una primera
+  vuelta (Wayland a través de WSLg; sin bandeja real). Para la de verdad, una máquina virtual de
+  Hyper-V o VirtualBox con **Ubuntu 24.04 (GNOME, Wayland)** y otra sesión **X11** (Xubuntu o
+  «Ubuntu en Xorg»), porque el atajo global y la pantalla completa solo existen en X11.
+- **macOS**: no se puede virtualizar en un PC (la licencia de Apple solo lo permite en hardware de
+  Apple). Opciones: un Mac prestado o propio (cualquier Mac con Apple Silicon), un Mac en la nube
+  por horas (MacinCloud, AWS EC2 Mac, mínimo 24 h), o pedírselo a alguien de la comunidad cuando
+  el repo sea público. El CI de macOS sirve para los niveles 1–3.
+
+Lista de prueba a mano por sistema:
+
+1. Instalar con el script; el widget aparece y recuerda la posición tras reiniciarlo.
+2. Claude: dato por la línea de estado (terminal) y por la sonda; Codex: dato en < 10 s.
+3. Cada vista y cada personaje; doble clic; menú contextual; Ajustes e Historial.
+4. Bandeja: icono, menú, ocultar y mostrar.
+5. Aviso al cruzar el umbral (forzar con un `proveedores/prueba.json` a 90 % usado).
+6. Iniciar con el sistema: cerrar sesión y volver a entrar.
+7. Atajo y ocultar en pantalla completa (X11, macOS, Windows).
+8. Desinstalar: no queda nada salvo los datos (y con la opción de borrar datos, nada).
+9. Consumo en reposo ≤ 1 % de un núcleo tras 90 s.
+
+## Decisiones que hay que tomar antes de empezar
+
+- ¿Hay un Mac para probar? Sin él, macOS sale como «experimental» (solo CI).
+- ¿Linux con GNOME/Wayland (lo más común) o X11? Determina si el atajo y la pantalla completa
+  entran en la primera versión.
+- ¿Avalonia también en Windows (una sola interfaz) o WPF se queda en Windows? Recomendado: una sola,
+  si el consumo medido lo permite.

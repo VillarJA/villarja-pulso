@@ -9,7 +9,7 @@ namespace Pulso;
 /// <summary>
 /// Clawd, la mascota de Claude Code (de Anthropic), en pixeles: la forma y los colores salen del
 /// dibujo de Clawd que trae Claude Code (cuerpo 13x8, ojos 1x2, bracitos, cuatro patas, #D77757).
-/// Uso interno. Para «estar vivo»: el cuerpo se vacia de arriba abajo con lo que queda, los ojos
+/// Marca de Anthropic, fuera de la licencia MIT (NOTICE.md). Para «estar vivo»: el cuerpo se vacia de arriba abajo con lo que queda, los ojos
 /// cambian con el animo, se agacha cuando se cansa y levanta los brazos mientras trabaja.
 /// </summary>
 public sealed class PersonajeClawd : Personaje

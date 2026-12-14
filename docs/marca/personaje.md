@@ -28,14 +28,16 @@ están vivos».
 
 ### Regla de uso de Clawd y de las mascotas de Codex
 
-Son personajes de **Anthropic** y de **OpenAI**. En Pulso son de **uso interno** (el widget de
-Edwin, en su equipo):
+Son personajes de **Anthropic** y de **OpenAI**. El 14-dic-2026 el repo pasó a público y Edwin
+decidió mantenerlos como opción elegible (no de serie):
 
-- **Nunca** en nada publicado ni entregado: ni capturas para redes, ni web, ni material de clientes,
-  ni el kit de marca. Para eso están Gota, Vela, Reloj, Pulso y Bit.
+- **No están cubiertos por la licencia MIT** del proyecto (`NOTICE.md`): son marcas de sus dueños;
+  Pulso no está afiliado ni respaldado por ellos.
+- **Nunca** en promoción ni material de Villar JA: capturas para redes, web, clientes o el kit de
+  marca usan Gota, Vela, Reloj, Pulso y Bit.
 - Las imágenes de Codex **no se guardan en el repo**: se descargan del mismo sitio que Codex.
-- Clawd no se copia como imagen: se dibuja en código y no se distribuye fuera del repo privado.
-- Si Pulso se compartiera fuera de Villar JA, estos personajes se quitan antes.
+- Clawd no se copia como imagen: se dibuja en código.
+- Si Anthropic u OpenAI piden retirarlos, se quitan en la versión siguiente.
 
 ## Rasgos fijos
 

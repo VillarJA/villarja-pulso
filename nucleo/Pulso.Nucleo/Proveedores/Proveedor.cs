@@ -84,8 +84,9 @@ public static class ProcesoCorto
         Func<string, StreamWriter, Task<bool>> alLeer, Func<StreamWriter, Task>? alEmpezar = null)
     {
         Directory.CreateDirectory(carpeta);
-        var psi = new ProcessStartInfo(OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh",
-            OperatingSystem.IsWindows() ? $"/d /c {comando}" : $"-c \"{comando}\"")
+        // Por el interprete de ordenes para encontrar `claude`/`codex` en el PATH (en Windows son .cmd).
+        // `comando` es siempre un texto fijo de Pulso; lo unico variable (el modelo) se valida antes.
+        var psi = new ProcessStartInfo(OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh")
         {
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
@@ -94,6 +95,8 @@ public static class ProcesoCorto
             CreateNoWindow = true,
             WorkingDirectory = carpeta,
         };
+        if (OperatingSystem.IsWindows()) psi.Arguments = $"/d /c {comando}";
+        else { psi.ArgumentList.Add("-c"); psi.ArgumentList.Add(comando); }
         using var p = Process.Start(psi) ?? throw new InvalidOperationException($"No arranca: {comando}");
         p.ErrorDataReceived += (_, _) => { };
         p.BeginErrorReadLine();

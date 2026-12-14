@@ -1,7 +1,8 @@
 # Reglas de Villar JA Pulso
 
 Widget de escritorio para Windows que muestra cuánto queda de los límites de Claude Code, Codex y
-otros servicios, con un personaje. Herramienta interna de Villar JA. Léase con `README.md` (uso),
+otros servicios, con un personaje. De Villar JA, **público con licencia MIT** desde el 14-dic-2026
+(lo que se suba lo ve cualquiera). Léase con `README.md` (uso),
 `DESIGN.md` (diseño) y `docs/relevo.md` (estado y siguiente paso).
 
 ## Antes de tocar nada
@@ -28,7 +29,7 @@ otros servicios, con un personaje. Herramienta interna de Villar JA. Léase con 
 
 ```powershell
 dotnet build app/Pulso/Pulso.csproj -c Release           # compilar
-dotnet test --project tests/Pulso.Pruebas                # pruebas (42)
+dotnet test --project tests/Pulso.Pruebas                # pruebas (62)
 & scripts\instalar.ps1                                   # publicar en %LOCALAPPDATA%\Programs y arrancar
 & scripts\estado.ps1                                     # diagnóstico
 & scripts\consumo.ps1                                    # consumo del widget e historial
@@ -60,9 +61,15 @@ Pulso.exe --captura x.png [--vista …] [--personaje …] [--medida …] [--tama
 - **`settings.json` de Claude Code se edita con `scripts/poner-statusline.mjs`** (Node), nunca con
   PowerShell 5.1: lo leyó como ANSI y estropeó los «—» de `autoMode`.
 - **El widget se arranca por `explorer.exe`**: con `Start-Process` moría al cerrar la terminal.
-- **Personajes de marcas ajenas (Clawd, las mascotas de Codex): uso interno.** Nunca en nada
-  publicado. Las hojas de Codex no se versionan: se descargan del sitio de Codex al elegirlas.
-  Clawd se dibuja en código (`PersonajeClawd.cs`), no se copia como imagen.
+- **Personajes de marcas ajenas (Clawd, las mascotas de Codex)**: el repo es público desde el
+  14-dic-2026 y Edwin decidió mantenerlos. No están cubiertos por la licencia MIT (ver `NOTICE.md`),
+  nunca van en promoción ni en la marca de Villar JA, y no son el personaje de serie. Las hojas de
+  Codex no se versionan: se descargan del sitio de Codex al elegirlas. Clawd se dibuja en código
+  (`PersonajeClawd.cs`), no se copia como imagen. Si Anthropic u OpenAI lo piden, se quitan.
+- **Repo público**: nada de rutas, cuentas ni datos personales en código o documentos nuevos; los
+  procesos que se lanzan corren en `Rutas.Sonda`/`Rutas.CodexTrabajo` (privadas), nunca en la
+  carpeta temporal compartida; todo valor de la configuración que llegue a una línea de comandos se
+  valida (`Config.ModeloValido`). Auditoría: `docs/seguridad/auditoria.md`.
 - **Contraste**: textos con los tokens del tema oscuro (`#EDEDED`, `#A8A8A8`), mínimo 12 px; el rojo
   de la marca no va en texto sobre oscuro (no llega a 4,5:1).
 
@@ -73,3 +80,5 @@ Pulso.exe --captura x.png [--vista …] [--personaje …] [--medida …] [--tama
 2. Si cambió algo visual o de proveedores: medir el consumo (`scripts\medir-todo.ps1`).
 3. Subir la versión en `app/Pulso/Pulso.csproj` y anotar en `CHANGELOG.md`.
 4. Actualizar `docs/relevo.md`, commit y push. Nada queda solo en local.
+5. Para publicar una versión: etiqueta `vX.Y.Z` en `main` y push de la etiqueta (`publicar.yml`
+   compila y crea la Release con el zip).

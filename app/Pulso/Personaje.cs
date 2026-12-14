@@ -16,7 +16,7 @@ namespace Pulso;
 ///   ojos en vector encima (Gota, Pulso, Bit, Vela, Reloj de arena).
 /// - <see cref="PersonajeClawd"/>: Clawd, la mascota de Claude Code, dibujado en pixeles en codigo.
 /// - <see cref="PersonajeCodex"/>: las mascotas oficiales de Codex, leidas de su hoja de sprites.
-/// Clawd y las de Codex son de Anthropic y OpenAI: uso interno, nunca en algo publicado.
+/// Clawd y las de Codex son marcas de Anthropic y OpenAI, fuera de la licencia MIT (NOTICE.md).
 /// </summary>
 public abstract class Personaje
 {

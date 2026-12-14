@@ -2,10 +2,12 @@
 // Linea de estado de Claude Code para Villar JA Pulso.
 // Claude Code la ejecuta con un JSON por stdin que trae `rate_limits` (five_hour, seven_day) en los
 // planes de suscripcion. Este script guarda esos limites en
-// %LOCALAPPDATA%\VillarJA\Pulso\claude.json (lo vigila el widget) y pinta una linea corta.
+// la carpeta de datos de Pulso (claude.json, lo vigila el widget) y pinta una linea corta.
 // No toca credenciales ni hace llamadas de red.
-// settings.json: "statusLine": { "type": "command", "command": "node D:/VillarJA/corporate/villarja-pulso/scripts/statusline.mjs" }
+// settings.json: "statusLine": { "type": "command", "command": "node <carpeta del repo>/scripts/statusline.mjs" }
+// (lo pone scripts/poner-statusline.mjs).
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 
 const leer = async () => {
@@ -14,7 +16,14 @@ const leer = async () => {
   return s
 }
 
-const carpeta = join(process.env.LOCALAPPDATA || join(process.env.USERPROFILE || '.', 'AppData', 'Local'), 'VillarJA', 'Pulso')
+// La misma carpeta que Environment.SpecialFolder.LocalApplicationData de .NET en cada sistema
+// (Rutas.Datos en el nucleo); PULSO_DATOS la cambia, como en el widget.
+const datosLocales = () => {
+  if (process.platform === 'win32') return process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local')
+  if (process.platform === 'darwin') return join(homedir(), 'Library', 'Application Support')
+  return process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share')
+}
+const carpeta = process.env.PULSO_DATOS || join(datosLocales(), 'VillarJA', 'Pulso')
 
 try {
   const datos = JSON.parse((await leer()) || '{}')

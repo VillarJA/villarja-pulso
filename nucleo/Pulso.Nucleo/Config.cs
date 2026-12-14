@@ -53,6 +53,10 @@ public sealed class Config
     [JsonPropertyName("SoloMuneco")]
     public bool? SoloMunecoAntiguo { get; set; }
 
+    /// <summary>Alias o id de modelo (sonnet, haiku, claude-sonnet-5-5, opus[1m]…): letras, cifras, «.-_[]».</summary>
+    public static bool ModeloValido(string? m) =>
+        !string.IsNullOrEmpty(m) && m.Length <= 64 && m.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '.' or '-' or '_' or '[' or ']');
+
     public static readonly string[] Vistas = ["duo", "lista", "tira", "compacta", "minima"];
 
     public OpcionesSonda Sonda => new(SondaClaude, TimeSpan.FromMinutes(Math.Max(1, MinutosSonda)), ModeloSonda);
@@ -80,6 +84,8 @@ public sealed class Config
         c.Umbral = Math.Clamp(c.Umbral, 5, 60);
         if (c.Tamano is not (80 or 100 or 125 or 150)) c.Tamano = 100;
         c.MinutosSonda = Math.Clamp(c.MinutosSonda, 1, 60);
+        // Va en la linea de comandos de la sonda: solo un nombre de modelo, nunca otra cosa.
+        if (!ModeloValido(c.ModeloSonda)) c.ModeloSonda = "sonnet";
         c.Personajes ??= new();
         return c;
     }

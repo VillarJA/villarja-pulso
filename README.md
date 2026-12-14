@@ -1,62 +1,100 @@
 <!-- CLASIFICACION:INICIO -- generado segun la seccion 17 de VillarJA_SPEC_Arquitectura_v1.1.md -->
-# Villar JA Pulso
-
 > **Clasificación:** Corporate · **Dominio:** `villarja-pulso` · **Estado:** `incubation`  
 > **Propietario:** Villar JA Data y Tecnología  
-> **Repositorio:** `github.com/VillarJA/villarja-pulso` (privado) · **Rama de producción:** `main`
+> **Repositorio:** `github.com/VillarJA/villarja-pulso` (público, MIT) · **Rama de producción:** `main`
 
-Widget de escritorio para Windows con un muñeco animado que muestra en tiempo real el uso de los límites del plan de Claude Code y Codex. Herramienta interna.
+Widget de escritorio para Windows con un muñeco animado que muestra en tiempo real el uso de los límites del plan de Claude Code y Codex. Código abierto.
 
 | | |
 |---|---|
-| **Despliegue** | Local: `scripts/instalar.ps1` publica en `%LOCALAPPDATA%\Programs\VillarJA Pulso` (sin servidor ni nube) |
+| **Despliegue** | Local: `scripts/instalar.ps1` (o el zip de Releases) publica en `%LOCALAPPDATA%\Programs\VillarJA Pulso` (sin servidor ni nube) |
 | **Secretos** | Ninguno. No lee credenciales: Claude por la línea de estado y una sonda de Claude Code, Codex por su propio `app-server` |
 | **Sensibilidad** | Baja: porcentajes de uso del plan, guardados solo en el equipo |
 
 <!-- CLASIFICACION:FIN -->
 
-Widget de escritorio para Windows: un personaje que muestra, de un vistazo, **cuánto queda** de los
-límites del plan de **Claude Code**, **Codex** y de cualquier otro servicio que se le enchufe
-(ventana de 5 h y semanal), con aviso cuando se acaba y proyección de cuándo se agotará a este
-ritmo. Herramienta interna de Villar JA. Consumo: **~1 % de un núcleo y ~60 MB** en reposo.
+# Villar JA Pulso
+
+**Cuánto te queda de Claude Code y Codex, de un vistazo.** Un widget de escritorio con un personaje
+que se vacía con lo que te queda de la ventana de 5 h y de la semana de tu plan, te avisa antes de
+agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 % de un núcleo y
+~60 MB en reposo. No lee tus credenciales.
+
+*A desktop widget with a character that shows how much of your Claude Code and Codex plan limits
+(5-hour and weekly windows) you have left. Windows today; Linux and macOS planned. UI in Spanish.
+[English quick start ↓](#english)*
 
 ![Vistas](docs/diseno/vistas-v03.png)
+
+| Sistema | Estado |
+|---|---|
+| Windows 10/11 (x64) | ✅ Funciona |
+| Linux | 🔜 Planeado (el núcleo ya pasa sus pruebas en Linux) — [plan](docs/multiplataforma.md) |
+| macOS | 🔜 Planeado — [plan](docs/multiplataforma.md) |
 
 ## Índice
 
 1. [Instalar](#instalar) · 2. [Primer uso](#primer-uso) · 3. [Uso diario](#uso-diario) ·
 4. [Ajustes](#ajustes) · 5. [Personajes](#personajes) · 6. [De dónde salen los datos](#de-dónde-salen-los-datos) ·
-7. [Historial y consumo](#historial-y-consumo) · 8. [Problemas frecuentes](#problemas-frecuentes) ·
-9. [Desarrollo](#desarrollo) · 10. [Documentos](#documentos)
+7. [Privacidad y seguridad](#privacidad-y-seguridad) · 8. [Historial y consumo](#historial-y-consumo) ·
+9. [Problemas frecuentes](#problemas-frecuentes) · 10. [Desarrollo](#desarrollo) · 11. [Contribuir](#contribuir) ·
+12. [Licencia](#licencia)
 
 ## Instalar
 
-Requisitos (el instalador los comprueba y avisa):
+### Requisitos
 
 | Qué | Para qué | Cómo |
 |---|---|---|
-| Windows 10/11 | — | — |
-| .NET 11 SDK | Compilar e instalar | `winget install Microsoft.DotNet.SDK.11` |
-| Node | Línea de estado de Claude Code | `winget install OpenJS.NodeJS` |
-| Claude Code, con sesión de la cuenta del plan (Team) | Datos de Claude | `npm.cmd install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest` y `claude` → `/login` |
-| Codex, con sesión | Datos de Codex | `npm.cmd install -g @openai/codex` y `codex` |
+| Windows 10/11 x64 | — | — |
+| .NET 11 (Desktop Runtime para el zip; SDK para compilar) | Ejecutar o compilar | `winget install Microsoft.DotNet.DesktopRuntime.11` · `winget install Microsoft.DotNet.SDK.11` |
+| Node 20+ | Línea de estado de Claude Code (opcional: sin Node, la sonda sigue funcionando) | `winget install OpenJS.NodeJS` |
+| Claude Code con sesión de tu plan (Pro, Max o Team) | Datos de Claude | `npm install -g @anthropic-ai/claude-code` y `claude` → `/login` |
+| Codex con sesión | Datos de Codex | `npm install -g @openai/codex` y `codex` |
+
+Basta con uno de los dos servicios: el otro sale como «sin datos» y se puede apagar en Ajustes.
+
+### Opción A — descargar (recomendada)
+
+1. Descarga `Pulso-vX.Y.Z-win-x64.zip` de [Releases](../../releases/latest) y descomprímelo.
+2. (Opcional) comprueba el zip con el `.sha256` publicado:
+   `Get-FileHash .\Pulso-vX.Y.Z-win-x64.zip -Algorithm SHA256`.
+3. En PowerShell, dentro de la carpeta descomprimida:
 
 ```powershell
-& D:\VillarJA\corporate\villarja-pulso\scripts\instalar.ps1 -IniciarConWindows
+powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindows
 ```
 
-Publica la app en `%LOCALAPPDATA%\Programs\VillarJA Pulso`, pone la línea de estado de Claude Code
-(con copia de `~/.claude/settings.json`; si ya hay otra, no la toca salvo con
-`-ReemplazarLineaDeEstado`) y arranca el widget. **Actualizar**: el mismo comando.
-**Desinstalar**: `scripts\desinstalar.ps1` (añadir `-BorrarDatos` para quitar historial y ajustes).
+El zip no va firmado: si SmartScreen avisa, «Más información» → «Ejecutar de todas formas».
+
+### Opción B — desde el código
+
+```powershell
+git clone https://github.com/VillarJA/villarja-pulso.git
+cd villarja-pulso
+powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindows
+```
+
+### Qué hace el instalador
+
+- Pone la app en `%LOCALAPPDATA%\Programs\VillarJA Pulso` (sin permisos de administrador).
+- Pone la **línea de estado** de Claude Code en `~/.claude/settings.json` con copia previa
+  (`settings.json.antes-de-pulso`). Si ya tienes otra, **no la toca** salvo con
+  `-ReemplazarLineaDeEstado`; con `-SinLineaDeEstado` no la pone.
+- Con `-IniciarConWindows`, arranca al iniciar sesión.
+- Arranca el widget.
+
+**Actualizar**: el mismo comando con la versión nueva. **Desinstalar**:
+`powershell -ExecutionPolicy Bypass -File .\scripts\desinstalar.ps1` (añade `-BorrarDatos` para
+quitar historial y ajustes). Quita la línea de estado solo si es la de Pulso.
 
 ## Primer uso
 
 1. El widget aparece abajo a la derecha. Arrástralo donde quieras; recuerda la posición.
 2. Codex se lee solo en unos segundos. Claude, con la **sonda** (al arrancar y luego cuando lo usas)
    o con la línea de estado si usas Claude Code en una terminal.
-3. Si Claude sale «sin datos»: comprueba que Claude Code de terminal tiene la sesión del Team
-   (`claude` → `/login`) y corre `scripts\estado.ps1`.
+3. Si Claude sale «sin datos»: comprueba que Claude Code de terminal tiene sesión (`claude` →
+   `/login`) y corre `scripts\estado.ps1`.
 
 ## Uso diario
 
@@ -102,9 +140,10 @@ La configuración vive en `%APPDATA%\VillarJA\Pulso\config.json`.
 
 ![Personajes](docs/diseno/personajes-v05.png)
 
-Clawd y las de Codex son de Anthropic y OpenAI: **uso interno**, nunca en nada publicado (regla en
-`docs/marca/personaje.md`). Las hojas de Codex se descargan del mismo sitio que Codex la primera vez
-que se eligen (0,5–1 MB cada una) a `%LOCALAPPDATA%\VillarJA\Pulso\mascotas`; no van al repo.
+Clawd y las mascotas de Codex son marcas de Anthropic y OpenAI: un homenaje no oficial, **fuera de
+la licencia MIT** (ver [`NOTICE.md`](NOTICE.md)). Las hojas de Codex no están en el repo: se
+descargan del mismo sitio que Codex la primera vez que se eligen (0,5–1 MB cada una) a
+`%LOCALAPPDATA%\VillarJA\Pulso\mascotas`.
 
 ## De dónde salen los datos
 
@@ -113,12 +152,22 @@ que se eligen (0,5–1 MB cada una) a `%LOCALAPPDATA%\VillarJA\Pulso\mascotas`; 
 | Servicio | Fuente | Coste |
 |---|---|---|
 | Claude Code (terminal) | Línea de estado (`scripts/statusline.mjs` → `claude.json`) | Ninguno |
-| Claude Code (app de escritorio) | **Sonda**: `claude -p` mínimo → `rate_limit_event`; solo con actividad y como mucho 1 cada 5 min | ~0,001 USD equivalentes por sonda (hoy: 25 sondas, 0,02 USD) |
+| Claude Code (app de escritorio) | **Sonda**: `claude -p` mínimo → `rate_limit_event`; solo con actividad y como mucho 1 cada 5 min | ~0,001–0,004 USD equivalentes por sonda, dentro de tu plan (un día de uso intenso: ~30 sondas, 0,03 USD) |
 | Codex | `codex app-server` → `account/rateLimits/read`; respaldo: `~/.codex/sessions` | Ninguno |
 | Otro (Gemini…) | Un JSON en `%LOCALAPPDATA%\VillarJA\Pulso\proveedores\<id>.json` | — |
 
-No se leen credenciales. La API de uso de Claude que usan otras apps
-(`api.anthropic.com/api/oauth/usage`) responde 403 con la cuenta del Team.
+**No se leen credenciales** (ni `~/.claude/.credentials.json` ni `~/.codex/auth.json`). Por eso no
+se usa la API de uso de Claude que leen otras apps con tu token (además responde 403 con cuentas
+de Team).
+
+## Privacidad y seguridad
+
+- **No lee credenciales** ni tokens; no tiene servidor ni telemetría. Todo se queda en tu equipo.
+- Red: solo descarga las hojas de las mascotas de Codex si eliges una (HTTPS, sitio de Codex).
+- Lanza `claude -p` (la sonda: sin herramientas, sin MCP, sin tus hooks, sin guardar sesión) y
+  `codex app-server`, en una carpeta privada.
+- Auditoría: [`docs/seguridad/auditoria.md`](docs/seguridad/auditoria.md). Para reportar una
+  vulnerabilidad: [`SECURITY.md`](SECURITY.md).
 
 ## Historial y consumo
 
@@ -128,8 +177,8 @@ la CPU y la memoria del propio widget. Clic derecho → **Historial de consumo�
 7 días, tabla por día, CSV).
 
 ```powershell
-& D:\VillarJA\corporate\villarja-pulso\scripts\consumo.ps1        # ahora + resumen por día
-& D:\VillarJA\corporate\villarja-pulso\scripts\estado.ps1         # diagnóstico rápido
+& .\scripts\consumo.ps1        # ahora + resumen por día
+& .\scripts\estado.ps1         # diagnóstico rápido
 ```
 
 Medido (i5-1035G1): reposo **~1 % de un núcleo (0,12 % del total), ~60 MB**; mientras un personaje
@@ -139,7 +188,7 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| Claude «sin datos» o «La sonda no trajo límites» | Claude Code de terminal sin sesión del Team, o la suscripción de esa cuenta no responde | `claude` → `/login` con la cuenta del Team; `scripts\estado.ps1` |
+| Claude «sin datos» o «La sonda no trajo límites» | Claude Code de terminal sin sesión de la cuenta de tu plan, o esa suscripción no responde | `claude` → `/login` con la cuenta de tu plan; `scripts\estado.ps1` |
 | `claude` no se reconoce tras actualizarse | npm 11 bloquea el `postinstall` que baja el ejecutable | `npm.cmd install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest` (y `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` para que no se repita) |
 | «Codex no responde» | Codex sin sesión o fuera del PATH | `codex` → iniciar sesión; el widget usa el último dato del registro mientras tanto |
 | El widget se cierra al cerrar la terminal | Arrancado con `Start-Process` | Arrancar con `scripts\instalar.ps1` (usa el Explorador) |
@@ -151,15 +200,21 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 
 | Carpeta | Qué |
 |---|---|
-| `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, proyección, configuración (`net11.0`, sin WPF) |
+| `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, proyección, configuración (`net11.0`, sin WPF, multiplataforma) |
 | `app/Pulso` | Widget WPF (`net11.0-windows`): vistas, `Muneco`, `Medidor`, personajes, Ajustes, Historial |
-| `tests/Pulso.Pruebas` | 42 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `tests/Pulso.Pruebas` | 62 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
 | `arte/blender` | `sprites.py`: `blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota\|vela\|reloj\|pulso\|bit]` |
 | `scripts` | Instalar, desinstalar, línea de estado, estado, consumo, mediciones, estrés |
-| `docs` | Diseño, proveedores, personajes, propuestas, inventario, relevo |
+| `docs` | Diseño, proveedores, personajes, seguridad, multiplataforma, relevo |
+
+```powershell
+dotnet build app/Pulso/Pulso.csproj -c Release
+dotnet test --project tests/Pulso.Pruebas
+```
 
 - Reglas para agentes (Claude Code, Codex): `AGENTS.md`. Diseño: `DESIGN.md`. Cambios: `CHANGELOG.md`.
-- **CI**: `.github/workflows/ci.yml`, pruebas en Linux, solo en PR, sin docs. Dependabot semanal agrupado.
+- **CI**: pruebas en Linux en cada PR; en Linux, Windows y macOS a mano (Actions → *ci* → *Run
+  workflow*). Al subir una etiqueta `vX.Y.Z`, `publicar.yml` compila y adjunta el zip a la Release.
 - **Revisar el diseño sin capturar el escritorio** (no arranca proveedores ni toca la configuración):
 
 ```powershell
@@ -169,17 +224,36 @@ Pulso.exe --captura salida.png [--vista duo|lista|tira|compacta|minima] [--medid
 ```
 
 - Medir: `scripts\medir-todo.ps1` (por modo), `scripts\estres-memoria.ps1` (fugas de la interfaz),
-  `scripts\estres-proveedores.ps1` (instancia aislada con `PULSO_DATOS`/`PULSO_CONFIG`). En la
-  terminal real, con el equipo sin carga.
+  `scripts\estres-proveedores.ps1` (instancia aislada con `PULSO_DATOS`/`PULSO_CONFIG`). En una
+  terminal normal (no en un sandbox sin GPU), con el equipo sin carga.
 
-## Documentos
+## Contribuir
 
-| Documento | Qué |
-|---|---|
-| `DESIGN.md` | Sistema de diseño del widget |
-| `docs/diseno/` | Descubrimiento, marca, investigación, brief, variantes, propuestas |
-| `docs/marca/personaje.md` | Ficha de los personajes y regla de uso interno |
-| `docs/proveedores.md` | Fuentes de datos y formato de los proveedores por archivo |
-| `docs/inventario.md` | Qué tiene y qué no tiene el proyecto |
-| `docs/relevo.md` | Estado y siguiente paso (se actualiza al terminar cada tarea) |
-| `CHANGELOG.md` | Versiones |
+Issues y pull requests bienvenidos. Antes de un PR: `dotnet test` en verde, y si tocas la interfaz,
+capturas con `--captura` y el consumo medido (meta: reposo ≤ 1 % de un núcleo; **nada se anima en
+reposo**). Las reglas del proyecto están en [`AGENTS.md`](AGENTS.md). La ayuda más útil ahora:
+el paso a Avalonia para Linux y macOS ([`docs/multiplataforma.md`](docs/multiplataforma.md)).
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Villar JA. Clawd, Claude y Claude Code son marcas de Anthropic; Codex y sus
+mascotas, de OpenAI: no están cubiertos por la licencia y Pulso no está afiliado a ellos
+([`NOTICE.md`](NOTICE.md)).
+
+## English
+
+**Pulso** shows how much of your **Claude Code** and **Codex** plan limits you have left (5-hour and
+weekly windows), with a character that drains as you use them, a pace marker, a projection of when
+you'll run out, and notifications. ~1 % of one CPU core and ~60 MB idle. It never reads your
+credentials: Claude usage comes from Claude Code's status line and a tiny `claude -p` probe;
+Codex usage from `codex app-server`. **Windows only for now** (Linux/macOS planned); the UI is in
+Spanish.
+
+1. Install the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download), Node (optional),
+   and sign in to Claude Code and/or Codex.
+2. Download the zip from [Releases](../../releases/latest), unzip it, and run
+   `powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindows`.
+3. Right-click the character for settings. Uninstall with `scripts\desinstalar.ps1`.
+
+Security reports: [`SECURITY.md`](SECURITY.md). License: MIT (third-party marks excluded, see
+[`NOTICE.md`](NOTICE.md)).

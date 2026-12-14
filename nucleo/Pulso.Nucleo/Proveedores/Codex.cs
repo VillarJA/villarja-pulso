@@ -62,7 +62,7 @@ public sealed class Codex(TimeSpan cada) : ProveedorBase("codex", "Codex")
     static async Task<Uso?> DesdeServidor()
     {
         Uso? uso = null;
-        await ProcesoCorto.Correr("codex app-server", Path.GetTempPath(), TimeSpan.FromSeconds(20),
+        await ProcesoCorto.Correr("codex app-server", Rutas.CarpetaPrivada(Rutas.CodexTrabajo), TimeSpan.FromSeconds(20),
             async (linea, entrada) =>
             {
                 using var doc = JsonDocument.Parse(linea);

@@ -14,7 +14,7 @@ namespace Pulso;
 /// <summary>
 /// Las mascotas oficiales de Codex (de OpenAI). No se copian al repo: Pulso descarga la hoja de
 /// sprites del mismo sitio que Codex (persistent.oaistatic.com/codex/pets/v1) la primera vez que se
-/// elige, a %LOCALAPPDATA%\VillarJA\Pulso\mascotas. Uso interno.
+/// elige, a la carpeta de datos de Pulso (mascotas). Marca de OpenAI, fuera de la licencia MIT (NOTICE.md).
 /// Hoja v1: 1536x1872, celdas de 192x208, 8 columnas; filas: 0 reposo (6), 3 saludo (4), 4 salto (5),
 /// 5 fallo (8), 6 esperando (6), 7 trabajando (6), 8 revisando (6).
 /// </summary>
@@ -76,7 +76,22 @@ public sealed class PersonajeCodex : Personaje
             Directory.CreateDirectory(Carpeta);
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("villarja-pulso");
-            var bytes = await http.GetByteArrayAsync($"{Origen}/{nombre}-spritesheet-v4.webp");
+            // Tope de tamano y firma RIFF/WEBP antes de guardar: el decodificador de imagenes no
+            // recibe nada que no parezca una hoja (las reales pesan 0,5-1 MB).
+            using var resp = await http.GetAsync($"{Origen}/{nombre}-spritesheet-v4.webp", HttpCompletionOption.ResponseHeadersRead);
+            resp.EnsureSuccessStatusCode();
+            if (resp.Content.Headers.ContentLength > TopeBytes) throw new InvalidDataException("hoja demasiado grande");
+            await using var flujo = await resp.Content.ReadAsStreamAsync();
+            using var memoria = new MemoryStream();
+            var bufer = new byte[81920];
+            int leidos;
+            while ((leidos = await flujo.ReadAsync(bufer)) > 0)
+            {
+                memoria.Write(bufer, 0, leidos);
+                if (memoria.Length > TopeBytes) throw new InvalidDataException("hoja demasiado grande");
+            }
+            var bytes = memoria.ToArray();
+            if (!EsWebp(bytes)) throw new InvalidDataException("no es una imagen WebP");
             var tmp = Archivo(nombre) + ".tmp";
             await File.WriteAllBytesAsync(tmp, bytes);
             File.Move(tmp, Archivo(nombre), overwrite: true);
@@ -85,6 +100,11 @@ public sealed class PersonajeCodex : Personaje
         catch (Exception e) { Registro.Escribir("mascota", $"No se pudo descargar {nombre}: {e.Message}"); }
         finally { lock (Bajando) Bajando.Remove(nombre); }
     }
+
+    const long TopeBytes = 8 * 1024 * 1024;
+
+    static bool EsWebp(byte[] b) =>
+        b.Length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P';
 
     public override bool OjosPropios => true;
 

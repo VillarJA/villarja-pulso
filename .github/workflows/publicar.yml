@@ -1,0 +1,39 @@
+# Publica una version: al subir una etiqueta vX.Y.Z compila la app en Windows y adjunta el zip a la
+# Release de GitHub. Solo corre con etiquetas (Windows cuenta x2: unos pocos minutos por version).
+name: publicar
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # crear la Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet test --project tests/Pulso.Pruebas
+      - name: Compilar y empaquetar
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'
+          $salida = "publicado/Pulso"
+          dotnet publish app/Pulso/Pulso.csproj -c Release -r win-x64 --self-contained false -o $salida -nologo
+          New-Item -ItemType Directory "$salida/scripts" | Out-Null
+          Copy-Item scripts/statusline.mjs, scripts/poner-statusline.mjs, scripts/instalar.ps1, scripts/desinstalar.ps1, scripts/estado.ps1 "$salida/scripts/"
+          Copy-Item README.md, LICENSE, NOTICE.md, SECURITY.md "$salida/"
+          Compress-Archive "$salida/*" "publicado/Pulso-$v-win-x64.zip"
+          (Get-FileHash "publicado/Pulso-$v-win-x64.zip" -Algorithm SHA256).Hash.ToLower() + "  Pulso-$v-win-x64.zip" | Set-Content "publicado/Pulso-$v-win-x64.zip.sha256"
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          files: |
+            publicado/*.zip
+            publicado/*.sha256
+          generate_release_notes: true

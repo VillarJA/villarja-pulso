@@ -106,7 +106,7 @@ public sealed class Ajustes : Window
         return img;
     }
 
-    /// <summary>Personajes agrupados por marca. Clawd y los de Codex son de Anthropic y OpenAI (uso interno).</summary>
+    /// <summary>Personajes agrupados por marca. Clawd y los de Codex son de Anthropic y OpenAI (fuera de la licencia MIT).</summary>
     StackPanel Personajes(string actual, Action<string> elegir, string nombre, bool conIgual)
     {
         var pila = new StackPanel();
@@ -117,7 +117,7 @@ public sealed class Ajustes : Window
             if (g.Key != "")
                 pila.Children.Add(new TextBlock
                 {
-                    Text = g.Key == "Villar JA" ? "Villar JA" : $"{g.Key} (de {(g.Key == "Claude" ? "Anthropic" : "OpenAI")}, uso interno{(g.Key == "Codex" ? "; se descarga la primera vez" : "")})",
+                    Text = g.Key == "Villar JA" ? "Villar JA" : $"{g.Key} (marca de {(g.Key == "Claude" ? "Anthropic" : "OpenAI")}, no oficial{(g.Key == "Codex" ? "; se descarga la primera vez" : "")})",
                     Style = (Style)FindResource("Nota"), Margin = new Thickness(0, 6, 0, 0),
                 });
             pila.Children.Add(Segmentos(g.Select(f => (f.Id, f.Titulo)), actual, elegir, nombre, grupo: $"p-{nombre}"));

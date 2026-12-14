@@ -116,13 +116,14 @@ public sealed class Claude : ProveedorBase
         {
             _ultimaSonda = DateTimeOffset.Now;
             var o = _opciones();
+            if (!Config.ModeloValido(o.Modelo)) { Fallo("Modelo de la sonda no válido"); return; }
             Uso? uso = null;
             double coste = 0;
             // Carpeta vacia y solo ajustes de proyecto: no corren los hooks globales ni el CLAUDE.md
             // de nadie; sin herramientas, sin MCP y sin guardar sesion (no se dispara a si misma).
             var comando = $"claude -p --setting-sources project --model {o.Modelo} --system-prompt \"Responde: ok\" " +
                           "--tools \"\" --strict-mcp-config --no-session-persistence --output-format stream-json --verbose ok";
-            var termino = await ProcesoCorto.Correr(comando, Path.Combine(Path.GetTempPath(), "pulso-sonda"), TimeSpan.FromSeconds(60),
+            var termino = await ProcesoCorto.Correr(comando, Rutas.CarpetaPrivada(Rutas.Sonda), TimeSpan.FromSeconds(60),
                 (linea, _) =>
                 {
                     uso ??= Analizar.ClaudeEventoDeLimite(linea, DateTimeOffset.Now);

@@ -2,6 +2,25 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.7.0 — 14-dic
+
+- **Repo público** con licencia **MIT** (`LICENSE`); Clawd y las mascotas de Codex, fuera de la
+  licencia (`NOTICE.md`). `SECURITY.md` para reportar vulnerabilidades.
+- **Auditoría de seguridad** (`docs/seguridad/auditoria.md`), con sus arreglos y pruebas:
+  - La sonda de Claude y `codex app-server` corren en una carpeta privada del usuario (0700), no en
+    la temporal compartida (en Linux/macOS otro usuario podía plantar hooks).
+  - El modelo de la sonda se valida: un valor manipulado en `config.json` ya no ejecuta órdenes.
+  - Descarga de hojas de Codex con tope de 8 MB y firma WebP comprobada.
+  - CSV exportado sin fórmulas ni columnas rotas.
+  - CI con acciones fijadas por SHA y permisos de solo lectura.
+- **Multiplataforma (núcleo)**: los procesos se lanzan bien en Linux/macOS (`sh -c` con
+  `ArgumentList`) y la línea de estado escribe en la misma carpeta que el widget en cada sistema.
+  CI: Linux en cada PR; Linux, Windows y macOS a mano. Plan de la interfaz: `docs/multiplataforma.md`.
+- **Releases**: al subir una etiqueta `vX.Y.Z` se publica el zip para Windows con su SHA-256;
+  `instalar.ps1` instala desde el zip (sin SDK, con el Desktop Runtime) o desde el código.
+- README para cualquiera (instalación, privacidad, contribuir, resumen en inglés).
+- 62 pruebas (antes 42).
+
 ## 0.6.0 — 13-dic
 
 - **Proyección de agotamiento**: «a este ritmo, sin margen a las HH:mm» con el ritmo de la última

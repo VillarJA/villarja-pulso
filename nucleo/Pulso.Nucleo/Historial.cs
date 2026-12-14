@@ -139,12 +139,23 @@ public sealed class Historial
         {
             var t = TimeZoneInfo.ConvertTime(p.Cuando, zona);
             sb.Append(t.ToString("yyyy-MM-dd", cs)).Append(';').Append(t.ToString("HH:mm:ss", cs)).Append(';')
-              .Append(p.Clase).Append(';').Append(p.Proveedor).Append(';')
+              .Append(Celda(p.Clase)).Append(';').Append(Celda(p.Proveedor)).Append(';')
               .Append(p.Corta?.ToString(cs)).Append(';').Append(p.Larga?.ToString(cs)).Append(';')
-              .Append(p.Fuente).Append(';').Append(p.Usd?.ToString(cs)).Append(';')
+              .Append(Celda(p.Fuente)).Append(';').Append(p.Usd?.ToString(cs)).Append(';')
               .Append(p.Cpu?.ToString(cs)).Append(';').Append(p.Mb?.ToString(cs)).Append('\n');
         }
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Texto para una celda del CSV: sin separadores ni saltos y, si empieza como una formula
+    /// (= + - @), con un apostrofo delante para que Excel no la ejecute (el id de un proveedor por
+    /// archivo sale del nombre de un archivo).
+    /// </summary>
+    public static string Celda(object? valor)
+    {
+        var t = (valor?.ToString() ?? "").Replace(';', ',').Replace('\n', ' ').Replace('\r', ' ');
+        return t.Length > 0 && t[0] is '=' or '+' or '-' or '@' or '\t' ? "'" + t : t;
     }
 
     /// <summary>Borra los meses enteros mas viejos que <paramref name="dias"/>.</summary>

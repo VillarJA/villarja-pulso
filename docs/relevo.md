@@ -1,11 +1,12 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 13-dic-2026, 23:10 (Claude Code, Opus 5.5) · versión **0.6.0 instalada**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.7.0** en el repo (instalada: 0.6.0) · **repo público, MIT**
 
 ## Objetivo
 
 Widget de escritorio para Windows con un personaje que muestra cuánto queda de los límites de
-Claude Code, Codex y otros servicios. Premium y de consumo mínimo. Uso: `README.md`; reglas:
+Claude Code, Codex y otros servicios. Premium y de consumo mínimo. Público desde el 14-dic-2026
+para que otros lo usen. Uso: `README.md`; reglas:
 `AGENTS.md`; diseño: `DESIGN.md`; cambios: `CHANGELOG.md`.
 
 ## Estado
@@ -22,7 +23,7 @@ Claude Code, Codex y otros servicios. Premium y de consumo mínimo. Uso: `README
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 42 pruebas (xUnit v3); CI en Linux solo en PR.
+- 62 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -32,33 +33,39 @@ Claude Code, Codex y otros servicios. Premium y de consumo mínimo. Uso: `README
 | Nada se anima en reposo | Una animación continua en WPF cuesta 8–12 % de un núcleo |
 | Límite de frecuencia, no «esperar calma» | Mientras se trabaja la calma no llega y la sonda no saltaba |
 | Todo muestra lo que queda (o lo usado, a elegir) con etiqueta | Auditoría de variantes: cifra y Gota se contradecían |
-| Clawd dibujado en código; hojas de Codex descargadas, no versionadas | Son de Anthropic y OpenAI: uso interno (Edwin decidió incluirlos) |
+| Clawd dibujado en código; hojas de Codex descargadas, no versionadas | Son de Anthropic y OpenAI; al publicar el repo Edwin decidió mantenerlos, fuera de la licencia (`NOTICE.md`) |
+| Repo público con MIT | Para que otros lo usen (Edwin, 14-dic-2026) |
+| Procesos lanzados en carpeta privada, modelo validado | Auditoría del 14-dic-2026 |
 | `settings.json` con Node; widget arrancado por `explorer.exe`; `.ps1` en ASCII | Errores reales del 13-dic (ver `AGENTS.md`) |
+
+## Hecho el 14-dic-2026 (0.7)
+
+- **Memoria validada**: máximo 80 MB el 13-dic y 81 MB el 14-dic; CPU media 0,34 % de un núcleo.
+  Estable: cerrado.
+- **Auditoría de seguridad** (`docs/seguridad/auditoria.md`): 7 hallazgos corregidos con pruebas
+  (lo grave: la sonda corría en la temporal compartida, en Linux/macOS otro usuario podía plantar
+  hooks; y el modelo de `config.json` iba sin validar a `cmd /c`). Historial de git sin secretos.
+- **Público**: `LICENSE` (MIT), `NOTICE.md` (Clawd y Codex fuera de la licencia; Edwin decidió
+  mantenerlos), `SECURITY.md`, README para cualquiera, `publicar.yml` (Release con zip al subir
+  etiqueta), `instalar.ps1` también desde el zip.
+- **Multiplataforma**: núcleo listo (procesos y rutas en Linux/macOS); plan de la interfaz y de las
+  pruebas en `docs/multiplataforma.md`.
 
 ## Pendiente
 
-1. **Memoria con proveedores activos**: confirmar mañana con `scripts\consumo.ps1 -Dias 1` (el
-   widget se mide solo cada 15 min). Si sube sin parar, buscar en la sonda o en `codex app-server`.
-2. ~~Permiso de npm para Claude Code~~: hecho el 13-dic-2026 con el sí de Edwin
-   (`npm config get allow-scripts --location=user` → `@anthropic-ai/claude-code`).
+1. **Instalar la 0.7 en el equipo de Edwin** (`scripts\instalar.ps1`) y medir el consumo en la
+   terminal real (`scripts\medir-todo.ps1`); el cambio no es visual, pero la sonda cambió de carpeta.
+2. **Linux y macOS** (`docs/multiplataforma.md`): interfaz en Avalonia 12 + `ISistema` por sistema.
+   Antes: ¿hay un Mac?, ¿Wayland o X11?, ¿Avalonia también en Windows? ~3 sesiones.
 3. Revisar `docs/inventario.md` (borrador) y, si se aprueba, `estado.mjs --escribir`.
-4. Seguridad ligera (`/seguridad`): descarga de hojas de Codex y procesos que se lanzan.
-5. Ajustes propuestos no hechos (`docs/diseno/propuestas.md`): clic a través, anclar a esquina,
+4. Ajustes propuestos no hechos (`docs/diseno/propuestas.md`): clic a través, anclar a esquina,
    horario sin avisos.
-6. Gemini (sin fuente para programas) y Android (segunda fase).
-8. **Mac y Linux (aplazado por Edwin el 13-dic-2026)**: el núcleo ya es multiplataforma; falta
-   pasar la interfaz de WPF a **Avalonia** (una sola interfaz también para Windows) y sustituir lo
-   propio de Windows: bandeja, avisos, inicio con el sistema (LaunchAgent / `.desktop`), atajo
-   global (Accesibilidad en Mac; no hay en Wayland), pantalla completa (no en Wayland), WebP,
-   `statusline.mjs` (ruta sin `LOCALAPPDATA`), `explorer.exe`/`cmd` → `open`/`xdg-open`/`sh`,
-   `instalar.sh`. Mac: firma y notarización (cuenta de Apple Developer) o permitirla a mano.
-   Antes de empezar: ¿hay un Mac para probar? ¿Linux con X11 o Wayland? ~2-3 sesiones.
-7. ~~PR VillarJA/villarja-skills#82~~ (ruta de mascotas en el estudio): fusionado el 13-dic-2026
-   (`dcbda2c`), junto con #66; ramas viejas borradas.
+5. Gemini (sin fuente para programas) y Android (segunda fase).
+6. Firmar el zip (Authenticode) si se quiere evitar el aviso de SmartScreen: necesita certificado.
 
 ## Siguiente paso
 
-Usar Pulso un día y revisar consumo y memoria con `scripts\consumo.ps1 -Dias 1`.
+Instalar la 0.7 y medir; después decidir el arranque de Linux/macOS.
 
 ## Historia corta
 
@@ -70,3 +77,4 @@ Usar Pulso un día y revisar consumo y memoria con `scripts\consumo.ps1 -Dias 1`
 - 0.4: Ajustes, Historial, personaje por servicio, avisos; estrés de memoria.
 - 0.5: Vela, Reloj, Clawd, mascotas de Codex.
 - 0.6: proyección, pantalla completa, tamaño, atajo; instrucciones del repo.
+- 0.7: auditoría de seguridad, repo público (MIT), Releases, núcleo listo para Linux/macOS.
