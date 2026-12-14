@@ -19,6 +19,7 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 |---|---|---|
 | `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, configuración (`net11.0`, sin WPF) | Toda la lógica que se pueda probar va aquí, con su prueba |
 | `app/Pulso` | Widget WPF (`net11.0-windows`): ventana, `Muneco`, `Medidor`, personajes, Ajustes, Historial | Sin lógica de negocio; colores y estilos de `App.xaml`/`Estilos.xaml` |
+| `app/Pulso.Avalonia` | La interfaz en Avalonia (`net11.0`, experimental, fase 1 de `docs/multiplataforma.md`); lo propio de cada sistema en `Sistema.cs` | Mismo aspecto que la WPF (compararlo con `--captura`); nada que solo compile en Windows |
 | `tests/Pulso.Pruebas` | xUnit v3 sobre el núcleo | Se corre en Linux en la CI |
 | `arte/blender` | `sprites.py`: personajes de Blender (Gota, Vela, Reloj, Pulso, Bit) | Render local, sin coste |
 | `scripts` | Instalar, desinstalar, línea de estado, diagnóstico, consumo, estrés | Los `.ps1`, **solo ASCII** (PowerShell 5.1 estropea los acentos) |
@@ -29,12 +30,14 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 
 ```powershell
 dotnet build app/Pulso/Pulso.csproj -c Release           # compilar
-dotnet test --project tests/Pulso.Pruebas                # pruebas (62)
+dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release   # interfaz Avalonia
+dotnet test --project tests/Pulso.Pruebas                # pruebas (69)
 & scripts\instalar.ps1                                   # publicar en %LOCALAPPDATA%\Programs y arrancar
 & scripts\estado.ps1                                     # diagnóstico
 & scripts\consumo.ps1                                    # consumo del widget e historial
 & scripts\medir-todo.ps1                                 # CPU y memoria por modo (en la terminal real)
 & scripts\estres-memoria.ps1                             # fugas de la interfaz
+& scripts\medir-comparar.ps1                             # WPF contra Avalonia, mismas condiciones
 Pulso.exe --captura x.png [--vista …] [--personaje …] [--medida …] [--tamano …] [--uso n] [--menu] [--ventana ajustes|historial]
 ```
 

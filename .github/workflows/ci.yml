@@ -1,6 +1,7 @@
 # Pruebas del nucleo. En cada PR, solo Linux (1 job). A mano (Actions -> ci -> Run workflow), en
 # Linux, Windows y macOS: para probar el nucleo en los tres sistemas sin pagar x2 y x10 en cada PR.
-# La app WPF solo compila en Windows: se compila en local o en la publicacion (publicar.yml).
+# La app WPF solo compila en Windows: se compila en local o en la publicacion (publicar.yml); la de
+# Avalonia se compila aqui en cada sistema.
 name: ci
 on:
   pull_request:
@@ -27,4 +28,6 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet test --project tests/Pulso.Pruebas
+      # La interfaz en Avalonia (fase 1 de docs/multiplataforma.md) compila en los tres sistemas.
+      - run: dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release
       - run: node --check scripts/statusline.mjs && node --check scripts/poner-statusline.mjs

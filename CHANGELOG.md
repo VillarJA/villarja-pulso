@@ -2,6 +2,17 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.8.0 — 14-dic
+
+- **Interfaz en Avalonia, experimental** (`app/Pulso.Avalonia`, fase 1 de
+  `docs/multiplataforma.md`): las cinco vistas, los 14 personajes, medidor, proyección, menú,
+  bandeja y `--captura` con los mismos argumentos que la WPF; capturas iguales. Lo propio de cada
+  sistema en `Sistema.cs` (Windows, Linux, macOS). Compila en los tres en la CI. **Windows sigue
+  con la WPF**: Avalonia gasta ~40 % más de CPU y ~18 MB más en la primera medición.
+- Datos de ejemplo de las capturas y `Textos.Falta` pasan al núcleo (`Ejemplos.cs`), compartidos.
+- `scripts/medir-comparar.ps1`: consumo de las dos interfaces en las mismas condiciones.
+- 69 pruebas.
+
 ## 0.7.0 — 14-dic
 
 - **Repo público** con licencia **MIT** (`LICENSE`); Clawd y las mascotas de Codex, fuera de la

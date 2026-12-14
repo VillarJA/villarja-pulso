@@ -28,35 +28,8 @@ static class Captura
     public static int? Tamano => int.TryParse(Valor("--tamano"), out var t) ? t : null;
     public static double? Forzado => Valor("--uso") is { } s && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null;
 
-    /// <summary>Datos de ejemplo (13-dic-2026): Claude 42 % usado (o el forzado), Codex 12 %.</summary>
-    public static Lectura Ejemplo(IProveedor p)
-    {
-        var ahora = DateTimeOffset.Now;
-        var (c, l, falta) = p.Id switch
-        {
-            "claude" => (Forzado ?? 42, (Forzado ?? 42) / 6, TimeSpan.FromMinutes(125)),
-            "codex" => (12.0, 4.0, TimeSpan.FromMinutes(251)),
-            _ => (61.0, 20.0, TimeSpan.FromHours(10)),
-        };
-        var uso = new Uso(new Limite(c, ahora + falta, "5 h"), new Limite(l, ahora.AddDays(3), "semana"), ahora.AddMinutes(-2), "ejemplo");
-        return new Lectura(p.Id, p.Nombre, EstadoLectura.Ok, uso);
-    }
-
-    /// <summary>Historial de ejemplo de 24 h para la minigrafica (Claude baja y se renueva; Codex casi plano).</summary>
-    public static IReadOnlyList<Historial.Punto> HistorialEjemplo()
-    {
-        var ahora = DateTimeOffset.Now;
-        var puntos = new List<Historial.Punto>();
-        double[] claude = [0, 4, 9, 15, 22, 30, 38, 46, 3, 8, 14, 20, 27, 33, 38, 42];
-        double[] codex = [0, 0, 2, 2, 5, 7, 7, 8, 9, 9, 10, 10, 11, 11, 12, 12];
-        for (var i = 0; i < claude.Length; i++)
-        {
-            var t = ahora.AddHours(-24 + 24.0 * i / (claude.Length - 1)).ToUnixTimeMilliseconds();
-            puntos.Add(new Historial.Punto(t, "uso", "claude", claude[i], 5));
-            puntos.Add(new Historial.Punto(t, "uso", "codex", codex[i], 3));
-        }
-        return puntos;
-    }
+    public static Lectura Ejemplo(IProveedor p) => Ejemplos.Lectura(p, Forzado);
+    public static IReadOnlyList<Historial.Punto> HistorialEjemplo() => Ejemplos.Historial();
 
     static void Guardar(Visual v, double ancho, double alto, string ruta, bool fondo = true, Color? color = null)
     {

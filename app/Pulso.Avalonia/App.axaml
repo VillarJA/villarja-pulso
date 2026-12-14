@@ -1,0 +1,28 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Pulso.Av.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <!-- Marca Villar JA, tema oscuro (los mismos tokens que app/Pulso/App.xaml). En Linux y macOS,
+         sin Segoe UI ni Jura, cae en Inter (empaquetada). -->
+    <FontFamily x:Key="Texto">Segoe UI Variable Text, Segoe UI, fonts:Inter#Inter</FontFamily>
+    <FontFamily x:Key="Display">Jura, Segoe UI Variable Display, Segoe UI, fonts:Inter#Inter</FontFamily>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme/>
+    <!-- Menu oscuro de la marca: superficie #1C1C1C, borde #3A3A3A, resalte #2E2E2E. -->
+    <Style Selector="ContextMenu">
+      <Setter Property="Background" Value="#1C1C1C"/>
+      <Setter Property="BorderBrush" Value="#3A3A3A"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter">
+      <Setter Property="Background" Value="#1C1C1C"/>
+      <Setter Property="BorderBrush" Value="#3A3A3A"/>
+    </Style>
+    <Style Selector="MenuItem">
+      <Setter Property="Foreground" Value="#EDEDED"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+  </Application.Styles>
+</Application>

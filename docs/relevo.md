@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.7.0 instalada** · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.8.0** en el repo (instalada: 0.7.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -62,21 +62,32 @@ manual en Linux, Windows y macOS en verde; secret scanning con push protection, 
 privados y regla en `main` (sin borrar ni forzar push). **leggin2020** (Alex Oller) invitado como
 colaborador: con permiso de escritura, porque en un repo de cuenta personal no hay otro.
 
+## Hecho el 14-dic-2026 (0.8): fase 1 de Avalonia
+
+- Plan acordado con Edwin (sin Mac ni equipo para máquina virtual): **Windows sigue con WPF**;
+  Avalonia al lado, probada y medida en esta PC; Linux por CI y GitHub Codespaces con escritorio;
+  macOS por CI y por quien tenga Mac. WPF se retira solo si Avalonia gasta ≤ 1 % en reposo y se ve
+  igual.
+- `app/Pulso.Avalonia`: vistas, personajes, medidor, menú, bandeja y `--captura` con capturas
+  iguales a la WPF (comparadas en `arte/salida/comparar`, no versionado). `Sistema.cs` por sistema.
+- Primera medición (`scripts\medir-comparar.ps1`) con el equipo al 100 % por MemPalace: Avalonia
+  ~40 % más CPU y ~18 MB más (detalle en `docs/multiplataforma.md`).
+
 ## Pendiente
 
-1. ~~Instalar la 0.7 y medir~~: hecho el 14-dic-2026, 09:05 (ver Estado).
-2. **Linux y macOS** (`docs/multiplataforma.md`): interfaz en Avalonia 12 + `ISistema` por sistema.
-   Antes: ¿hay un Mac?, ¿Wayland o X11?, ¿Avalonia también en Windows? ~3 sesiones.
-3. Revisar `docs/inventario.md` (borrador) y, si se aprueba, `estado.mjs --escribir`.
-4. Ajustes propuestos no hechos (`docs/diseno/propuestas.md`): clic a través, anclar a esquina,
-   horario sin avisos.
-5. Gemini (sin fuente para programas) y Android (segunda fase).
-6. Firmar el zip (Authenticode) si se quiere evitar el aviso de SmartScreen: necesita certificado.
+1. **Repetir `scripts\medir-comparar.ps1` con el equipo en calma** (sin `mempalace mine`). Si se
+   confirma el 40 %: respirar con animaciones del compositor y revisar el bucle de render en reposo.
+2. **Ajustes e Historial en Avalonia** (las dos ventanas; ~1 sesión).
+3. **Linux**: probar en GitHub Codespaces con escritorio (`desktop-lite`); pruebas sin pantalla con
+   `Avalonia.Headless.XUnit` y capturas en la CI. Después, `instalar.sh` y zip `linux-x64`.
+4. **macOS**: capturas en la CI de macOS (a mano, ×10 minutos) y pedir a alguien con Mac que lo
+   pruebe; Release sin firmar.
+5. Revisar `docs/inventario.md` (borrador) y, si se aprueba, `estado.mjs --escribir`.
+6. Ajustes propuestos no hechos (`docs/diseno/propuestas.md`), Gemini, Android, firma del zip.
 
 ## Siguiente paso
 
-Decidir el arranque de Linux/macOS (¿Mac para probar?, ¿Wayland o X11?, ¿Avalonia también en
-Windows?) y empezar por la interfaz en Avalonia (`docs/multiplataforma.md`).
+Repetir la medición en calma; según salga, optimizar Avalonia o seguir con Ajustes e Historial.
 
 ## Historia corta
 
@@ -89,3 +100,4 @@ Windows?) y empezar por la interfaz en Avalonia (`docs/multiplataforma.md`).
 - 0.5: Vela, Reloj, Clawd, mascotas de Codex.
 - 0.6: proyección, pantalla completa, tamaño, atajo; instrucciones del repo.
 - 0.7: auditoría de seguridad, repo público (MIT), Releases, núcleo listo para Linux/macOS.
+- 0.8: interfaz en Avalonia (experimental) junto a la WPF; primera comparación de consumo.

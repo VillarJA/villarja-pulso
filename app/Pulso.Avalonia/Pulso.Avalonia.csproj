@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Interfaz de Pulso en Avalonia (Windows, Linux y macOS). Fase 1 (14-dic-2026): convive con la WPF
+    (app/Pulso), que sigue siendo la de Windows. net11.0 sin nada de Windows en la compilacion: lo
+    propio de cada sistema va en Sistema.cs, decidido en tiempo de ejecucion.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Pulso.Avalonia</AssemblyName>
+    <RootNamespace>Pulso.Av</RootNamespace>
+    <ApplicationIcon>..\Pulso\Assets\pulso.ico</ApplicationIcon>
+    <Version>0.8.0</Version>
+    <Company>Villar JA</Company>
+    <Product>Villar JA Pulso</Product>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Menos memoria, como la WPF. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\nucleo\Pulso.Nucleo\Pulso.Nucleo.csproj" />
+  </ItemGroup>
+
+  <!-- Los mismos personajes que la WPF, sin copiarlos. -->
+  <ItemGroup>
+    <AvaloniaResource Include="..\Pulso\Assets\personajes\**\*.png" Link="Assets\personajes\%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Pulso\Assets\personajes\**\personaje.json" Link="Assets\personajes\%(RecursiveDir)%(Filename)%(Extension)" LogicalName="Pulso.Assets.personajes.$([System.String]::Copy('%(RecursiveDir)').TrimEnd('\').TrimEnd('/')).personaje.json" />
+    <AvaloniaResource Include="..\Pulso\Assets\pulso.ico" Link="Assets\pulso.ico" />
+  </ItemGroup>
+
+</Project>

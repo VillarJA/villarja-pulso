@@ -3,6 +3,35 @@
 > **Estado:** plan (14-dic-2026). Hoy Pulso funciona solo en **Windows**. El núcleo ya es
 > multiplataforma y sus pruebas pasan en los tres sistemas; falta la interfaz.
 
+## Fase 1 — estado (14-dic-2026, 0.8)
+
+Decidido por Edwin: sin Mac ni equipo para una máquina virtual de Linux. **Windows sigue con WPF**;
+Avalonia se construye al lado (`app/Pulso.Avalonia`, `net11.0`) y se compara aquí mismo. Si en
+reposo gasta ≤ 1 % de un núcleo y se ve igual, se retira WPF y queda una sola interfaz; si no,
+WPF se queda en Windows y Avalonia solo se usa para Linux y macOS.
+
+| Pieza | Estado |
+|---|---|
+| Vistas (Dúo, Lista, Tira, Compacta, Solo el muñeco), tamaño, transparencia | Hecho. Capturas iguales a la WPF (`--captura`, mismos argumentos) |
+| Personajes (5 de Villar JA, Clawd, 8 de Codex), ojos, parpadeo, respiración, gestos | Hecho. Mismos PNG y JSON que la WPF (enlazados, no copiados) |
+| Medidor, marca de ritmo, proyección, minigráfica, avisos | Hecho (avisos: `notify-send` en Linux, `osascript` en macOS; en Windows solo se anotan, avisa la WPF) |
+| Menú contextual, bandeja, arrastrar, doble clic, posición | Hecho (menú con el tema Fluent oscuro, sin la plantilla propia de la WPF) |
+| `ISistema` (`Sistema.cs`): inicio con el sistema, pantalla completa, atajo, abrir carpeta | Windows completo; Linux y macOS: inicio, avisos y carpeta; sin atajo ni pantalla completa |
+| Ajustes e Historial (ventanas) | **Falta** (siguiente sesión) |
+| CI | Compila en Linux, Windows y macOS (`ci.yml`) |
+
+**Consumo, primera comparación** (`scripts\medir-comparar.ps1`, 14-dic 09:42, con el equipo al
+100 % por MemPalace indexando: cifras infladas, vale la proporción):
+
+| | CPU en reposo | CPU respirando | Memoria privada |
+|---|---|---|---|
+| WPF | 2,27 % de un núcleo | 13,3 % | 59–63 MB |
+| Avalonia | 3,26 % | 17,9 % | 77–80 MB |
+
+Avalonia gasta ~40 % más de CPU y ~18 MB más. Pendiente: repetir con el equipo en calma y, si se
+confirma, probar a respirar con animaciones del compositor (hilo de render, sin trabajo en el hilo
+de la interfaz) y revisar si el bucle de render de Avalonia sigue activo en reposo.
+
 ## Qué ya es multiplataforma (0.7)
 
 | Pieza | Estado |

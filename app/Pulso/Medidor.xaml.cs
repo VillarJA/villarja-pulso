@@ -143,13 +143,7 @@ public partial class Medidor : UserControl
                   + (uso.Larga?.Reinicia is { } rs ? $"\nSemana: se renueva {rs.ToLocalTime():ddd d MMM, HH:mm}" : "");
     }
 
-    public static string Falta(TimeSpan d)
-    {
-        if (d.TotalMinutes < 1) return "<1 min";
-        if (d.TotalHours < 1) return $"{(int)d.TotalMinutes} min";
-        if (d.TotalDays < 1) return $"{(int)d.TotalHours} h {d.Minutes:00} min";
-        return $"{(int)d.TotalDays} d {d.Hours} h";
-    }
+    public static string Falta(TimeSpan d) => Textos.Falta(d);
 
     protected override void OnRenderSizeChanged(SizeChangedInfo info)
     {
