@@ -194,6 +194,8 @@ public sealed class Ajustes : Window
         _cuerpo.Children.Add(Segmentos([("20", "20 %"), ("30", "30 %"), ("40", "40 %")], _config.Umbral.ToString(),
             v => { _config.Umbral = int.Parse(v); Cambio(); }, "Umbral de aviso"));
         _cuerpo.Children.Add(Nota("También es donde la barra pasa a rojo."));
+        _cuerpo.Children.Add(Fila("Proyección de agotamiento", "Con el ritmo de la última hora: «a este ritmo, sin margen a las 15:40» si se agotaría antes de renovarse. Un aviso por ventana.",
+            Interruptor(_config.Proyeccion, "Proyección de agotamiento", v => { _config.Proyeccion = v; Cambio(); })));
 
         _cuerpo.Children.Add(Seccion("Sonda de Claude"));
         _cuerpo.Children.Add(Fila("Leer Claude cuando uso la app", "Solo si estás usando Claude y el dato tiene más de N minutos. ~0,001 USD equivalentes por sonda; se apunta en el historial.",
@@ -201,6 +203,15 @@ public sealed class Ajustes : Window
         _cuerpo.Children.Add(new TextBlock { Text = "Como mucho una cada", Style = (Style)FindResource("Titulo"), Margin = new Thickness(0, 6, 0, 0) });
         _cuerpo.Children.Add(Segmentos([("5", "5 min"), ("10", "10 min"), ("15", "15 min"), ("30", "30 min")], _config.MinutosSonda.ToString(),
             v => { _config.MinutosSonda = int.Parse(v); Cambio(); }, "Frecuencia de la sonda"));
+
+        _cuerpo.Children.Add(Seccion("Comodidad"));
+        _cuerpo.Children.Add(new TextBlock { Text = "Tamaño", Style = (Style)FindResource("Titulo") });
+        _cuerpo.Children.Add(Segmentos([("80", "80 %"), ("100", "100 %"), ("125", "125 %"), ("150", "150 %")], _config.Tamano.ToString(),
+            v => { _config.Tamano = int.Parse(v); Cambio(); }, "Tamaño"));
+        _cuerpo.Children.Add(Fila("Ocultar en pantalla completa", "Mientras un vídeo, un juego o una presentación ocupan la pantalla; vuelve solo al salir.",
+            Interruptor(_config.OcultarPantallaCompleta, "Ocultar en pantalla completa", v => { _config.OcultarPantallaCompleta = v; Cambio(); })));
+        _cuerpo.Children.Add(Fila("Atajo Ctrl+Alt+P", "Muestra u oculta el widget desde cualquier app. Si otra app ya lo usa, no se activa (queda en el registro).",
+            Interruptor(_config.Atajo, "Atajo Ctrl+Alt+P", v => { _config.Atajo = v; Cambio(); })));
 
         _cuerpo.Children.Add(Seccion("Panel"));
         _cuerpo.Children.Add(new TextBlock { Text = "Transparencia", Style = (Style)FindResource("Titulo") });

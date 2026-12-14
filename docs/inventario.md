@@ -1,74 +1,49 @@
 # Inventario — Villar JA Pulso
 
-> **Estado:** en curso
+> **Estado:** borrador (13-dic-2026) — herramienta interna; lo llenó el agente con lo que existe.
+> Falta que Edwin lo revise.
 
-Qué tiene el proyecto y qué no, antes de planificar, diseñar o cotizar nada. Se llena preguntando
-**una cosa por mensaje** y mirando lo que ya existe; lo que el cliente no sabe se anota como "no
-sabe", que también es información.
-
-Valores: **sí** (dónde está) · **parcial** (qué falta) · **no** · **no sabe**.
+Valores: **sí** (dónde está) · **parcial** (qué falta) · **no** · **no aplica**.
 
 ## Negocio
 
 | Qué | Estado | Dónde / notas |
 |---|---|---|
-| Qué vende y a quién, en una frase |  |  |
-| Documento del negocio o presentación |  |  |
-| Competidores que el cliente reconoce |  |  |
-| Objetivo de este proyecto y fecha que manda |  |  |
-| Presupuesto disponible (rango) |  |  |
-| Quién decide y quién firma |  |  |
+| Qué es y para quién, en una frase | sí | Widget de escritorio para que Edwin vea cuánto le queda de Claude Code, Codex y otros servicios |
+| Objetivo y fecha | sí | `docs/diseno/descubrimiento.md`; sin fecha: se usa a diario desde el 13-dic-2026 |
+| Presupuesto | sí | Cero: todo local. La sonda de Claude cuesta ~0,001–0,004 USD equivalentes por lectura (en el plan) |
+| Quién decide | sí | Edwin |
+| Competidores | sí | `docs/diseno/investigacion.md` (AI Usage, RateTray, UsageTray, CC Meter, AI Limits…) |
 
 ## Marca
 
 | Qué | Estado | Dónde / notas |
 |---|---|---|
-| Nombre definitivo |  |  |
-| Logo en vector (SVG, AI, PDF) |  |  |
-| Logo solo en imagen (PNG, JPG) |  |  |
-| Colores y tipografías |  |  |
-| Manual o kit de marca |  |  |
-| Eslogan y tono |  |  |
+| Marca | sí | Heredada de Villar JA corporate (`corporate/villarja-marca`) |
+| Design system propio | sí | `DESIGN.md` |
+| Personajes | sí | `docs/marca/personaje.md` (ficha aprobada; Clawd y Codex, uso interno) |
+| Icono | sí | `app/Pulso/Assets/pulso.ico` (Gota) |
 
-## Presencia digital
+## Presencia digital, operación, fiscal, comercial
 
-| Qué | Estado | Dónde / notas |
+| Qué | Estado | Notas |
 |---|---|---|
-| Dominio (quién lo controla) |  |  |
-| Sitio web |  |  |
-| Instagram / Facebook / TikTok / LinkedIn / YouTube |  |  |
-| Perfil de Google (Maps) |  |  |
-| WhatsApp Business |  |  |
-| Correo con el dominio |  |  |
+| Dominio, web, redes, correo | no aplica | Herramienta interna, sin publicación |
+| Datos | sí | Locales: `%LOCALAPPDATA%\VillarJA\Pulso` (historial 90 días), `%APPDATA%\VillarJA\Pulso` (config) |
+| Fiscal, propuesta, contrato | no aplica | Interno |
 
-## Operación y datos
+## Técnica
 
-| Qué | Estado | Dónde / notas |
+| Qué | Estado | Dónde |
 |---|---|---|
-| Cómo trabaja hoy (Excel, papel, otro sistema) |  |  |
-| Catálogo de productos o servicios con precios |  |  |
-| Base de clientes |  |  |
-| Fotos y contenidos propios |  |  |
-
-## Fiscal (República Dominicana)
-
-| Qué | Estado | Dónde / notas |
-|---|---|---|
-| RNC o cédula y razón social |  |  |
-| Comprobantes NCF |  |  |
-| Facturación electrónica e-CF / certificado digital |  |  |
-
-## Comercial con Villar JA
-
-| Qué | Estado | Dónde / notas |
-|---|---|---|
-| Propuesta enviada |  |  |
-| Contrapropuesta del cliente |  |  |
-| Contrato firmado |  |  |
+| Repo | sí | `VillarJA/villarja-pulso` (privado) |
+| Instalación | sí | `scripts/instalar.ps1`, `scripts/desinstalar.ps1` |
+| Pruebas y CI | sí | `tests/Pulso.Pruebas` (42), `.github/workflows/ci.yml` (Linux, solo en PR) |
+| Seguridad | parcial | No lee credenciales ni tiene red salvo la sonda (Claude Code), `codex app-server` y la descarga de las hojas de Codex. Sin auditoría formal (`/seguridad`) |
 
 ## Lo que falta, en orden
 
-<Se llena al terminar: la lista de lo que no hay, convertida en pasos (`/planificacion`,
-`/marca`, `/estudio`, `/mercadeo`) y lo que tiene que entregar el cliente.>
-
-1. 
+1. Que Edwin revise este inventario.
+2. Auditoría de seguridad ligera (`/seguridad`): descarga de hojas de Codex, procesos que lanza.
+3. Android (segunda fase): el PC tendría que publicar el dato para un widget del teléfono.
+4. Gemini: sin fuente para programas (ver `docs/proveedores.md`).

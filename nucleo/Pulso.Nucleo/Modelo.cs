@@ -108,3 +108,37 @@ public static class Avisos
         return Aviso.Ninguno;
     }
 }
+
+/// <summary>
+/// Proyeccion de agotamiento: con el ritmo de la ultima hora dentro de la ventana actual, a que hora
+/// se llegaria a 100 % usado. Solo tiene sentido si eso ocurre antes de que la ventana se renueve.
+/// </summary>
+public static class Proyeccion
+{
+    /// <param name="puntos">Uso de la ventana corta (hora, % usado) de un proveedor, en orden.</param>
+    /// <param name="reinicia">Cuando se renueva la ventana actual.</param>
+    /// <returns>Hora en que se agotaria, o null si no se agota antes del reinicio o no hay datos.</returns>
+    public static DateTimeOffset? Agotamiento(IReadOnlyList<(DateTimeOffset t, double usado)> puntos, DateTimeOffset? reinicia, DateTimeOffset ahora)
+    {
+        if (reinicia is not { } r || r <= ahora || puntos.Count < 2) return null;
+        // Solo los puntos de esta ventana (desde su inicio, 5 h antes del reinicio en Claude/Codex,
+        // o desde el ultimo descenso, que es un reinicio) y de la ultima hora.
+        var desde = ahora.AddHours(-1);
+        var tramo = new List<(DateTimeOffset t, double usado)>();
+        foreach (var p in puntos)
+        {
+            if (p.t < desde || p.t > ahora) continue;
+            if (tramo.Count > 0 && p.usado + 0.5 < tramo[^1].usado) tramo.Clear(); // hubo reinicio
+            tramo.Add(p);
+        }
+        if (tramo.Count < 2) return null;
+        var (t0, u0) = tramo[0];
+        var (t1, u1) = tramo[^1];
+        var minutos = (t1 - t0).TotalMinutes;
+        if (minutos < 10 || u1 <= u0) return null; // poco tramo o no esta gastando
+        var porMinuto = (u1 - u0) / minutos;
+        var falta = (100 - u1) / porMinuto;
+        var cuando = t1.AddMinutes(falta);
+        return cuando < r ? cuando : null;
+    }
+}

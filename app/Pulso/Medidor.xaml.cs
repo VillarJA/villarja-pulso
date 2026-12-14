@@ -51,9 +51,12 @@ public partial class Medidor : UserControl
 
     int _umbral = 30;
 
-    public void Mostrar(Lectura lectura, TimeSpan ventanaCorta, Medida medida, string? nombreCorto = null, int umbral = 30)
+    DateTimeOffset? _agotara;
+
+    public void Mostrar(Lectura lectura, TimeSpan ventanaCorta, Medida medida, string? nombreCorto = null, int umbral = 30, DateTimeOffset? agotara = null)
     {
         _umbral = umbral;
+        _agotara = agotara;
         _lectura = lectura;
         _ventana = ventanaCorta;
         _medida = medida;
@@ -120,6 +123,14 @@ public partial class Medidor : UserControl
             Aviso.Foreground = Gris;
             Aviso.Visibility = compacta ? Visibility.Collapsed : Visibility.Visible;
             Punto.Fill = PuntoC.Fill = PuntoQuieto;
+        }
+        else if (_agotara is { } ag && !compacta)
+        {
+            // Proyeccion: a este ritmo se agota antes de renovarse.
+            Aviso.Text = $"a este ritmo, sin margen a las {ag.ToLocalTime():HH:mm}";
+            Aviso.Foreground = ColorError;
+            Aviso.Visibility = Visibility.Visible;
+            Punto.Fill = PuntoC.Fill = PuntoVivo;
         }
         else
         {

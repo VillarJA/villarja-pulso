@@ -29,6 +29,9 @@ public partial class Muneco : UserControl
     /// <summary>Animaciones de Windows desactivadas o --sin-parpadeo: quieto del todo.</summary>
     public static bool Quieto => Array.IndexOf(Environment.GetCommandLineArgs(), "--sin-parpadeo") >= 0 || !SystemParameters.ClientAreaAnimation;
 
+    /// <summary>Tamaño del widget (Ajustes): la textura del muñeco se dibuja a esa escala, nitida.</summary>
+    public static double Escala { get; set; } = 1;
+
     Personaje? _personaje;
     string _clave = "";
     Animo _animo;
@@ -40,7 +43,7 @@ public partial class Muneco : UserControl
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            Cache.RenderAtScale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            Cache.RenderAtScale = VisualTreeHelper.GetDpi(this).DpiScaleX * Escala;
             Tic += AlTic;
             if (!Quieto && !Reloj.IsEnabled) Reloj.Start();
         };

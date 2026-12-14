@@ -52,11 +52,15 @@ public partial class MainWindow : Window
         InitializeComponent();
         if (Captura.Vista is { } v) _config.Vista = v;
         if (Captura.Medida is { } m) _config.Medida = m;
+        if (Captura.Tamano is { } tam) _config.Tamano = tam;
         _catalogo = new Catalogo(_config, _historial);
 
         Topmost = _config.SiempreVisible;
         AplicarOpacidad();
+        AplicarTamano();
         Loaded += (_, _) => Colocar();
+        SourceInitialized += (_, _) => IniciarAtajo();
+        IniciarPantallaCompleta();
         LocationChanged += (_, _) => { if (!Captura.Activa) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
         _guardarPosicion.Tick += (_, _) => { _guardarPosicion.Stop(); _config.X = Left; _config.Y = Top; _config.Guardar(); };
         if (!Arg("--capas")) SourceInitialized += (_, _) => Vidrio.Aplicar(this);
@@ -90,6 +94,7 @@ public partial class MainWindow : Window
         if (Arg("--activo")) foreach (var id in new[] { "claude", "codex" }) _subida[id] = DateTime.Now.AddYears(1);
 
         if (!Captura.Activa) _historial.Podar(_config.DiasHistorial);
+        CargarReciente();
         _catalogo.Iniciar(arrancar: !Captura.Activa);
         ArmarVista();
         Captura.SiSePide(this);
@@ -135,6 +140,8 @@ public partial class MainWindow : Window
     {
         Topmost = _config.SiempreVisible;
         AplicarOpacidad();
+        AplicarTamano();
+        AplicarAtajo();
         ArmarVista();
     }
 
@@ -316,7 +323,9 @@ public partial class MainWindow : Window
             var p = t.Proveedor;
             var l = Lecturas.Para(p, Captura.Activa);
             var medida = Medidas.Elegir(_config.Medida, p.MedidaNativa);
-            t.Medidor.Mostrar(l, p.VentanaCorta, medida, _config.Vista is "duo" or "tira" or "compacta" ? Corto(p) : null, _config.Umbral);
+            var agotara = l.Uso is { } ua ? Agotara(p.Id, ua) : null;
+            t.Medidor.Mostrar(l, p.VentanaCorta, medida, _config.Vista is "duo" or "tira" or "compacta" ? Corto(p) : null, _config.Umbral, agotara);
+            if (agotara is { } ag) AvisarProyeccion(p.Id, p.Nombre, ag, l.Uso?.Corta?.Reinicia);
             var queda = l.Uso is { } u ? Queda.De(u, ahora).Minimo : 100;
             if (l.Uso is not null) Avisar(p, queda, l);
             if (l.Uso is { } uu)

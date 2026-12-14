@@ -1,8 +1,75 @@
 # Reglas de Villar JA Pulso
 
-- Estado del proyecto y siguiente paso: `docs/estado.md` (lo genera `/proyecto`). Antes de
-  empezar algo nuevo, mirar ahí en qué punto está.
-- Lo que tiene y lo que no tiene el proyecto: `docs/inventario.md`.
-- Marca de Villar JA (`corporate/villarja-marca`): se hereda completa y se adapta a las funciones, no al gusto.
-- Secretos (.env, certificados) nunca en Git.
-- Al terminar una tarea: commit y push. Nada queda solo en local.
+Widget de escritorio para Windows que muestra cuánto queda de los límites de Claude Code, Codex y
+otros servicios, con un personaje. Herramienta interna de Villar JA. Léase con `README.md` (uso),
+`DESIGN.md` (diseño) y `docs/relevo.md` (estado y siguiente paso).
+
+## Antes de tocar nada
+
+- Estado y siguiente paso: `docs/relevo.md`. Lo que tiene y no tiene el proyecto: `docs/inventario.md`.
+- Marca de Villar JA (`corporate/villarja-marca`): se hereda y se adapta a la función, no al gusto.
+  El sistema propio del widget está en `DESIGN.md`.
+- Secretos: no hay. Pulso **no lee credenciales** (ni `~/.claude/.credentials.json` ni `~/.codex/auth.json`).
+  No añadir nada que las lea.
+
+## Estructura
+
+| Carpeta | Qué | Reglas |
+|---|---|---|
+| `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, configuración (`net11.0`, sin WPF) | Toda la lógica que se pueda probar va aquí, con su prueba |
+| `app/Pulso` | Widget WPF (`net11.0-windows`): ventana, `Muneco`, `Medidor`, personajes, Ajustes, Historial | Sin lógica de negocio; colores y estilos de `App.xaml`/`Estilos.xaml` |
+| `tests/Pulso.Pruebas` | xUnit v3 sobre el núcleo | Se corre en Linux en la CI |
+| `arte/blender` | `sprites.py`: personajes de Blender (Gota, Vela, Reloj, Pulso, Bit) | Render local, sin coste |
+| `scripts` | Instalar, desinstalar, línea de estado, diagnóstico, consumo, estrés | Los `.ps1`, **solo ASCII** (PowerShell 5.1 estropea los acentos) |
+| `docs` | Diseño, proveedores, ficha del personaje, propuestas, relevo | |
+| `arte/salida` | Capturas y renders intermedios | Ignorada por git |
+
+## Comandos
+
+```powershell
+dotnet build app/Pulso/Pulso.csproj -c Release           # compilar
+dotnet test --project tests/Pulso.Pruebas                # pruebas (42)
+& scripts\instalar.ps1                                   # publicar en %LOCALAPPDATA%\Programs y arrancar
+& scripts\estado.ps1                                     # diagnóstico
+& scripts\consumo.ps1                                    # consumo del widget e historial
+& scripts\medir-todo.ps1                                 # CPU y memoria por modo (en la terminal real)
+& scripts\estres-memoria.ps1                             # fugas de la interfaz
+Pulso.exe --captura x.png [--vista …] [--personaje …] [--medida …] [--tamano …] [--uso n] [--menu] [--ventana ajustes|historial]
+```
+
+- **Ver el diseño con `--captura`**, no capturando el escritorio. No arranca proveedores ni guarda la
+  configuración; usa datos de ejemplo.
+- **Medir en la terminal real** (`run_in_terminal` o la del usuario). En el sandbox de Claude, WPF no
+  tiene GPU y las cifras salen infladas. Mirar antes la carga del equipo: con la CPU al 100 % por
+  otras apps, las mediciones no valen.
+- Instancia aislada para pruebas: `PULSO_DATOS` y `PULSO_CONFIG` (no choca con la instalada).
+
+## Reglas que salen de errores ya cometidos
+
+- **Nada se anima en reposo.** Una animación continua en WPF cuesta 8–12 % de un núcleo. El muñeco
+  solo respira o hace su gesto mientras su servicio gasta (`Activo`), a 15 fps o menos; los relojes
+  de animación con `FillBehavior.Stop`. Medir el consumo tras cualquier cambio visual (meta: reposo
+  ≤ 1 % de un núcleo).
+- **Disparadores por actividad: límite de frecuencia, no «esperar calma».** Mientras se trabaja los
+  registros se escriben sin parar y la calma no llega nunca (la sonda no saltaba).
+- **La sonda de Claude cuesta dinero** (~0,001–0,004 USD equivalentes). Como mucho una cada N min y
+  solo con actividad; `--no-session-persistence` (no se dispara a sí misma) y `--setting-sources
+  project` en una carpeta vacía (no ejecuta los hooks del usuario). No probarla en bucle.
+- **Todo muestra lo que queda** (o lo usado si el usuario lo elige), con la etiqueta al lado. La cifra,
+  la barra y el personaje nunca se contradicen.
+- **`settings.json` de Claude Code se edita con `scripts/poner-statusline.mjs`** (Node), nunca con
+  PowerShell 5.1: lo leyó como ANSI y estropeó los «—» de `autoMode`.
+- **El widget se arranca por `explorer.exe`**: con `Start-Process` moría al cerrar la terminal.
+- **Personajes de marcas ajenas (Clawd, las mascotas de Codex): uso interno.** Nunca en nada
+  publicado. Las hojas de Codex no se versionan: se descargan del sitio de Codex al elegirlas.
+  Clawd se dibuja en código (`PersonajeClawd.cs`), no se copia como imagen.
+- **Contraste**: textos con los tokens del tema oscuro (`#EDEDED`, `#A8A8A8`), mínimo 12 px; el rojo
+  de la marca no va en texto sobre oscuro (no llega a 4,5:1).
+
+## Al terminar una tarea
+
+1. `dotnet test --project tests/Pulso.Pruebas` en verde y, si se tocó la interfaz, capturas con
+   `--captura` revisadas.
+2. Si cambió algo visual o de proveedores: medir el consumo (`scripts\medir-todo.ps1`).
+3. Subir la versión en `app/Pulso/Pulso.csproj` y anotar en `CHANGELOG.md`.
+4. Actualizar `docs/relevo.md`, commit y push. Nada queda solo en local.

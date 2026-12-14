@@ -25,6 +25,7 @@ static class Captura
     public static string? Personaje => Valor("--personaje");
     public static string? Vista => Valor("--vista");
     public static string? Medida => Valor("--medida");
+    public static int? Tamano => int.TryParse(Valor("--tamano"), out var t) ? t : null;
     public static double? Forzado => Valor("--uso") is { } s && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null;
 
     /// <summary>Datos de ejemplo (13-dic-2026): Claude 42 % usado (o el forzado), Codex 12 %.</summary>
@@ -87,8 +88,8 @@ static class Captura
             t.Stop();
             w.Detener();
             w.UpdateLayout();
-            var raiz = w.RaizVisual;
-            Guardar(w, raiz.ActualWidth + 28, raiz.ActualHeight + 28, ruta);
+            // La ventana entera (con el tamaño ya aplicado: el contenido sin escalar mediria menos).
+            Guardar(w, w.ActualWidth, w.ActualHeight, ruta);
             // Sin Cerrar(): no se guarda la posicion ni nada de la configuracion.
             Application.Current.Shutdown();
         };

@@ -27,6 +27,14 @@ public sealed class Config
     public bool Avisos { get; set; } = true;
     /// <summary>opaco, medio o vidrio (transparencia del panel).</summary>
     public string Opacidad { get; set; } = "opaco";
+    /// <summary>Mostrar «a este ritmo, sin margen a las HH:mm» y avisar una vez por ventana.</summary>
+    public bool Proyeccion { get; set; } = true;
+    /// <summary>Ocultar el widget mientras una app esta en pantalla completa (video, juego, presentacion).</summary>
+    public bool OcultarPantallaCompleta { get; set; } = true;
+    /// <summary>Escala del widget en % (80, 100, 125 o 150).</summary>
+    public int Tamano { get; set; } = 100;
+    /// <summary>Atajo global Ctrl+Alt+P para mostrar u ocultar.</summary>
+    public bool Atajo { get; set; } = true;
     public double? X { get; set; }
     public double? Y { get; set; }
 
@@ -70,6 +78,7 @@ public sealed class Config
         if (c.Medida is not ("queda" or "usado" or "servicio")) c.Medida = "queda";
         if (c.Opacidad is not ("opaco" or "medio" or "vidrio")) c.Opacidad = "opaco";
         c.Umbral = Math.Clamp(c.Umbral, 5, 60);
+        if (c.Tamano is not (80 or 100 or 125 or 150)) c.Tamano = 100;
         c.MinutosSonda = Math.Clamp(c.MinutosSonda, 1, 60);
         c.Personajes ??= new();
         return c;

@@ -92,3 +92,36 @@ public class AvisoPruebas
     [InlineData(0.0, 0.0, Aviso.Ninguno)]
     public void SoloEnLosCruces(double? antes, double ahora, Aviso esperado) => Assert.Equal(esperado, Avisos.Que(antes, ahora, 30));
 }
+
+public class ProyeccionPruebas
+{
+    static readonly DateTimeOffset Ahora = new(2026, 12, 13, 15, 0, 0, TimeSpan.FromHours(-4));
+    static List<(DateTimeOffset, double)> Serie(params (int min, double usado)[] p) => p.Select(x => (Ahora.AddMinutes(x.min), x.usado)).ToList();
+
+    [Fact]
+    public void AGastoConstanteSeAgotaAntesDelReinicio()
+    {
+        // 40 → 70 % en 30 min: 1 %/min; faltan 30 % → a las 15:30. Reinicio a las 17:00.
+        var c = Proyeccion.Agotamiento(Serie((-30, 40), (-15, 55), (0, 70)), Ahora.AddHours(2), Ahora);
+        Assert.Equal(Ahora.AddMinutes(30), c);
+    }
+
+    [Fact]
+    public void SiLlegaAlReinicioNoHayProyeccion() =>
+        Assert.Null(Proyeccion.Agotamiento(Serie((-30, 40), (0, 42)), Ahora.AddHours(1), Ahora));
+
+    [Fact]
+    public void SinGastoOConPocoTramoNoHayProyeccion()
+    {
+        Assert.Null(Proyeccion.Agotamiento(Serie((-30, 40), (0, 40)), Ahora.AddHours(2), Ahora));
+        Assert.Null(Proyeccion.Agotamiento(Serie((-5, 40), (0, 60)), Ahora.AddHours(2), Ahora));
+    }
+
+    [Fact]
+    public void TrasUnReinicioSoloCuentaLaVentanaNueva()
+    {
+        // 90 % y luego reinicio a 5 %: el tramo nuevo (5 → 25 en 20 min) da 1 %/min → +75 min.
+        var c = Proyeccion.Agotamiento(Serie((-50, 85), (-40, 90), (-20, 5), (0, 25)), Ahora.AddHours(3), Ahora);
+        Assert.Equal(Ahora.AddMinutes(75), c);
+    }
+}
