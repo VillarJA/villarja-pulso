@@ -14,7 +14,7 @@
 - **Historial** JSONL (90 días): uso por proveedor, sondas y su coste, CPU y memoria del widget
   cada 15 min. `scripts/consumo.ps1` y `scripts/estado.ps1`.
 - **Consumo medido (instalado, 90 s)**: 1,44 % de un núcleo (0,18 % del total), 55 MB privados.
-- Repo: núcleo `net11.0` + app WPF + 27 pruebas (xUnit v3) + CI en Linux solo en PR + Dependabot
+- Repo: núcleo `net11.0` + app WPF + 25 pruebas (xUnit v3) + CI en Linux solo en PR + Dependabot
   agrupado. `instalar.ps1` (comprueba requisitos), `desinstalar.ps1`.
 - Diseño (`/estudio` → `arquitecto-diseno`): descubrimiento, marca, investigación, brief y **tres
   variantes** (A Dúo, B Lista, C Tira) revisadas por `auditor-visual` (1 crítico + 7 altos
