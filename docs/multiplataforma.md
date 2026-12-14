@@ -28,9 +28,23 @@ WPF se queda en Windows y Avalonia solo se usa para Linux y macOS.
 | WPF | 2,27 % de un núcleo | 13,3 % | 59–63 MB |
 | Avalonia | 3,26 % | 17,9 % | 77–80 MB |
 
-Avalonia gasta ~40 % más de CPU y ~18 MB más. Pendiente: repetir con el equipo en calma y, si se
-confirma, probar a respirar con animaciones del compositor (hilo de render, sin trabajo en el hilo
-de la interfaz) y revisar si el bucle de render de Avalonia sigue activo en reposo.
+Avalonia gasta ~40 % más de CPU y ~18 MB más.
+
+**Segunda comparación** (14-dic 11:55, sin MemPalace; carga del equipo 79 % al empezar y 100 % al
+terminar por las apps abiertas, así que tampoco es una medición en calma). Antes se comprobó que el
+personaje respira de verdad en `--activo` en las dos (grabación de 4 s de la zona del widget: la
+gota sube y baja 1–2 px):
+
+| | CPU en reposo | CPU respirando | Memoria privada |
+|---|---|---|---|
+| WPF | 5,10 % de un núcleo | 11,8 % | 64–65 MB |
+| Avalonia | 2,99 % | 14,6 % | 72–82 MB |
+
+Respirando, Avalonia gasta ~23 % más de CPU (antes ~40 %); en reposo las dos medidas son ruido de
+una sola muestra (la WPF salió por encima). Avalonia pesa 8–18 MB más. Conclusión: la diferencia
+está en la animación (un `DispatcherTimer` a 15 fps que mueve la gota en el hilo de la interfaz).
+Siguiente: respirar con animaciones del compositor de Avalonia (hilo de render) y volver a medir;
+para una cifra limpia, medir con las demás apps cerradas.
 
 ## Qué ya es multiplataforma (0.7)
 

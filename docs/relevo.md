@@ -72,11 +72,15 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   iguales a la WPF (comparadas en `arte/salida/comparar`, no versionado). `Sistema.cs` por sistema.
 - Primera medición (`scripts\medir-comparar.ps1`) con el equipo al 100 % por MemPalace: Avalonia
   ~40 % más CPU y ~18 MB más (detalle en `docs/multiplataforma.md`).
+- Segunda medición (11:55, sin MemPalace pero con la carga al 79–100 % por las apps abiertas), tras
+  comprobar con una grabación que el personaje respira en `--activo` en las dos: respirando, WPF
+  11,8 % y Avalonia 14,6 % de un núcleo (~23 % más); en reposo, ruido (WPF 5,1 %, Avalonia 3,0 %).
+  Avalonia, 8–18 MB más. La diferencia está en la animación.
 
 ## Pendiente
 
-1. **Repetir `scripts\medir-comparar.ps1` con el equipo en calma** (sin `mempalace mine`). Si se
-   confirma el 40 %: respirar con animaciones del compositor y revisar el bucle de render en reposo.
+1. **Respirar con animaciones del compositor en Avalonia** (hoy `DispatcherTimer` a 15 fps en el
+   hilo de la interfaz) y volver a medir con `scripts\medir-comparar.ps1`, con las demás apps cerradas.
 2. **Ajustes e Historial en Avalonia** (las dos ventanas; ~1 sesión).
 3. **Linux**: probar en GitHub Codespaces con escritorio (`desktop-lite`); pruebas sin pantalla con
    `Avalonia.Headless.XUnit` y capturas en la CI. Después, `instalar.sh` y zip `linux-x64`.
@@ -87,7 +91,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 
 ## Siguiente paso
 
-Repetir la medición en calma; según salga, optimizar Avalonia o seguir con Ajustes e Historial.
+Pasar la respiración de Avalonia al compositor y medir; después, Ajustes e Historial.
 
 ## Historia corta
 
