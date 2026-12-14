@@ -11,3 +11,5 @@ $sl = Join-Path $datos 'statusline.json'
 if (Test-Path $sl) { 'Linea de estado: ' + (Get-Content $sl -Raw -Encoding UTF8) } else { 'Linea de estado: nunca ha corrido' }
 $log = Join-Path $datos 'pulso.log'
 if (Test-Path $log) { 'Ultimos errores:'; Get-Content $log -Tail 5 }
+$hist = Join-Path $datos 'historial'
+if (Test-Path $hist) { 'Ultimos puntos del historial:'; Get-ChildItem $hist -Filter *.jsonl | Sort-Object Name | Select-Object -Last 1 | Get-Content -Tail 6 }

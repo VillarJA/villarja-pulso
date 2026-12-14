@@ -15,69 +15,94 @@ Widget de escritorio para Windows con un muñeco animado que muestra en tiempo r
 
 <!-- CLASIFICACION:FIN -->
 
-Widget de escritorio para Windows: un muñeco que muestra, de un vistazo, cuánto queda de los
-límites del plan de **Claude Code** y de **Codex** (ventana de 5 horas y semanal). Herramienta
-interna de Villar JA (`corporate/`), con la marca corporativa.
+Widget de escritorio para Windows: un muñeco que muestra, de un vistazo, **cuánto queda** de los
+límites del plan de **Claude Code**, **Codex** y de cualquier otro servicio que se le enchufe
+(ventana corta y semanal). Herramienta interna de Villar JA (`corporate/`), con la marca corporativa.
 
-## Instalar
+## Instalar, actualizar, desinstalar
 
-Requisitos: Windows 10/11, .NET 11 (Desktop Runtime o SDK), Node (para la línea de estado de
-Claude Code) y Codex CLI con sesión iniciada.
+Requisitos: Windows 10/11, .NET 11 SDK, Node, Claude Code y Codex en el PATH con sesión iniciada
+(Claude Code con la cuenta del plan Team). El instalador comprueba todo y avisa de lo que falte.
 
 ```powershell
-& D:\VillarJA\corporate\villarja-pulso\scripts\instalar.ps1
+& D:\VillarJA\corporate\villarja-pulso\scripts\instalar.ps1 [-IniciarConWindows]
 ```
 
 Publica la app en `%LOCALAPPDATA%\Programs\VillarJA Pulso`, pone la línea de estado de Claude Code
-(con copia de `~/.claude/settings.json`) y la arranca. Clic derecho en el muñeco o en el icono de la
-bandeja: personaje, siempre visible, solo el muñeco, iniciar con Windows, salir. Doble clic en el
-muñeco: muestra u oculta el panel.
+(con copia de `~/.claude/settings.json`; si ya hay otra, no la toca) y arranca el widget. Para
+actualizar, el mismo comando. Para quitarlo: `scripts\desinstalar.ps1 [-BorrarDatos]`.
+
+## Uso
+
+- **Clic derecho** en el muñeco o en el icono de la bandeja: proveedores (encender, apagar, añadir
+  por archivo), sonda de Claude, vista (completa, compacta, solo el muñeco), personaje (Gota, Pulso,
+  Bit), siempre visible, iniciar con Windows, historial (exportar CSV), actualizar, ocultar, salir.
+- **Doble clic** en el muñeco: alterna entre la vista completa y solo el muñeco.
+- **Arrastrar**: lo mueve; recuerda la posición.
+
+### Qué muestra
+
+Todo es **lo que queda**: la cifra («queda 58 %»), la barra gruesa (ventana de 5 h) y el líquido
+de la Gota bajan juntos. La barra fina es la semana. La marca oscura sobre la barra es lo que
+quedaría con un gasto uniforme: si la barra está por debajo, se está gastando más rápido de lo que
+dura la ventana. Rojo solo cuando queda 30 % o menos.
+
+**Con dos servicios no se reparte 50/50**: cada uno tiene su propia fila y su propia ventana. El
+muñeco sigue al que **menos** margen tiene (el más apretado de los dos, contando también la
+semana); si cualquiera se agota, se duerme hasta que vuelva. En las variantes de diseño A y C cada
+servicio tiene su propia gota (pendiente de elegir, `docs/diseno/brief.md`).
+
+Ánimos: fresco (queda > 60 %), concentrado (30–60 %), cansado (10–30 %), agotado (< 10 %) y
+dormido (0 %). Solo respira mientras el uso sube (está trabajando); en reposo, quieto y parpadeando.
 
 ## De dónde salen los datos
 
-No hay que iniciar sesión en nada: se usa lo que Claude Code y Codex ya tienen.
+`docs/proveedores.md`. En corto: Claude por la línea de estado (terminal) o por una **sonda** mínima
+cuando se usa la app de escritorio (~0,004 USD equivalentes, como mucho 1 cada 5 min y solo con
+actividad); Codex por `codex app-server`; cualquier otro (Gemini…) dejando un JSON en
+`%LOCALAPPDATA%\VillarJA\Pulso\proveedores\`. No se leen credenciales.
 
-| Servicio | Fuente | Cuándo se renueva |
-|---|---|---|
-| Claude Code | `rate_limits` que Claude Code pasa a su línea de estado → `scripts/statusline.mjs` → `%LOCALAPPDATA%\VillarJA\Pulso\claude.json` | Cada vez que Claude Code redibuja la línea de estado (mientras se usa) |
-| Codex | `codex app-server` → `account/rateLimits/read` (el proceso vive solo lo que dura la consulta); si falla, el último `rate_limits` de `~/.codex/sessions` | Cada 3 min y unos segundos después de que Codex escriba en una sesión |
+**Por qué no se usa la API de uso de Claude** (`api.anthropic.com/api/oauth/usage`, la de otras
+apps de bandeja): con la cuenta del Team responde 403 «OAuth authentication is currently not
+allowed for this organization» (13-dic-2026), y obligaría a leer el token de
+`~/.claude/.credentials.json`.
 
-**Por qué no se usa la API de uso de Claude** (`api.anthropic.com/api/oauth/usage`, la que usan
-otras apps de bandeja): con la cuenta del plan Team de Villar JA responde 403 «OAuth
-authentication is currently not allowed for this organization» (13-dic-2026). Además obligaría a
-leer el token de `~/.claude/.credentials.json`. La línea de estado es la vía documentada y no toca
-credenciales.
+## Historial y consumo
 
-Si el dato de un servicio tiene más de 10 minutos, su punto pasa de rojo a gris. Si la ventana ya
-se reinició, el uso cuenta como 0 aunque el dato sea viejo.
+`%LOCALAPPDATA%\VillarJA\Pulso\historial\aaaa-mm.jsonl` (90 días): cada cambio de uso por
+proveedor, cada sonda de Claude con su coste, y cada 15 min la CPU y la memoria del propio widget.
+
+```powershell
+& D:\VillarJA\corporate\villarja-pulso\scripts\consumo.ps1     # ahora + resumen por día
+& D:\VillarJA\corporate\villarja-pulso\scripts\estado.ps1      # diagnóstico rápido
+```
+
+Medido (i5-1035G1): en reposo ~1,9 % de un núcleo (0,25 % del total) y ~55 MB privados; mientras
+respira, ~8 % de un núcleo.
 
 ## Personajes
 
-Tres, a elegir en el menú (`docs/diseno/personaje/direcciones.md`):
-
-- **Gota** (de serie): una gota de vidrio carbón llena de energía roja; el nivel del líquido es lo
-  que queda del servicio más apretado. 11 niveles.
-- **Pulso**: asistente de arcilla con visera; se encorva y se duerme. 5 ánimos.
-- **Bit**: cubo carbón con la diagonal de la marca. 5 ánimos.
-
-Los sprites salen de Blender (`arte/blender/sprites.py`, render local en Eevee, sin coste) **sin
-ojos**: el widget los dibuja en vector encima, para parpadear y cambiar de gesto sin fotogramas.
-`personaje.json` de cada uno dice dónde van los ojos.
+`docs/marca/personaje.md` (ficha aprobada). Los sprites salen de Blender (`arte/blender/sprites.py`,
+Eevee en local, sin coste) **sin ojos**: el widget los dibuja en vector encima.
 
 ```bash
 blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota|pulso|bit]
 ```
 
-Ánimo según el uso del servicio más apretado: fresco (<40 %), concentrado (<70 %), cansado
-(<90 %), agotado (<100 %), dormido (agotado, esperando el reinicio).
+## Desarrollo
 
-## Consumo
+| Carpeta | Qué |
+|---|---|
+| `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial y configuración (`net11.0`, sin WPF) |
+| `app/Pulso` | Widget WPF (`net11.0-windows`) |
+| `tests/Pulso.Pruebas` | Pruebas del núcleo (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `scripts` | Instalar, desinstalar, línea de estado, consumo, diagnóstico |
+| `docs/diseno` | Descubrimiento, brief, variantes (`variantes/generar.mjs`) |
 
-WPF nativo, sin navegador embebido. Respiración a 20 fps y parpadeo cada 3-7 s; el resto del
-tiempo no se redibuja nada. Ver `docs/relevo.md` para la medición.
+La CI (`.github/workflows/ci.yml`) corre las pruebas en Linux, solo en PR.
 
-## Revisar el diseño sin capturar el escritorio
+Revisar el diseño sin capturar el escritorio (no arranca proveedores ni toca la configuración):
 
 ```powershell
-Pulso.exe --captura salida.png [--personaje gota|pulso|bit] [--uso 85]
+Pulso.exe --captura salida.png [--vista completa|compacta|minima] [--personaje gota|pulso|bit] [--uso 85]
 ```

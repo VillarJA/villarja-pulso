@@ -6,5 +6,5 @@ Start-Sleep 15
 $p.Refresh(); $c1 = $p.TotalProcessorTime.TotalMilliseconds
 Start-Sleep $Segundos
 $p.Refresh(); $c2 = $p.TotalProcessorTime.TotalMilliseconds
-'{0,-28} CPU {1,6:N2} % de un nucleo · privada {2,4:N0} MB · trabajo {3,4:N0} MB' -f "[$Argumentos]", (($c2 - $c1) / ($Segundos * 10)), ($p.PrivateMemorySize64 / 1MB), ($p.WorkingSet64 / 1MB)
+'{0,-28} CPU {1,6:N2} % de un nucleo - privada {2,4:N0} MB - trabajo {3,4:N0} MB' -f "[$Argumentos]", (($c2 - $c1) / ($Segundos * 10)), ($p.PrivateMemorySize64 / 1MB), ($p.WorkingSet64 / 1MB)
 Stop-Process $p -Force

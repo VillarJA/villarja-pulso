@@ -1,6 +1,37 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 13-dic-2026 (Claude Code, Opus 5.5)
+> Última sesión: 13-dic-2026, 20:40 (Claude Code, Opus 5.5)
+
+## Estado al 13-dic-2026, 20:40 (versión 0.2 instalada)
+
+- **Funciona sin terminal**: la sonda de Claude lee el uso cuando se trabaja en la app de escritorio
+  (probado: 6 % / 8 % con un coste de 0,002 USD). Codex en vivo. Proveedores por archivo para
+  Gemini u otro (`docs/proveedores.md`).
+- **Todo muestra lo que queda** (cifra, barra y Gota coinciden). Con dos servicios no se reparte:
+  cada uno su fila; el muñeco sigue al más apretado.
+- **Menú**: proveedores (encender/apagar/añadir por archivo), sonda, vista (completa, compacta,
+  solo muñeco), personaje, siempre visible, iniciar con Windows, historial (CSV), actualizar.
+- **Historial** JSONL (90 días): uso por proveedor, sondas y su coste, CPU y memoria del widget
+  cada 15 min. `scripts/consumo.ps1` y `scripts/estado.ps1`.
+- **Consumo medido (instalado, 90 s)**: 1,44 % de un núcleo (0,18 % del total), 55 MB privados.
+- Repo: núcleo `net11.0` + app WPF + 27 pruebas (xUnit v3) + CI en Linux solo en PR + Dependabot
+  agrupado. `instalar.ps1` (comprueba requisitos), `desinstalar.ps1`.
+- Diseño (`/estudio` → `arquitecto-diseno`): descubrimiento, marca, investigación, brief y **tres
+  variantes** (A Dúo, B Lista, C Tira) revisadas por `auditor-visual` (1 crítico + 7 altos
+  corregidos). **Falta que Edwin apruebe el brief y elija variante**; después: `DESIGN.md`,
+  ventanas de Historial y Ajustes, y una gota por servicio si elige A o C.
+
+## Pendiente (siguiente sesión)
+
+1. Elección de variante → `DESIGN.md` → implementar la vista elegida y las ventanas Historial y
+   Ajustes (hoy en el menú).
+2. `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` (pendiente del sí
+   de Edwin) para que la actualización automática de Claude Code no lo vuelva a romper.
+3. Medir la memoria tras un día (`scripts/consumo.ps1 -Dias 1`): en la 0.1 subió de 46 a 69 MB.
+4. Gemini: no instalado y sin fuente para programas (ver `docs/proveedores.md`).
+5. Android: segunda fase.
+
+## Historia
 
 ## Objetivo
 

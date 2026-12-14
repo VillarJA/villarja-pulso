@@ -38,8 +38,8 @@ Direcciones y razonamiento: `docs/diseno/personaje/direcciones.md`.
 
 ## Tamaños y usos
 
-- Mínimo legible: 72 px de lado (ojos ≥ 6 px de alto). En la bandeja se usa el icono, no el
-  personaje.
+- Mínimo legible: 72 px de lado (ojos ≥ 6 px de alto). Por debajo no se usa el personaje: la vista
+  compacta de B pone el nombre y la barra, y la bandeja usa el icono con la cifra.
 - No recolorear el líquido ni los ojos por servicio: cada servicio se distingue por su etiqueta y
   su posición, no por otro color (la paleta es la de la marca).
 - No poner texto dentro del personaje.

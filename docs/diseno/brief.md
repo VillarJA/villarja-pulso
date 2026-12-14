@@ -1,6 +1,7 @@
 # Brief — Villar JA Pulso (vistas, proveedores e historial)
 
-> **Estado:** borrador — falta la aprobación de Edwin y la elección de variante
+> **Estado:** borrador — falta la aprobación de Edwin y la elección de variante (A, B o C)
+> Auditoría de variantes (auditor-visual, 13-dic-2026): 1 crítico, 7 altos y 11 medios corregidos en `variantes/generar.mjs`.
 
 ## Objetivo y principios
 
@@ -14,7 +15,10 @@ rápido**, sin abrir nada y sin que el widget gaste.
    (La versión actual —una sola mascota que sigue al más apretado— queda solo para la vista
    mínima, donde cabe una.)
 2. **Nada se anima en reposo**: respirar = «estás gastando ahora».
-3. **Rojo = gastado o peligro**, claro = lo que queda (marca).
+3. **Todo muestra lo que QUEDA**: la cifra («queda 58 %»), la barra y el líquido de la Gota bajan
+   juntos y nunca se contradicen (hallazgo crítico de la auditoría de variantes: mostrar lo gastado
+   junto a una gota que muestra lo que queda confundía). **Rojo solo cuando queda 30 % o menos** y en
+   la cuña de la marca; el rojo del líquido de la Gota es su energía (canon aprobado), no un aviso.
 4. **N proveedores**: Claude Code y Codex de serie; otros (Gemini u otro) se añaden sin rediseñar.
 
 ## Mapa de vistas
@@ -25,7 +29,7 @@ rápido**, sin abrir nada y sin que el widget gaste.
 | **Compacta** | 1 | Mascotas pequeñas con su % debajo; sin textos largos |
 | **Mínima (solo muñeco)** | 1 | Una mascota: la del proveedor más apretado, con un punto por proveedor debajo |
 | **Bandeja** (minimizado) | 1 | Icono con el % del más apretado; tooltip con todos |
-| **Historial** | 4 | Ventana aparte: 24 h y 7 días por proveedor; tabla y exportar CSV |
+| **Historial** | 4 | Ventana aparte: 24 h y 7 días por proveedor; tabla por día con incidencias (agotado, errores, sondas y su coste) y exportar CSV |
 | **Ajustes** | 5 | Proveedores (activar, orden), sonda de Claude, personaje, vista, iniciar con Windows, transparencia |
 
 ### Estados (todos con su sitio)
@@ -80,7 +84,7 @@ rojo solo para lo gastado. Ver variantes.
 | 5 | Cuatro estados | HECHO — tabla de estados arriba |
 | 6 | Foco visible | HECHO — menús y ajustes con foco de WPF visible en carbón |
 | 7 | Operable con teclado | HECHO — menú con teclado (Shift+F10 / tecla de menú), Ajustes e Historial con Tab |
-| 8 | Contraste | HECHO — texto `#F5F5F5` y `#9A9A9A` sobre `#141415`/`#1F1F20`: 17,6:1 y 6,6:1 |
+| 8 | Contraste | HECHO — tokens del tema oscuro de la marca: `#EDEDED` y `#A8A8A8` sobre `#121212`/`#1C1C1C` (≥ 7:1 y ≥ 6,5:1; sobre la cuña ≥ 4,6:1). Rótulo «PULSO» en `#EDEDED` (el rojo sobre oscuro no llega a 4,5:1). Aviso `#FF8A80`. Mínimo 12 px |
 | 9 | Movimiento reducido | HECHO — si Windows tiene desactivadas las animaciones, no respira ni parpadea |
 | 10 | Aviso de sesión | NO APLICA — no hay sesión |
 | 11 | Confirmar lo irreversible | HECHO — «Borrar historial» pide confirmación |
