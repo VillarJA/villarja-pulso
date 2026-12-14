@@ -39,8 +39,8 @@ Claude Code, Codex y otros servicios. Premium y de consumo mínimo. Uso: `README
 
 1. **Memoria con proveedores activos**: confirmar mañana con `scripts\consumo.ps1 -Dias 1` (el
    widget se mide solo cada 15 min). Si sube sin parar, buscar en la sonda o en `codex app-server`.
-2. `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` (pendiente del sí de
-   Edwin) para que la actualización automática de Claude Code no lo vuelva a romper.
+2. ~~Permiso de npm para Claude Code~~: hecho el 13-dic-2026 con el sí de Edwin
+   (`npm config get allow-scripts --location=user` → `@anthropic-ai/claude-code`).
 3. Revisar `docs/inventario.md` (borrador) y, si se aprueba, `estado.mjs --escribir`.
 4. Seguridad ligera (`/seguridad`): descarga de hojas de Codex y procesos que se lanzan.
 5. Ajustes propuestos no hechos (`docs/diseno/propuestas.md`): clic a través, anclar a esquina,
