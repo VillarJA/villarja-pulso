@@ -104,6 +104,9 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **Paso 8 (en curso)**: `docs/inventario.md` y `docs/diseno/propuestas.md` puestos al día (15-dic).
+  Falta que Edwin apruebe el inventario (entonces `node ../villarja-skills/scripts/estado.mjs
+  --escribir`) y decida los tres «quizá»: anclar a una esquina, horario sin avisos, luciérnaga.
 - **Paso 7 hecho** (15-dic, en 0.11.0, sin publicar): «Acoplado a un borde» en la WPF (abajo de
   serie, con personaje; decidido con Edwin). Appbar de Windows: probada en el escritorio real (el
   área de trabajo baja 44 px y vuelve al cerrar). De paso: Alt+F4 en la WPF dejaba la app viva sin

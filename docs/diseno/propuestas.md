@@ -1,7 +1,8 @@
 # Propuestas: personajes nuevos y ajustes
 
 > **Estado:** decidido el 13-dic-2026 — Edwin pidió incluir los personajes de las marcas, la Vela y el
-> Reloj (ver `docs/marca/personaje.md`, «Personajes añadidos»). Los ajustes siguen como propuesta.
+> Reloj (ver `docs/marca/personaje.md`, «Personajes añadidos»). Ajustes: al día el 15-dic-2026 (0.11);
+> quedan tres «quizá» sin decidir (abajo).
 
 ## Personajes de las marcas (Clawd de Claude Code, la mascota de Codex/OpenAI)
 
@@ -38,10 +39,12 @@ iniciar con Windows, borrar historial.
 
 | Ajuste | Para qué | Coste | Recomendación |
 |---|---|---|---|
-| **Proyección de agotamiento** | «A este ritmo te quedas sin margen a las 15:40» (con el ritmo que ya se calcula) | Ninguno | **Sí, el más útil** |
-| **Ocultar en pantalla completa** | Que no tape juegos, vídeos ni presentaciones | Ninguno | **Sí** |
-| **Tamaño** (80–150 %) | Pantallas grandes o pequeñas | Ninguno | **Sí** |
-| Atajo de teclado global | Mostrar u ocultar (p. ej. Ctrl+Alt+P) | Ninguno | Sí |
+| **Proyección de agotamiento** | «A este ritmo te quedas sin margen a las 15:40» (con el ritmo que ya se calcula) | Ninguno | Hecho (0.6) |
+| **Ocultar en pantalla completa** | Que no tape juegos, vídeos ni presentaciones | Ninguno | Hecho (0.6) |
+| **Tamaño** (80–150 %) | Pantallas grandes o pequeñas | Ninguno | Hecho (0.6) |
+| Atajo de teclado global | Mostrar u ocultar (p. ej. Ctrl+Alt+P) | Ninguno | Hecho (0.6) |
+| Posición: detrás de las ventanas / encima / acoplado a un borde | Que no tape el trabajo (`posicion.md`) | Ninguno | Hecho (0.9 y 0.11) |
+| Aviso de actualización | Instalar versiones nuevas al aceptar (`actualizar.md`) | Ninguno | Hecho (0.10) |
 | Clic a través | Hecho en 0.9 como «Apartarse al pasar el ratón» (Ctrl para usarlo); ver `posicion.md` | Ninguno | Hecho |
 | Anclar a una esquina | Que vuelva a su esquina al cambiar de monitor | Ninguno | Quizá |
 | Horario sin avisos | Silenciar notificaciones de noche | Ninguno | Quizá |
