@@ -16,7 +16,8 @@ namespace Pulso.Av;
 /// </summary>
 static class Captura
 {
-    static readonly string[] A = Environment.GetCommandLineArgs();
+    /// <summary>Los argumentos (las pruebas de interfaz los ponen sin lanzar un proceso).</summary>
+    internal static string[] A { get; set; } = Environment.GetCommandLineArgs();
     static string? Valor(string n) { var i = Array.IndexOf(A, n); return i >= 0 && i + 1 < A.Length ? A[i + 1] : null; }
 
     public static bool Activa => Valor("--captura") is not null;

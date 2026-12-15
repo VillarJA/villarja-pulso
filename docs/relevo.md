@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.10.1** en el repo (instalada: 0.10.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.11.0** en el repo (instalada: 0.10.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -104,6 +104,11 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **Paso 4 hecho** (15-dic, 0.11.0): Linux experimental. Pruebas de interfaz sin pantalla (14, con
+  capturas) en la CI de los tres sistemas; paquete `linux-x64.tar.gz` en la Release con
+  `instalar.sh`/`desinstalar.sh` (recuperable), probado de punta a punta en la CI de Linux;
+  `.devcontainer` para Codespaces con escritorio. **Falta**: probarlo a mano en un escritorio
+  Linux real (Codespaces o un equipo) y publicar la Release v0.11.0.
 - **Paso 3 hecho** (15-dic, 0.10.1): Ajustes e Historial en Avalonia, iguales a la WPF (capturas
   lado a lado). Compila en Windows; Linux y macOS se comprueban en el paso 4.
 - **Aviso de actualización hecho** (15-dic, 0.10.0, pedido por Edwin): una vez al día mira la
@@ -131,7 +136,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Paso 4: Linux (pruebas sin pantalla con Avalonia.Headless, capturas en la CI, Codespaces, instalar.sh y zip linux-x64).
+Publicar v0.11.0 (trae el paquete de Linux); después, paso 5: macOS.
 
 ## Historia corta
 

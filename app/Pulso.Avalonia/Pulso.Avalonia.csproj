@@ -13,7 +13,7 @@
     <AssemblyName>Pulso.Avalonia</AssemblyName>
     <RootNamespace>Pulso.Av</RootNamespace>
     <ApplicationIcon>..\Pulso\Assets\pulso.ico</ApplicationIcon>
-    <Version>0.10.1</Version>
+    <Version>0.11.0</Version>
     <Company>Villar JA</Company>
     <Product>Villar JA Pulso</Product>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -42,4 +42,8 @@
     <AvaloniaResource Include="..\Pulso\Assets\pulso.ico" Link="Assets\pulso.ico" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Las pruebas de interfaz sin pantalla (tests/Pulso.Interfaz.Pruebas) ponen los argumentos de Captura. -->
+    <InternalsVisibleTo Include="Pulso.Interfaz.Pruebas" />
+  </ItemGroup>
 </Project>

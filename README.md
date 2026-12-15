@@ -21,7 +21,7 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 ~60 MB en reposo. No lee tus credenciales.
 
 *A desktop widget with a character that shows how much of your Claude Code and Codex plan limits
-(5-hour and weekly windows) you have left. Windows today; Linux and macOS planned. UI in Spanish.
+(5-hour and weekly windows) you have left. Windows today; Linux experimental; macOS planned. UI in Spanish.
 [English quick start ↓](#english)*
 
 ![Vistas](docs/diseno/vistas-v03.png)
@@ -29,7 +29,7 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 | Sistema | Estado |
 |---|---|
 | Windows 10/11 (x64) | ✅ Funciona |
-| Linux | 🔜 Planeado (el núcleo ya pasa sus pruebas en Linux) — [plan](docs/multiplataforma.md) |
+| Linux x64 | 🧪 Experimental (interfaz Avalonia): paquete `.tar.gz` en Releases desde la 0.11; se prueba en la CI sin pantalla — [cómo](#linux-experimental) |
 | macOS | 🔜 Planeado — [plan](docs/multiplataforma.md) |
 
 ## Índice
@@ -91,6 +91,31 @@ el mismo comando de instalación con el zip nuevo. Detalle: [`docs/diseno/actual
 **Desinstalar**:
 `powershell -ExecutionPolicy Bypass -File .\scripts\desinstalar.ps1` (añade `-BorrarDatos` para
 quitar historial y ajustes). Quita la línea de estado solo si es la de Pulso.
+
+### Linux (experimental)
+
+La interfaz de Linux es la de Avalonia (`app/Pulso.Avalonia`): las mismas vistas, personajes,
+Ajustes e Historial que en Windows. Todavía sin atajo global ni «ocultar en pantalla completa»;
+el icono de la bandeja necesita un escritorio con StatusNotifierItem (KDE, o GNOME con la extensión
+AppIndicator). Aún no se actualiza sola: se instala el paquete nuevo encima.
+
+Requisitos: el **.NET 11 Runtime** (`Microsoft.NETCore.App 11`), Node (opcional) y Claude Code y/o
+Codex con sesión.
+
+```bash
+tar -xzf Pulso-vX.Y.Z-linux-x64.tar.gz
+sha256sum -c Pulso-vX.Y.Z-linux-x64.tar.gz.sha256   # opcional
+./Pulso/scripts/instalar.sh
+```
+
+Queda en `~/.local/opt/villarja-pulso`, con el comando `pulso` y un lanzador en el menú de
+aplicaciones. Instalar encima de otra versión es recuperable (si algo falla, se queda la anterior).
+Desinstalar: `~/.local/opt/villarja-pulso/scripts/desinstalar.sh [--borrar-datos]`.
+
+**Probarlo sin un Linux**: abre el repo en GitHub Codespaces (trae un escritorio,
+`.devcontainer/devcontainer.json`), abre el puerto 6080 en el navegador (contraseña `vscode`) y en la
+terminal: `DISPLAY=:1 dotnet run --project app/Pulso.Avalonia -c Release`. Codespaces gasta horas de
+tu cuenta de GitHub.
 
 ## Primer uso
 
@@ -256,7 +281,7 @@ mascotas, de OpenAI: no están cubiertos por la licencia y Pulso no está afilia
 weekly windows), with a character that drains as you use them, a pace marker, a projection of when
 you'll run out, and notifications. ~1 % of one CPU core and ~60 MB idle. It never reads your
 credentials: Claude usage comes from Claude Code's status line and a tiny `claude -p` probe;
-Codex usage from `codex app-server`. **Windows only for now** (Linux/macOS planned); the UI is in
+Codex usage from `codex app-server`. **Windows; Linux experimental** (`.tar.gz` + `scripts/instalar.sh`); macOS planned. The UI is in
 Spanish.
 
 1. Install the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download), Node (optional),

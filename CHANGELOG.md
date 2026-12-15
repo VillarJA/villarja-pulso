@@ -2,6 +2,17 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.11.0 — 15-dic
+
+- **Linux, experimental** (paso 4 del plan): la Release trae `Pulso-vX.Y.Z-linux-x64.tar.gz` (la
+  interfaz Avalonia) con su SHA-256, y `scripts/instalar.sh` / `desinstalar.sh`: instala en
+  `~/.local/opt/villarja-pulso` de forma recuperable, con el comando `pulso`, lanzador en el menú y
+  la línea de estado de Claude Code. `scripts/empaquetar-linux.sh` lo usan la CI y la publicación.
+- **Pruebas de interfaz sin pantalla** (`tests/Pulso.Interfaz.Pruebas`, 14): cada vista, cada
+  personaje propio, Ajustes e Historial se dibujan con Avalonia.Headless y Skia y dejan capturas.
+  Corren en la CI de los tres sistemas; en Linux, además, se instala, actualiza y desinstala el paquete.
+- `.devcontainer`: GitHub Codespaces con escritorio para probar la interfaz en Linux.
+
 ## 0.10.1 — 15-dic
 
 - **Ajustes e Historial en Avalonia** (paso 3 del plan): las dos ventanas, iguales a las de la WPF

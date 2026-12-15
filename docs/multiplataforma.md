@@ -14,11 +14,12 @@ WPF se queda en Windows y Avalonia solo se usa para Linux y macOS.
 |---|---|
 | Vistas (Dúo, Lista, Tira, Compacta, Solo el muñeco), tamaño, transparencia | Hecho. Capturas iguales a la WPF (`--captura`, mismos argumentos) |
 | Personajes (5 de Villar JA, Clawd, 8 de Codex), ojos, parpadeo, respiración, gestos | Hecho. Mismos PNG y JSON que la WPF (enlazados, no copiados) |
-| Medidor, marca de ritmo, proyección, minigráfica, avisos | Hecho (avisos: `notify-send` en Linux, `osascript` en macOS; en Windows solo se anotan, avisa la WPF) |
+| Medidor, marca de ritmo, proyección, minigráfica, avisos | Hecho (avisos: `notify-send` en Linux, `osascript` en macOS, notificación de Windows desde 0.9.1) |
 | Menú contextual, bandeja, arrastrar, doble clic, posición | Hecho (menú con el tema Fluent oscuro, sin la plantilla propia de la WPF) |
 | `ISistema` (`Sistema.cs`): inicio con el sistema, pantalla completa, atajo, abrir carpeta | Windows completo; Linux y macOS: inicio, avisos y carpeta; sin atajo ni pantalla completa |
 | Ajustes e Historial (ventanas) | Hecho (0.10.1). Capturas iguales a la WPF; solo cambia la barra de desplazamiento (la fina de Avalonia) |
-| CI | Compila en Linux, Windows y macOS (`ci.yml`) |
+| CI | Compila y **se dibuja sin pantalla** en Linux, Windows y macOS: 14 pruebas de interfaz (`tests/Pulso.Interfaz.Pruebas`, 0.11) con capturas como artefacto; en Linux además empaqueta, instala, actualiza y desinstala con `instalar.sh` |
+| Linux: paquete e instalador | Hecho (0.11): `Pulso-vX.Y.Z-linux-x64.tar.gz` en la Release, `scripts/instalar.sh` (recuperable) y `desinstalar.sh`; Codespaces con escritorio (`.devcontainer`). Falta probarlo a mano en un escritorio real |
 
 **Consumo, primera comparación** (`scripts\medir-comparar.ps1`, 14-dic 09:42, con el equipo al
 100 % por MemPalace indexando: cifras infladas, vale la proporción):
@@ -114,13 +115,16 @@ Lo que no cambia: Claude se lee con la línea de estado y la sonda (`claude -p`)
 | Nivel | Qué | Dónde | Coste |
 |---|---|---|---|
 | 1. Núcleo | `dotnet test --project tests/Pulso.Pruebas` (118 pruebas, incluidas las de seguridad y procesos) | Linux en cada PR; **los tres** con *Run workflow* en Actions | Linux ×1; Windows ×2 y macOS ×10 solo a mano |
-| 2. Interfaz sin pantalla | `Avalonia.Headless.XUnit` (12.2): abrir cada vista, cambiar medida y personaje, comprobar textos y que cifra, barra y personaje no se contradicen; capturas con `--captura` renderizadas sin ventana | Los tres sistemas en CI (mismo flujo) | Igual que el 1 |
+| 2. Interfaz sin pantalla | `tests/Pulso.Interfaz.Pruebas` con `Avalonia.Headless` + Skia (hecho en 0.11): cada vista, cada personaje propio, Ajustes (elegir aplica y guarda) e Historial (24 h, 7 días, vacío), con capturas. Se usa la sesión de `Avalonia.Headless` directamente: `Avalonia.Headless.XUnit` 12.2.1 está hecho para xUnit v3 3.x y falla con la 4.x | Los tres sistemas en CI; capturas como artefacto `capturas-<sistema>` | Igual que el 1 |
 | 3. Capturas comparadas | `Pulso --captura x.png --vista … --personaje …` en cada sistema y comparación con las de referencia (diferencia de píxeles con tolerancia por las fuentes) | CI, como artefacto del job | Igual |
 | 4. Integración del sistema | Bandeja, avisos, inicio con el sistema, atajo, pantalla completa, línea de estado real | **A mano**, con la lista de abajo | — |
 | 5. Consumo | `medir-todo` (CPU y memoria por modo) y `estres-memoria` portados a `pwsh` (corre en los tres) | Equipo real, sin carga | — |
 
 Dónde probar a mano:
 
+- **Linux, sin máquina virtual (decidido con Edwin)**: GitHub Codespaces con escritorio
+  (`.devcontainer/devcontainer.json`, `desktop-lite`; puerto 6080 en el navegador). Las opciones de
+  abajo quedan por si hay un equipo con recursos.
 - **Linux**: en este equipo, **WSL 2 con WSLg** (`wsl --install -d Ubuntu-24.04`) para una primera
   vuelta (Wayland a través de WSLg; sin bandeja real). Para la de verdad, una máquina virtual de
   Hyper-V o VirtualBox con **Ubuntu 24.04 (GNOME, Wayland)** y otra sesión **X11** (Xubuntu o

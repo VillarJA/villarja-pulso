@@ -1,0 +1,16 @@
+// Linux con escritorio para probar la interfaz Avalonia sin una maquina virtual (docs/multiplataforma.md):
+// en GitHub Codespaces, abrir el puerto 6080 (escritorio por el navegador, noVNC; contrasena «vscode»)
+// y en la terminal: DISPLAY=:1 dotnet run --project app/Pulso.Avalonia -c Release
+{
+  "name": "Pulso: Linux con escritorio",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": { "version": "11.0" },
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+  "forwardPorts": [6080],
+  "portsAttributes": { "6080": { "label": "Escritorio (noVNC)", "onAutoForward": "notify" } },
+  "postCreateCommand": "dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release && dotnet test --project tests/Pulso.Interfaz.Pruebas",
+  "hostRequirements": { "cpus": 2 }
+}

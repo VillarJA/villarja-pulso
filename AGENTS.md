@@ -21,6 +21,7 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 | `app/Pulso` | Widget WPF (`net11.0-windows`): ventana, `Muneco`, `Medidor`, personajes, Ajustes, Historial | Sin lógica de negocio; colores y estilos de `App.xaml`/`Estilos.xaml` |
 | `app/Pulso.Avalonia` | La interfaz en Avalonia (`net11.0`, experimental, fase 1 de `docs/multiplataforma.md`); lo propio de cada sistema en `Sistema.cs` | Mismo aspecto que la WPF (compararlo con `--captura`); nada que solo compile en Windows |
 | `tests/Pulso.Pruebas` | xUnit v3 sobre el núcleo | Se corre en Linux en la CI |
+| `tests/Pulso.Interfaz.Pruebas` | La interfaz Avalonia sin pantalla (Avalonia.Headless + Skia), con capturas | En la CI de los tres sistemas; `PULSO_CAPTURAS` dice dónde guardar |
 | `arte/blender` | `sprites.py`: personajes de Blender (Gota, Vela, Reloj, Pulso, Bit) | Render local, sin coste |
 | `scripts` | Instalar, desinstalar, línea de estado, diagnóstico, consumo, estrés | Los `.ps1`, **solo ASCII** (PowerShell 5.1 estropea los acentos) |
 | `docs` | Diseño, proveedores, ficha del personaje, propuestas, relevo | |
@@ -32,6 +33,7 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 dotnet build app/Pulso/Pulso.csproj -c Release           # compilar
 dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release   # interfaz Avalonia
 dotnet test --project tests/Pulso.Pruebas                # pruebas (118)
+dotnet test --project tests/Pulso.Interfaz.Pruebas       # interfaz Avalonia sin pantalla (14)
 & scripts\instalar.ps1                                   # publicar en %LOCALAPPDATA%\Programs y arrancar
 & scripts\estado.ps1                                     # diagnóstico
 & scripts\consumo.ps1                                    # consumo del widget e historial

@@ -1,5 +1,6 @@
-# Publica una version: al subir una etiqueta vX.Y.Z compila la app en Windows y adjunta el zip a la
-# Release de GitHub. Solo corre con etiquetas (Windows cuenta x2: unos pocos minutos por version).
+# Publica una version: al subir una etiqueta vX.Y.Z compila la app en Windows (WPF, zip) y la de
+# Linux (Avalonia, tar.gz; experimental) y los adjunta a la Release de GitHub. Solo corre con
+# etiquetas (Windows cuenta x2: unos pocos minutos por version).
 name: publicar
 on:
   push:
@@ -44,3 +45,33 @@ jobs:
             publicado/*.zip
             publicado/*.sha256
           generate_release_notes: true
+
+  linux:
+    # Despues de Windows: asi no compiten por crear la Release.
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # subir el paquete a la Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Empaquetar
+        shell: bash
+        env:
+          ETIQUETA: ${{ github.ref_name }} # por variable, nunca pegada en el script (inyeccion)
+        run: |
+          set -euo pipefail
+          [[ "$ETIQUETA" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Etiqueta no valida: $ETIQUETA"; exit 1; }
+          proyecto="$(grep -m1 -oP '(?<=<Version>)[^<]+' app/Pulso.Avalonia/Pulso.Avalonia.csproj)"
+          [ "v$proyecto" = "$ETIQUETA" ] || { echo "La etiqueta $ETIQUETA no coincide con la version ($proyecto)"; exit 1; }
+          scripts/empaquetar-linux.sh "$ETIQUETA" publicado
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          files: |
+            publicado/*.tar.gz
+            publicado/*.sha256

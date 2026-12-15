@@ -1,4 +1,4 @@
-# Pruebas del nucleo. En cada PR, solo Linux (1 job). A mano (Actions -> ci -> Run workflow), en
+# Pruebas del nucleo y de la interfaz Avalonia. En cada PR, solo Linux (1 job). A mano (Actions -> ci -> Run workflow), en
 # Linux, Windows y macOS: para probar el nucleo en los tres sistemas sin pagar x2 y x10 en cada PR.
 # La app WPF solo compila en Windows: se compila en local o en la publicacion (publicar.yml); la de
 # Avalonia se compila aqui en cada sistema.
@@ -19,7 +19,7 @@ jobs:
       matrix:
         os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,6 +28,41 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet test --project tests/Pulso.Pruebas
-      # La interfaz en Avalonia (fase 1 de docs/multiplataforma.md) compila en los tres sistemas.
+      # La interfaz en Avalonia (docs/multiplataforma.md) compila y se dibuja sin pantalla en cada
+      # sistema: vistas, personajes, Ajustes e Historial (Avalonia.Headless con Skia).
       - run: dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release
+      - name: Interfaz sin pantalla
+        shell: bash
+        run: PULSO_CAPTURAS="$RUNNER_TEMP/capturas" dotnet test --project tests/Pulso.Interfaz.Pruebas
+      - name: Capturas de la interfaz
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-${{ matrix.os }}
+          path: ${{ runner.temp }}/capturas
+          retention-days: 14
+          if-no-files-found: ignore
       - run: node --check scripts/statusline.mjs && node --check scripts/poner-statusline.mjs
+      # Linux: el paquete de la Release y su instalador, de punta a punta en una casa temporal
+      # (sin abrir la app: el runner no tiene pantalla).
+      - name: Paquete e instalador de Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in scripts/instalar.sh scripts/desinstalar.sh scripts/empaquetar-linux.sh; do bash -n "$f"; done
+          paquete="$(scripts/empaquetar-linux.sh v0.0.0 "$RUNNER_TEMP/paquete" | tail -1)"
+          (cd "$RUNNER_TEMP/paquete" && sha256sum -c ./*.sha256)
+          tar -xzf "$paquete" -C "$RUNNER_TEMP"
+          export HOME="$RUNNER_TEMP/casa"; mkdir -p "$HOME/.claude"
+          "$RUNNER_TEMP/Pulso/scripts/instalar.sh" --sin-abrir
+          test -x "$HOME/.local/opt/villarja-pulso/Pulso.Avalonia"
+          test -L "$HOME/.local/bin/pulso"
+          grep -q '^Exec="' "$HOME/.local/share/applications/villarja-pulso.desktop"
+          grep -q 'statusline.mjs' "$HOME/.claude/settings.json"
+          "$RUNNER_TEMP/Pulso/scripts/instalar.sh" --sin-abrir   # actualizar encima de una instalada
+          test ! -e "$HOME/.local/opt/villarja-pulso.anterior"
+          "$HOME/.local/opt/villarja-pulso/scripts/desinstalar.sh"
+          test ! -e "$HOME/.local/opt/villarja-pulso"
+          test ! -e "$HOME/.local/share/applications/villarja-pulso.desktop"
+          if grep -q 'statusline.mjs' "$HOME/.claude/settings.json"; then echo "La linea de estado sigue puesta"; exit 1; fi
