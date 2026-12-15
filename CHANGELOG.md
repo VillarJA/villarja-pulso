@@ -12,6 +12,12 @@ Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
   personaje propio, Ajustes e Historial se dibujan con Avalonia.Headless y Skia y dejan capturas.
   Corren en la CI de los tres sistemas; en Linux, además, se instala, actualiza y desinstala el paquete.
 - `.devcontainer`: GitHub Codespaces con escritorio para probar la interfaz en Linux.
+- **macOS, experimental** (paso 5): la Release trae `Pulso-vX.Y.Z-osx-arm64.tar.gz` y `osx-x64` con
+  `Villar JA Pulso.app` (en la barra de menús, sin Dock; icono `.icns`), empaquetados desde Linux
+  (`scripts/empaquetar-mac.sh`). `instalar-mac.sh` la instala en `~/Applications` de forma
+  recuperable, le quita la cuarentena y la firma ad hoc (sin certificado de Apple); `desinstalar-mac.sh`.
+- La CI abre la app instalada de verdad y guarda una captura: en Linux con una pantalla virtual
+  (Xvfb) y en macOS en la sesión gráfica del runner.
 
 ## 0.10.1 — 15-dic
 

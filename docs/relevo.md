@@ -104,6 +104,11 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **Paso 5 hecho** (15-dic, en 0.11.0, sin publicar): macOS experimental. `.app` arm64/x64
+  empaquetada desde Linux en la publicación; `instalar-mac.sh` (recuperable, quita cuarentena, firma
+  ad hoc) y `desinstalar-mac.sh`. La CI de macOS la instala, la abre de verdad y la desinstala; la
+  de Linux, igual con Xvfb. **Falta**: alguien con Mac que la pruebe, y publicar v0.11.0 (Edwin
+  prefirió dejarla para después).
 - **Paso 4 hecho** (15-dic, 0.11.0): Linux experimental. Pruebas de interfaz sin pantalla (14, con
   capturas) en la CI de los tres sistemas; paquete `linux-x64.tar.gz` en la Release con
   `instalar.sh`/`desinstalar.sh` (recuperable), probado de punta a punta en la CI de Linux;
@@ -138,7 +143,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Publicar v0.11.0 (trae el paquete de Linux); después, paso 5: macOS.
+Paso 6: decidir si Avalonia sustituye a la WPF en Windows (medir con medir-comparar.ps1). Publicar v0.11.0 cuando Edwin diga.
 
 ## Historia corta
 

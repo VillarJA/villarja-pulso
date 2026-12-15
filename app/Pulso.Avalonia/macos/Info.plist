@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Info.plist de la .app de macOS (scripts/empaquetar-mac.sh pone la version). LSUIElement: sin
+     icono en el Dock ni menu de la app, como un widget; se usa desde el icono de la barra de menus. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Villar JA Pulso</string>
+  <key>CFBundleDisplayName</key><string>Villar JA Pulso</string>
+  <key>CFBundleIdentifier</key><string>com.villarja.pulso</string>
+  <key>CFBundleExecutable</key><string>Pulso.Avalonia</string>
+  <key>CFBundleIconFile</key><string>pulso.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleVersion</key><string>VERSION</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

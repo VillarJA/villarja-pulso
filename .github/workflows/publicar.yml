@@ -1,5 +1,5 @@
 # Publica una version: al subir una etiqueta vX.Y.Z compila la app en Windows (WPF, zip) y la de
-# Linux (Avalonia, tar.gz; experimental) y los adjunta a la Release de GitHub. Solo corre con
+# Linux y macOS (Avalonia, tar.gz; experimental) y los adjunta a la Release de GitHub. Solo corre con
 # etiquetas (Windows cuenta x2: unos pocos minutos por version).
 name: publicar
 on:
@@ -47,7 +47,7 @@ jobs:
           generate_release_notes: true
 
   linux:
-    # Despues de Windows: asi no compiten por crear la Release.
+    # Linux y macOS. Despues de Windows: asi no compiten por crear la Release.
     needs: windows
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -70,6 +70,9 @@ jobs:
           proyecto="$(grep -m1 -oP '(?<=<Version>)[^<]+' app/Pulso.Avalonia/Pulso.Avalonia.csproj)"
           [ "v$proyecto" = "$ETIQUETA" ] || { echo "La etiqueta $ETIQUETA no coincide con la version ($proyecto)"; exit 1; }
           scripts/empaquetar-linux.sh "$ETIQUETA" publicado
+          # macOS (.app para Apple Silicon e Intel) tambien desde Linux: un runner de macOS cuenta x10.
+          # Sin certificado de Apple: la firma ad hoc la pone instalar-mac.sh en el Mac.
+          scripts/empaquetar-mac.sh "$ETIQUETA" publicado arm64 x64
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |

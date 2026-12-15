@@ -21,7 +21,7 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 ~60 MB en reposo. No lee tus credenciales.
 
 *A desktop widget with a character that shows how much of your Claude Code and Codex plan limits
-(5-hour and weekly windows) you have left. Windows today; Linux experimental; macOS planned. UI in Spanish.
+(5-hour and weekly windows) you have left. Windows today; Linux and macOS experimental. UI in Spanish.
 [English quick start ↓](#english)*
 
 ![Vistas](docs/diseno/vistas-v03.png)
@@ -30,7 +30,7 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 |---|---|
 | Windows 10/11 (x64) | ✅ Funciona |
 | Linux x64 | 🧪 Experimental (interfaz Avalonia): paquete `.tar.gz` en Releases desde la 0.11; se prueba en la CI sin pantalla — [cómo](#linux-experimental) |
-| macOS | 🔜 Planeado — [plan](docs/multiplataforma.md) |
+| macOS 12+ (Apple Silicon e Intel) | 🧪 Experimental (interfaz Avalonia): `.app` en Releases desde la 0.11, sin firma de Apple; se prueba en la CI de macOS — [cómo](#macos-experimental) |
 
 ## Índice
 
@@ -116,6 +116,28 @@ Desinstalar: `~/.local/opt/villarja-pulso/scripts/desinstalar.sh [--borrar-datos
 `.devcontainer/devcontainer.json`), abre el puerto 6080 en el navegador (contraseña `vscode`) y en la
 terminal: `DISPLAY=:1 dotnet run --project app/Pulso.Avalonia -c Release`. Codespaces gasta horas de
 tu cuenta de GitHub.
+
+### macOS (experimental)
+
+La misma interfaz Avalonia que en Linux, como `Villar JA Pulso.app`: vive en la barra de menús (sin
+icono en el Dock). Sin atajo global ni «ocultar en pantalla completa» por ahora, y aún no se
+actualiza sola.
+
+Requisitos: el **.NET 11 Runtime** (`Microsoft.NETCore.App 11`, el instalador de
+[dotnet.microsoft.com](https://dotnet.microsoft.com/download) para tu Mac), Node (opcional) y Claude
+Code y/o Codex con sesión. Descarga `osx-arm64` (Apple Silicon: M1 y posteriores) u `osx-x64` (Intel).
+
+```bash
+tar -xzf Pulso-vX.Y.Z-osx-arm64.tar.gz
+shasum -a 256 -c Pulso-vX.Y.Z-osx-arm64.tar.gz.sha256   # opcional
+./Pulso/scripts/instalar-mac.sh
+```
+
+**No va firmada por Apple** (no hay certificado de desarrollador): el instalador le quita la marca de
+«descargado de internet» y la firma ad hoc en tu Mac, así que se abre sin el aviso de Gatekeeper.
+Si abres la `.app` directamente desde Descargas sin el instalador, macOS dirá que no puede
+comprobarla: clic derecho → Abrir, o usa el instalador. Queda en `~/Applications`; abrir al iniciar
+sesión, en sus Ajustes. Desinstalar: `./Pulso/scripts/desinstalar-mac.sh [--borrar-datos]`.
 
 ## Primer uso
 
@@ -281,7 +303,7 @@ mascotas, de OpenAI: no están cubiertos por la licencia y Pulso no está afilia
 weekly windows), with a character that drains as you use them, a pace marker, a projection of when
 you'll run out, and notifications. ~1 % of one CPU core and ~60 MB idle. It never reads your
 credentials: Claude usage comes from Claude Code's status line and a tiny `claude -p` probe;
-Codex usage from `codex app-server`. **Windows; Linux experimental** (`.tar.gz` + `scripts/instalar.sh`); macOS planned. The UI is in
+Codex usage from `codex app-server`. **Windows; Linux and macOS experimental** (`.tar.gz` + `scripts/instalar.sh` / `instalar-mac.sh`; the macOS app is not Apple-signed). The UI is in
 Spanish.
 
 1. Install the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download), Node (optional),

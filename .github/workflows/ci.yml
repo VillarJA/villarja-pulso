@@ -34,17 +34,9 @@ jobs:
       - name: Interfaz sin pantalla
         shell: bash
         run: PULSO_CAPTURAS="$RUNNER_TEMP/capturas" dotnet test --project tests/Pulso.Interfaz.Pruebas
-      - name: Capturas de la interfaz
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: capturas-${{ matrix.os }}
-          path: ${{ runner.temp }}/capturas
-          retention-days: 14
-          if-no-files-found: ignore
       - run: node --check scripts/statusline.mjs && node --check scripts/poner-statusline.mjs
-      # Linux: el paquete de la Release y su instalador, de punta a punta en una casa temporal
-      # (sin abrir la app: el runner no tiene pantalla).
+      # Linux: el paquete de la Release y su instalador, de punta a punta en una casa temporal, y la
+      # app instalada abierta de verdad en una pantalla virtual (Xvfb) para una captura.
       - name: Paquete e instalador de Linux
         if: runner.os == 'Linux'
         shell: bash
@@ -60,9 +52,50 @@ jobs:
           test -L "$HOME/.local/bin/pulso"
           grep -q '^Exec="' "$HOME/.local/share/applications/villarja-pulso.desktop"
           grep -q 'statusline.mjs' "$HOME/.claude/settings.json"
+          command -v xvfb-run >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q xvfb; }
+          PULSO_DATOS="$RUNNER_TEMP/aislada" PULSO_CONFIG="$RUNNER_TEMP/aislada" timeout 90 \
+            xvfb-run -a "$HOME/.local/opt/villarja-pulso/Pulso.Avalonia" --captura "$RUNNER_TEMP/capturas/linux-real-duo.png"
+          test -s "$RUNNER_TEMP/capturas/linux-real-duo.png"
           "$RUNNER_TEMP/Pulso/scripts/instalar.sh" --sin-abrir   # actualizar encima de una instalada
           test ! -e "$HOME/.local/opt/villarja-pulso.anterior"
           "$HOME/.local/opt/villarja-pulso/scripts/desinstalar.sh"
           test ! -e "$HOME/.local/opt/villarja-pulso"
           test ! -e "$HOME/.local/share/applications/villarja-pulso.desktop"
           if grep -q 'statusline.mjs' "$HOME/.claude/settings.json"; then echo "La linea de estado sigue puesta"; exit 1; fi
+      # macOS: la .app de la Release y su instalador de punta a punta, y la app abierta de verdad
+      # (los runners de macOS tienen sesion grafica) para una captura. Solo a mano (x10 minutos).
+      - name: Paquete e instalador de macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in scripts/instalar-mac.sh scripts/desinstalar-mac.sh scripts/empaquetar-mac.sh; do bash -n "$f"; done
+          arq=arm64; [ "$(uname -m)" = "x86_64" ] && arq=x64
+          paquete="$(scripts/empaquetar-mac.sh v0.0.0 "$RUNNER_TEMP/paquete" "$arq" | tail -1)"
+          (cd "$RUNNER_TEMP/paquete" && shasum -a 256 -c ./*.sha256)
+          tar -xzf "$paquete" -C "$RUNNER_TEMP"
+          export HOME="$RUNNER_TEMP/casa"; mkdir -p "$HOME/.claude"
+          "$RUNNER_TEMP/Pulso/scripts/instalar-mac.sh" --sin-abrir
+          app="$HOME/Applications/Villar JA Pulso.app"
+          codesign --verify --deep --strict "$app"
+          /usr/libexec/PlistBuddy -c 'Print :LSUIElement' "$app/Contents/Info.plist" | grep -q true
+          grep -q 'statusline.mjs' "$HOME/.claude/settings.json"
+          mkdir -p "$RUNNER_TEMP/capturas"
+          PULSO_DATOS="$RUNNER_TEMP/aislada" PULSO_CONFIG="$RUNNER_TEMP/aislada" \
+            "$app/Contents/MacOS/Pulso.Avalonia" --captura "$RUNNER_TEMP/capturas/mac-real-duo.png" &
+          pid=$!; for i in $(seq 1 60); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+          kill "$pid" 2>/dev/null || true
+          test -s "$RUNNER_TEMP/capturas/mac-real-duo.png"
+          "$RUNNER_TEMP/Pulso/scripts/instalar-mac.sh" --sin-abrir   # actualizar encima de una instalada
+          test ! -e "$app.anterior"
+          "$RUNNER_TEMP/Pulso/scripts/desinstalar-mac.sh"
+          test ! -e "$app"
+          if grep -q 'statusline.mjs' "$HOME/.claude/settings.json"; then echo "La linea de estado sigue puesta"; exit 1; fi
+      - name: Capturas de la interfaz
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-${{ matrix.os }}
+          path: ${{ runner.temp }}/capturas
+          retention-days: 14
+          if-no-files-found: ignore

@@ -19,6 +19,7 @@ WPF se queda en Windows y Avalonia solo se usa para Linux y macOS.
 | `ISistema` (`Sistema.cs`): inicio con el sistema, pantalla completa, atajo, abrir carpeta | Windows completo; Linux y macOS: inicio, avisos y carpeta; sin atajo ni pantalla completa |
 | Ajustes e Historial (ventanas) | Hecho (0.10.1). Capturas iguales a la WPF; solo cambia la barra de desplazamiento (la fina de Avalonia) |
 | CI | Compila y **se dibuja sin pantalla** en Linux, Windows y macOS: 14 pruebas de interfaz (`tests/Pulso.Interfaz.Pruebas`, 0.11) con capturas como artefacto; en Linux además empaqueta, instala, actualiza y desinstala con `instalar.sh` |
+| macOS: paquete e instalador | Hecho (0.11): `.app` (arm64 y x64) en la Release, empaquetada desde Linux; `instalar-mac.sh` (recuperable, quita la cuarentena y firma ad hoc) y `desinstalar-mac.sh`; la CI de macOS la instala, la firma, la abre de verdad (captura) y la desinstala. Sin certificado de Apple. Falta que alguien con Mac la pruebe (barra de menús, avisos, inicio de sesión) |
 | Linux: paquete e instalador | Hecho (0.11): `Pulso-vX.Y.Z-linux-x64.tar.gz` en la Release, `scripts/instalar.sh` (recuperable) y `desinstalar.sh`; Codespaces con escritorio (`.devcontainer`). Falta probarlo a mano en un escritorio real |
 
 **Consumo, primera comparación** (`scripts\medir-comparar.ps1`, 14-dic 09:42, con el equipo al
