@@ -12,6 +12,13 @@ Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
   personaje propio, Ajustes e Historial se dibujan con Avalonia.Headless y Skia y dejan capturas.
   Corren en la CI de los tres sistemas; en Linux, además, se instala, actualiza y desinstala el paquete.
 - `.devcontainer`: GitHub Codespaces con escritorio para probar la interfaz en Linux.
+- **Acoplado a un borde** (Windows, paso 7): Posición → «Acoplado abajo» (sobre la barra de tareas)
+  o «arriba». Una franja de 44 px de lado a lado que Windows reserva como la barra de tareas: las
+  ventanas maximizadas se paran antes y nada la tapa. Personaje a 28 px, cifra y barra por
+  servicio, y el aviso de proyección. Se aparta con apps a pantalla completa y devuelve el espacio
+  al salir.
+- WPF: Alt+F4 sobre el widget dejaba la app viva sin ventana (solo el icono de la bandeja); ahora
+  sale como «Salir».
 - **macOS, experimental** (paso 5): la Release trae `Pulso-vX.Y.Z-osx-arm64.tar.gz` y `osx-x64` con
   `Villar JA Pulso.app` (en la barra de menús, sin Dock; icono `.icns`), empaquetados desde Linux
   (`scripts/empaquetar-mac.sh`). `instalar-mac.sh` la instala en `~/Applications` de forma

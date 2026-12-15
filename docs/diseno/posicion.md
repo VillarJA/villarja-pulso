@@ -34,7 +34,7 @@ descartó como solución principal).
 | **Detrás de las ventanas** (de serie) | Al fondo: nunca tapa una ventana; se ve en el escritorio y en los huecos. **Se asoma** delante con Ctrl+Alt+P, el icono de la bandeja o un aviso (umbral, agotado, volvió, proyección). Vuelve atrás al usar otra ventana, o a los 10 s si nadie lo usa. Un aviso lo asoma sin robar el foco | Hecho (WPF y Avalonia en Windows) |
 | **Encima de todo** | Como hasta 0.8 | Hecho |
 | **Apartarse al pasar el ratón** (opcional, apagado) | Cuando está delante y el ratón pasa por encima: ~15 % visible y los clics atraviesan a la ventana de abajo; con Ctrl se usa. Solo mira el ratón mientras está apartado | Hecho en la WPF y en Avalonia (Windows, 0.9.1); en Linux y macOS no aparece |
-| Acoplado a un borde (appbar) | Vista Tira en una franja reservada arriba o abajo; las ventanas maximizadas se paran antes | **Pendiente** (API de appbar, varios monitores, pantalla completa) |
+| **Acoplado a un borde** (appbar; decidido con Edwin el 15-dic: abajo de serie, con personaje) | Franja de 44 px (escala con «Tamaño») de lado a lado del monitor, abajo sobre la barra de tareas o arriba; Windows la reserva (`SHAppBarMessage`): las ventanas maximizadas se paran antes y nada la tapa. Por servicio: personaje a 28 px, nombre, cifra y barra con marca de ritmo; al final, el aviso de proyección. No se arrastra; con una app a pantalla completa se aparta; se suelta al salir o cerrar | Hecho en la WPF (0.11.0). En Avalonia, no (se comporta como «Encima») |
 
 La configuración anterior (`SiempreVisible`) no se migra: todos pasan a «Detrás», que es lo que
 se decidió como mejor por defecto.
@@ -45,3 +45,6 @@ se decidió como mejor por defecto.
 - Ctrl+Alt+P lo pone delante; sin usarlo, a los 10 s vuelve atrás.
 - Encima: arriba de todas las ventanas normales.
 - Apartarse: con el ratón encima los clics atraviesan; al salir, vuelve a recibirlos.
+- Acoplado abajo (15-dic): en un monitor de 1366×768 con la barra de tareas de 48 px, la franja
+  quedó en 0,676 1366×44 y el área de trabajo pasó de 720 a 676 px; al cerrar con Alt+F4 volvió a
+  720. Matando el proceso, Windows también devuelve el espacio.

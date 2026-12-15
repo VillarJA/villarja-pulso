@@ -6,7 +6,8 @@ using Pulso.Nucleo;
 
 namespace Pulso;
 
-public enum Disposicion { Fila, Columna, Chip, Compacta }
+/// <summary>Franja: como Compacta (nombre, cifra y barra en poco alto), para la franja acoplada.</summary>
+public enum Disposicion { Fila, Columna, Chip, Compacta, Franja }
 
 /// <summary>
 /// Los numeros de un proveedor: cifra con su etiqueta («queda» o «usado»), barra de la ventana
@@ -39,10 +40,10 @@ public partial class Medidor : UserControl
             var columna = value == Disposicion.Columna;
             CabFila.Visibility = columna ? Visibility.Collapsed : Visibility.Visible;
             CabColumna.Visibility = columna ? Visibility.Visible : Visibility.Collapsed;
-            var compacta = value == Disposicion.Compacta;
+            var compacta = value is Disposicion.Compacta or Disposicion.Franja;
             FilaSemana.Visibility = compacta ? Visibility.Collapsed : Visibility.Visible;
             Detalle.Visibility = compacta ? Visibility.Collapsed : Visibility.Visible;
-            Porcentaje.FontSize = value switch { Disposicion.Chip => 18, Disposicion.Compacta => 15, _ => 20 };
+            Porcentaje.FontSize = value switch { Disposicion.Chip => 18, Disposicion.Compacta or Disposicion.Franja => 15, _ => 20 };
             Nombre.FontSize = compacta ? 12 : 13;
             Detalle.TextAlignment = Aviso.TextAlignment = columna ? TextAlignment.Center : TextAlignment.Left;
             Detalle.TextWrapping = columna ? TextWrapping.Wrap : TextWrapping.NoWrap;
@@ -78,13 +79,15 @@ public partial class Medidor : UserControl
             Barra.Width = BarraSem.Width = 0;
             Ritmo.Visibility = Visibility.Collapsed;
             Detalle.Text = _lectura.Mensaje ?? "Sin datos todavía";
-            Detalle.Visibility = Visibility.Visible;
+            // En la franja no cabe una linea mas: el motivo va en el globo de ayuda.
+            Detalle.Visibility = _disp == Disposicion.Franja ? Visibility.Collapsed : Visibility.Visible;
             Detalle.TextWrapping = TextWrapping.Wrap;
+            ToolTip = $"{_lectura.Nombre}: {Detalle.Text}";
             Aviso.Visibility = Visibility.Collapsed;
             Punto.Fill = PuntoC.Fill = _lectura.Estado == EstadoLectura.Error ? ColorError : PuntoQuieto;
             return;
         }
-        if (_disp == Disposicion.Compacta) Detalle.Visibility = Visibility.Collapsed;
+        if (_disp is Disposicion.Compacta or Disposicion.Franja) Detalle.Visibility = Visibility.Collapsed;
         var q = Queda.De(uso, ahora);
         double? valor = q.Corta is { } qc ? Medidas.Valor(_medida, qc) : null;
         double? valorSem = q.Larga is { } ql ? Medidas.Valor(_medida, ql) : null;
@@ -108,7 +111,7 @@ public partial class Medidor : UserControl
         if (valorSem is not null) partes.Add($"sem. {Math.Round(valorSem.Value)}%");
         Detalle.Text = string.Join(_disp == Disposicion.Columna ? "\n" : "  ·  ", partes);
 
-        var compacta = _disp == Disposicion.Compacta;
+        var compacta = _disp is Disposicion.Compacta or Disposicion.Franja;
         if (_lectura.Estado == EstadoLectura.Error)
         {
             Aviso.Text = $"⚠ {_lectura.Mensaje}";

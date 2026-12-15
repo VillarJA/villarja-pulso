@@ -179,7 +179,7 @@ Clic derecho → **Ajustes…** Todo se aplica al momento.
 | Avisos | Notificaciones; umbral 20/30/40 % (también donde la barra pasa a rojo); proyección de agotamiento | Sí · 30 % · Sí |
 | Sonda de Claude | Encendida; como mucho una cada 5/10/15/30 min | Sí · 5 min |
 | Comodidad | Tamaño 80/100/125/150 %; ocultar en pantalla completa; atajo Ctrl+Alt+P | 100 % · Sí · Sí |
-| Panel | Transparencia (opaco, medio, vidrio); posición (detrás de las ventanas o encima de todo); apartarse al pasar el ratón; iniciar con Windows | Opaco · Detrás · No · No |
+| Panel | Transparencia (opaco, medio, vidrio); posición (detrás de las ventanas, encima de todo o **acoplado** en una franja abajo o arriba que Windows reserva, como la barra de tareas); apartarse al pasar el ratón; iniciar con Windows | Opaco · Detrás · No · No |
 | Historial | Borrar (pide confirmación en el mismo botón) | 90 días |
 
 La configuración vive en `%APPDATA%\VillarJA\Pulso\config.json`.

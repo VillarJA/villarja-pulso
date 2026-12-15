@@ -22,10 +22,23 @@ public sealed class Config
     public string Medida { get; set; } = "queda";
     /// <summary>
     /// detras (de serie): al fondo, nunca tapa una ventana; se asoma con el atajo, la bandeja o un
-    /// aviso. encima: por encima de todo. Sustituye a «SiempreVisible» (0.9).
+    /// aviso. encima: por encima de todo. acoplado: franja reservada en un borde (Borde), como la
+    /// barra de tareas. Sustituye a «SiempreVisible» (0.9).
     /// </summary>
     public string Posicion { get; set; } = "detras";
-    public static readonly string[] Posiciones = ["detras", "encima"];
+    public static readonly string[] Posiciones = ["detras", "encima", "acoplado"];
+    /// <summary>Borde de la franja acoplada: abajo (sobre la barra de tareas) o arriba.</summary>
+    public string Borde { get; set; } = "abajo";
+
+    /// <summary>Lo que se ve marcado en Ajustes y en el menu: detras, encima, abajo o arriba.</summary>
+    public string PosicionVisible() => Posicion == "acoplado" ? Borde : Posicion;
+
+    /// <summary>De lo elegido en Ajustes o el menu (detras, encima, abajo, arriba) a la configuracion.</summary>
+    public void ElegirPosicion(string id)
+    {
+        if (id is "abajo" or "arriba") { Posicion = "acoplado"; Borde = id; }
+        else if (Array.IndexOf(Posiciones, id) >= 0) Posicion = id;
+    }
     /// <summary>Una vez al dia, mirar en GitHub si hay una version nueva (docs/diseno/actualizar.md).</summary>
     public bool BuscarActualizaciones { get; set; } = true;
     /// <summary>Cuando se miro por ultima vez (una vez al dia, aunque se reinicie Pulso).</summary>
@@ -97,6 +110,7 @@ public sealed class Config
         c.Umbral = Math.Clamp(c.Umbral, 5, 60);
         if (c.Tamano is not (80 or 100 or 125 or 150)) c.Tamano = 100;
         if (Array.IndexOf(Posiciones, c.Posicion) < 0) c.Posicion = "detras";
+        if (c.Borde is not ("abajo" or "arriba")) c.Borde = "abajo";
         c.MinutosSonda = Math.Clamp(c.MinutosSonda, 1, 60);
         // Va en la linea de comandos de la sonda: solo un nombre de modelo, nunca otra cosa.
         if (!ModeloValido(c.ModeloSonda)) c.ModeloSonda = "sonnet";

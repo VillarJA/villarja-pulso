@@ -33,6 +33,31 @@ public sealed class ConfigPruebas : IDisposable
     }
 
     [Theory]
+    [InlineData("abajo", "acoplado", "abajo")]
+    [InlineData("arriba", "acoplado", "arriba")]
+    [InlineData("encima", "encima", "abajo")]
+    [InlineData("detras", "detras", "abajo")]
+    [InlineData("otra-cosa", "detras", "abajo")]
+    public void ElegirPosicionYVerla(string elegida, string posicion, string borde)
+    {
+        var c = new Config();
+        c.ElegirPosicion(elegida);
+        Assert.Equal(posicion, c.Posicion);
+        Assert.Equal(borde, c.Borde);
+        Assert.Equal(posicion == "acoplado" ? borde : posicion, c.PosicionVisible());
+    }
+
+    [Fact]
+    public void BordeNoValidoVuelveAbajo()
+    {
+        Directory.CreateDirectory(_carpeta);
+        File.WriteAllText(Path.Combine(_carpeta, "config.json"), """{"Posicion":"acoplado","Borde":"izquierda"}""");
+        var c = Config.Cargar();
+        Assert.Equal("acoplado", c.Posicion);
+        Assert.Equal("abajo", c.Borde);
+    }
+
+    [Theory]
     [InlineData("encima", "encima")]
     [InlineData("detras", "detras")]
     [InlineData("arriba", "detras")]

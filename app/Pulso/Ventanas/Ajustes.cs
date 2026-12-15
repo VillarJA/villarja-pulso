@@ -220,11 +220,11 @@ public sealed class Ajustes : Window
         _cuerpo.Children.Add(Segmentos([("opaco", "Opaco"), ("medio", "Medio"), ("vidrio", "Vidrio")], _config.Opacidad,
             v => { _config.Opacidad = v; Cambio(); }, "Transparencia"));
         _cuerpo.Children.Add(new TextBlock { Text = "Posición", Style = (Style)FindResource("Titulo") });
-        _cuerpo.Children.Add(Segmentos([("detras", "Detrás de las ventanas"), ("encima", "Encima de todo")], _config.Posicion,
-            v => { _config.Posicion = v; Cambio(); }, "Posición"));
+        _cuerpo.Children.Add(Segmentos([("detras", "Detrás de las ventanas"), ("encima", "Encima de todo"), ("abajo", "Acoplado abajo"), ("arriba", "Acoplado arriba")],
+            _config.PosicionVisible(), v => { _config.ElegirPosicion(v); Cambio(); }, "Posición"));
         _cuerpo.Children.Add(new TextBlock
         {
-            Text = "Detrás no tapa nada: se asoma con Ctrl+Alt+P, el icono de la bandeja o un aviso, y vuelve atrás al usar otra ventana.",
+            Text = "Detrás no tapa nada: se asoma con Ctrl+Alt+P, el icono de la bandeja o un aviso, y vuelve atrás al usar otra ventana. Acoplado: una franja de lado a lado que Windows reserva, como la barra de tareas (la vista elegida vuelve al desacoplar).",
             Style = (Style)FindResource("Nota"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8),
         });
         _cuerpo.Children.Add(Fila("Apartarse al pasar el ratón", "Cuando está delante: casi transparente y los clics pasan a la ventana de abajo. Mantén Ctrl para usarlo.",

@@ -63,7 +63,7 @@ public partial class MainWindow : Window
         Loaded += (_, _) => IniciarPosicion();
         SourceInitialized += (_, _) => IniciarAtajo();
         IniciarPantallaCompleta();
-        LocationChanged += (_, _) => { if (!Captura.Activa) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
+        LocationChanged += (_, _) => { if (!Captura.Activa && !_esBarra) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
         _guardarPosicion.Tick += (_, _) => { _guardarPosicion.Stop(); _config.X = Left; _config.Y = Top; _config.Guardar(); };
         if (!Arg("--capas")) SourceInitialized += (_, _) => Vidrio.Aplicar(this);
 
@@ -78,9 +78,13 @@ public partial class MainWindow : Window
         _medirme.Tick += (_, _) => Medirme();
         _medirme.Start();
 
+        // Alt+F4 o el sistema cierran la ventana: con ShutdownMode=OnExplicitShutdown la app seguiria
+        // viva sin ventana (solo el icono de la bandeja). Se sale por Cerrar (como Avalonia, Codex B4).
+        Closing += (_, e) => { if (_cerrando || Captura.Activa) return; e.Cancel = true; Dispatcher.BeginInvoke(Cerrar); };
         // Arrastrar mueve; doble clic alterna entre «solo el muñeco» y la vista de antes.
         MouseLeftButtonDown += (_, e) =>
         {
+            if (Acoplado) return; // la franja no se arrastra ni cambia de vista
             if (e.ClickCount == 2) { AlternarMinima(); e.Handled = true; return; }
             try { DragMove(); } catch (InvalidOperationException) { }
         };
@@ -198,10 +202,11 @@ public partial class MainWindow : Window
         _munecoMinimo = null;
         _puntosMinimo = null;
         _tendencia = null;
+        _avisoFranja = null;
         var provs = _catalogo.Encendidos;
         var vista = _config.Vista;
         Panel.Visibility = vista == "minima" ? Visibility.Collapsed : Visibility.Visible;
-        Panel.CornerRadius = new CornerRadius(vista == "tira" ? 14 : 22);
+        Panel.CornerRadius = new CornerRadius(EsFranja ? 0 : vista == "tira" ? 14 : 22);
 
         if (provs.Count == 0 && vista != "minima")
         {
@@ -216,7 +221,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        Vista.Content = vista switch
+        Vista.Content = EsFranja ? VistaFranja(provs) : vista switch
         {
             "lista" => VistaLista(provs),
             "tira" => VistaTira(provs),
@@ -331,6 +336,7 @@ public partial class MainWindow : Window
     void Actualizar()
     {
         var ahora = DateTimeOffset.Now;
+        string? avisoFranja = null;
         Lectura? peor = null;
         double quedaPeor = 101;
         foreach (var t in _tarjetas)
@@ -339,8 +345,12 @@ public partial class MainWindow : Window
             var l = Lecturas.Para(p, Captura.Activa);
             var medida = Medidas.Elegir(_config.Medida, p.MedidaNativa);
             var agotara = l.Uso is { } ua ? Agotara(p.Id, ua) : null;
-            t.Medidor.Mostrar(l, p.VentanaCorta, medida, _config.Vista is "duo" or "tira" or "compacta" ? Corto(p) : null, _config.Umbral, agotara);
-            if (agotara is { } ag) AvisarProyeccion(p.Id, p.Nombre, ag, l.Uso?.Corta?.Reinicia);
+            t.Medidor.Mostrar(l, p.VentanaCorta, medida, EsFranja || _config.Vista is "duo" or "tira" or "compacta" ? Corto(p) : null, _config.Umbral, agotara);
+            if (agotara is { } ag)
+            {
+                AvisarProyeccion(p.Id, p.Nombre, ag, l.Uso?.Corta?.Reinicia);
+                avisoFranja ??= $"{Corto(p)}: a este ritmo, sin margen a las {ag.ToLocalTime():HH:mm}";
+            }
             var queda = l.Uso is { } u ? Queda.De(u, ahora).Minimo : 100;
             if (l.Uso is not null) Avisar(p, queda, l);
             if (l.Uso is { } uu)
@@ -358,6 +368,7 @@ public partial class MainWindow : Window
                 mu.Respirar(Activo(p.Id));
             }
         }
+        if (_avisoFranja is not null) _avisoFranja.Text = avisoFranja ?? "";
 
         if (_munecoMinimo is not null && _puntosMinimo is not null)
         {
@@ -451,7 +462,7 @@ public partial class MainWindow : Window
         "vista" => _config.Vista,
         "medida" => _config.Medida,
         "personaje" => _config.Personaje,
-        "posicion" => _config.Posicion,
+        "posicion" => _config.PosicionVisible(),
         _ => "",
     };
 
@@ -505,10 +516,10 @@ public partial class MainWindow : Window
 
         menu.Items.Add(new Separator());
         var posicion = new MenuItem { Header = "Posición" };
-        foreach (var (id, texto) in new[] { ("detras", "Detrás de las ventanas"), ("encima", "Encima de todo") })
+        foreach (var (id, texto) in new[] { ("detras", "Detrás de las ventanas"), ("encima", "Encima de todo"), ("abajo", "Acoplado abajo (franja)"), ("arriba", "Acoplado arriba (franja)") })
         {
             var item = new MenuItem { Header = texto, IsCheckable = true, Tag = "posicion:" + id };
-            item.Click += (_, _) => { _config.Posicion = id; _config.Guardar(); AplicarPosicion(); };
+            item.Click += (_, _) => { _config.ElegirPosicion(id); _config.Guardar(); AplicarConfig(); };
             posicion.Items.Add(item);
         }
         posicion.Items.Add(new Separator());
@@ -589,9 +600,16 @@ public partial class MainWindow : Window
         Actualizar();
     }
 
+    bool _cerrando;
+
+    /// <summary>Salida de la app (menu, bandeja o Alt+F4). Se puede llamar varias veces.</summary>
     internal void Cerrar()
     {
-        _config.X = Left; _config.Y = Top; _config.Guardar();
+        if (_cerrando) return;
+        _cerrando = true;
+        if (!_esBarra) { _config.X = Left; _config.Y = Top; }
+        _config.Guardar();
+        Soltar(); // devuelve a Windows la franja reservada
         _bandeja.Visible = false;
         _bandeja.Dispose();
         _ajustes?.Close();

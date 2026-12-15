@@ -42,8 +42,9 @@ motion:
 4. **Nada se anima en reposo**: el movimiento significa «está gastando».
 5. **Rojo = aviso** (queda ≤ umbral, error, proyección) y la cuña de la marca. Nada más.
 6. **No tapa el trabajo**: de serie vive detrás de las ventanas y se asoma cuando se le llama (atajo,
-   bandeja) o cuando hay un aviso; vuelve atrás solo. «Encima de todo» es una opción, no la regla
-   (`docs/diseno/posicion.md`).
+   bandeja) o cuando hay un aviso; vuelve atrás solo. «Encima de todo» es una opción, no la regla.
+   Para tenerlo siempre a la vista sin tapar: **acoplado**, una franja que Windows reserva como la
+   barra de tareas (`docs/diseno/posicion.md`).
 
 ## Vistas
 

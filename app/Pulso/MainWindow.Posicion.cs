@@ -66,7 +66,9 @@ public partial class MainWindow
         Volver();
         Topmost = !Detras;
         AlFondo();
+        AplicarAcoplado();
     }
+
 
     /// <summary>Al fondo de todas las ventanas (en modo «detras»), sin tocar el foco.</summary>
     void AlFondo()

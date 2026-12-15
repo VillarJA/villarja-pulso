@@ -104,6 +104,11 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **Paso 7 hecho** (15-dic, en 0.11.0, sin publicar): «Acoplado a un borde» en la WPF (abajo de
+  serie, con personaje; decidido con Edwin). Appbar de Windows: probada en el escritorio real (el
+  área de trabajo baja 44 px y vuelve al cerrar). De paso: Alt+F4 en la WPF dejaba la app viva sin
+  ventana; corregido. No instalada aún en el equipo de Edwin (tiene la 0.10.0).
+- **Paso 6**: Edwin aceptó mantener la WPF en Windows (15-dic).
 - **Paso 5 hecho** (15-dic, en 0.11.0, sin publicar): macOS experimental. `.app` arm64/x64
   empaquetada desde Linux en la publicación; `instalar-mac.sh` (recuperable, quita cuarentena, firma
   ad hoc) y `desinstalar-mac.sh`. La CI de macOS la instala, la abre de verdad y la desinstala; la
@@ -149,7 +154,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Paso 6: respuesta de Edwin a la propuesta (mantener WPF en Windows) y, si se quiere una sola app, llevar el aviso de actualización a Avalonia. Publicar v0.11.0 cuando Edwin diga.
+Paso 8: revisar `docs/inventario.md` y `docs/diseno/propuestas.md`. Publicar v0.11.0 (Linux, macOS y la franja acoplada) cuando Edwin diga.
 
 ## Historia corta
 
