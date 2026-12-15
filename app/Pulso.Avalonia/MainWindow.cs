@@ -15,7 +15,7 @@ namespace Pulso.Av;
 /// El widget en Avalonia: las mismas cinco vistas que la WPF (app/Pulso/MainWindow.xaml.cs), el
 /// menu, la proyeccion, los avisos, la medicion propia y las ventanas de Ajustes e Historial.
 /// </summary>
-public sealed class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     readonly Config _config = Config.Cargar();
     readonly Historial _historial = new();
@@ -109,6 +109,7 @@ public sealed class MainWindow : Window
         PointerEntered += (_, _) => Apartarse();
         _apartado.Tick += (_, _) => { if (_sistema.DebeVolver(this)) Volver(); };
         // --probar-aviso: un aviso de muestra a los 3 s (para ver como sale, sin esperar un umbral).
+        IniciarActualizaciones();
         if (Arg("--probar-aviso"))
         {
             var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -616,6 +617,9 @@ public sealed class MainWindow : Window
     ContextMenu CrearMenu()
     {
         var menu = new ContextMenu();
+        // Arriba del todo y solo si hay version nueva (MainWindow.Actualizar.cs).
+        menu.Items.Add(_actualizar);
+        menu.Items.Add(_trasActualizar);
         var vista = new MenuItem { Header = "Vista" };
         foreach (var (id, t) in new[] { ("duo", "Dúo: una gota por servicio"), ("lista", "Lista: filas"), ("tira", "Tira: horizontal"), ("compacta", "Compacta: solo barras"), ("minima", "Solo el muñeco") })
             vista.Items.Add(Opcion(t, () => _config.Vista == id, () =>

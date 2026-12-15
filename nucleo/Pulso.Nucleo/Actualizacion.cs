@@ -1,13 +1,35 @@
+using System.Formats.Tar;
 using System.IO.Compression;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Pulso.Nucleo;
 
-/// <summary>Una version publicada mas nueva que la instalada, con su zip y su SHA-256.</summary>
+/// <summary>Una version publicada mas nueva que la instalada, con su paquete y su SHA-256.</summary>
 public sealed record Novedad(Version Version, string Pagina, string Zip, string Sha);
+
+/// <summary>
+/// El paquete de la Release para un sistema: como se llama (Pulso-vX.Y.Z-«Sufijo»), su instalador y
+/// el ensamblado del que se lee la version, rutas dentro del paquete descomprimido.
+/// </summary>
+public sealed record Paquete(string Sufijo, string Instalador, string Ensamblado)
+{
+    public static readonly Paquete Windows = new("win-x64.zip", "scripts/instalar.ps1", "Pulso.exe");
+    public static readonly Paquete Linux = new("linux-x64.tar.gz", "Pulso/scripts/instalar.sh", "Pulso/Pulso.Avalonia.dll");
+    public static Paquete Mac(Architecture arq) => new(
+        $"osx-{(arq == Architecture.Arm64 ? "arm64" : "x64")}.tar.gz", "Pulso/scripts/instalar-mac.sh",
+        "Pulso/Villar JA Pulso.app/Contents/MacOS/Pulso.Avalonia.dll");
+
+    /// <summary>El de este equipo para la interfaz Avalonia (Linux x64 o macOS); null si no hay paquete.</summary>
+    public static Paquete? Avalonia =>
+        OperatingSystem.IsLinux() && RuntimeInformation.OSArchitecture == Architecture.X64 ? Linux :
+        OperatingSystem.IsMacOS() ? Mac(RuntimeInformation.OSArchitecture) : null;
+
+    public bool EsTar => Sufijo.EndsWith(".tar.gz", StringComparison.Ordinal);
+}
 
 /// <summary>
 /// Actualizaciones desde las Releases de GitHub (docs/diseno/actualizar.md). Solo pregunta a
@@ -36,11 +58,13 @@ public static partial class Actualizacion
     static Version Normal(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
 
     /// <summary>
-    /// La novedad que describe el JSON de la ultima Release, si es mas nueva que la actual y trae un
-    /// zip de Windows con su .sha256 en las direcciones de este repo. Si no, null.
+    /// La novedad que describe el JSON de la ultima Release, si es mas nueva que la actual y trae el
+    /// paquete de este sistema (de serie, el zip de Windows) con su .sha256 en las direcciones de este
+    /// repo. Si no, null.
     /// </summary>
-    public static Novedad? Interpretar(string json, Version actual)
+    public static Novedad? Interpretar(string json, Version actual, Paquete? paquete = null)
     {
+        paquete ??= Paquete.Windows;
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
         if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) return null;
@@ -54,8 +78,8 @@ public static partial class Actualizacion
                 var nombre = a.GetProperty("name").GetString();
                 var url = a.GetProperty("browser_download_url").GetString();
                 if (url is null || !url.StartsWith(Descargas, StringComparison.Ordinal)) continue;
-                if (nombre == $"Pulso-v{v}-win-x64.zip") zip = url;
-                else if (nombre == $"Pulso-v{v}-win-x64.zip.sha256") sha = url;
+                if (nombre == $"Pulso-v{v}-{paquete.Sufijo}") zip = url;
+                else if (nombre == $"Pulso-v{v}-{paquete.Sufijo}.sha256") sha = url;
             }
         var pagina = r.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
         if (!pagina.StartsWith($"https://github.com/{Repo}/releases/", StringComparison.Ordinal)) pagina = $"https://github.com/{Repo}/releases";
@@ -80,14 +104,14 @@ public static partial class Actualizacion
     }
 
     /// <summary>Pregunta a GitHub por la ultima Release. null si no hay nada nuevo o no se pudo saber.</summary>
-    public static async Task<Novedad?> Buscar(Version actual, CancellationToken ct = default)
+    public static async Task<Novedad?> Buscar(Version actual, Paquete? paquete = null, CancellationToken ct = default)
     {
         try
         {
             using var http = Cliente();
             http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             var json = await http.GetStringAsync(Api, ct);
-            return Interpretar(json, actual);
+            return Interpretar(json, actual, paquete);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or KeyNotFoundException)
         {
@@ -97,10 +121,10 @@ public static partial class Actualizacion
     }
 
     /// <summary>
-    /// Descarga el zip y su .sha256, comprueba el hash y lo descomprime en una carpeta privada.
-    /// Devuelve la ruta del instalador (scripts/instalar.ps1) o lanza con el motivo.
+    /// Descarga el paquete y su .sha256, comprueba el hash y lo descomprime en una carpeta privada.
+    /// Devuelve la ruta del instalador (de serie scripts/instalar.ps1) o lanza con el motivo.
     /// </summary>
-    public static async Task<string> Preparar(Novedad n, CancellationToken ct = default)
+    public static async Task<string> Preparar(Novedad n, Paquete? paquete = null, CancellationToken ct = default)
     {
         if (!n.Zip.StartsWith(Descargas, StringComparison.Ordinal) || !n.Sha.StartsWith(Descargas, StringComparison.Ordinal))
             throw new InvalidDataException("La descarga no viene de las Releases de Pulso");
@@ -111,24 +135,43 @@ public static partial class Actualizacion
         var esperado = HashDe(System.Text.Encoding.ASCII.GetString(await Bajar(http, n.Sha, TopeSha, plazo.Token)))
             ?? throw new InvalidDataException("El archivo .sha256 no trae un hash");
         var bytes = await Bajar(http, n.Zip, TopeZip, plazo.Token);
-        return Descomprimir(bytes, esperado, n.Version);
+        return Descomprimir(bytes, esperado, n.Version, paquete);
     }
 
     /// <summary>Comprueba el hash y descomprime (separado de la descarga para poder probarlo).</summary>
-    public static string Descomprimir(byte[] zip, string esperado, Version version)
+    public static string Descomprimir(byte[] zip, string esperado, Version version, Paquete? paquete = null)
     {
+        paquete ??= Paquete.Windows;
         var real = Convert.ToHexStringLower(SHA256.HashData(zip));
         if (real != esperado.ToLowerInvariant()) throw new InvalidDataException("El SHA-256 del zip no coincide con el publicado");
         var destino = Path.Combine(Rutas.CarpetaPrivada(Path.Combine(Rutas.Datos, "actualizacion")), version.ToString());
         if (Directory.Exists(destino)) Directory.Delete(destino, recursive: true);
         Directory.CreateDirectory(destino);
         using (var ms = new MemoryStream(zip))
-            // ExtractToDirectory rechaza entradas que salgan de la carpeta (zip slip).
-            ZipFile.ExtractToDirectory(ms, destino);
-        var instalador = Path.Combine(destino, "scripts", "instalar.ps1");
-        if (!File.Exists(instalador) || !File.Exists(Path.Combine(destino, "Pulso.exe")))
-            throw new InvalidDataException("El zip no trae Pulso.exe y scripts/instalar.ps1");
+        {
+            // Los dos rechazan entradas que salgan de la carpeta (zip slip).
+            if (paquete.EsTar)
+            {
+                using var gz = new GZipStream(ms, CompressionMode.Decompress);
+                TarFile.ExtractToDirectory(gz, destino, overwriteFiles: false);
+            }
+            else ZipFile.ExtractToDirectory(ms, destino);
+        }
+        var instalador = Path.Combine(destino, Local(paquete.Instalador));
+        if (!File.Exists(instalador) || !File.Exists(Path.Combine(destino, Local(paquete.Ensamblado))))
+            throw new InvalidDataException($"El paquete no trae {paquete.Ensamblado} y {paquete.Instalador}");
         return instalador;
+    }
+
+    /// <summary>Una ruta del paquete (con «/») con el separador de este sistema.</summary>
+    public static string Local(string rutaDelPaquete) => rutaDelPaquete.Replace('/', Path.DirectorySeparatorChar);
+
+    /// <summary>La carpeta descomprimida de un instalador que devolvio Preparar/Descomprimir.</summary>
+    public static string Raiz(string instalador, Paquete paquete)
+    {
+        var r = instalador;
+        foreach (var _ in paquete.Instalador.Split('/')) r = Path.GetDirectoryName(r)!;
+        return r;
     }
 
     /// <summary>HTTPS y un servidor de GitHub (github.com o *.githubusercontent.com).</summary>

@@ -19,7 +19,7 @@ jobs:
       matrix:
         os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,6 +62,25 @@ jobs:
           test ! -e "$HOME/.local/opt/villarja-pulso"
           test ! -e "$HOME/.local/share/applications/villarja-pulso.desktop"
           if grep -q 'statusline.mjs' "$HOME/.claude/settings.json"; then echo "La linea de estado sigue puesta"; exit 1; fi
+      # Linux: el aviso de actualizacion de punta a punta contra la Release publicada. Una version
+      # marcada 0.0.1 con --actualizar encuentra la ultima, la baja, comprueba SHA-256 y version,
+      # lanza su instalar.sh y la deja instalada y abierta.
+      - name: Actualizacion automatica en Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/casa2"; mkdir -p "$HOME/.claude"
+          dotnet publish app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release -r linux-x64 --self-contained false -p:Version=0.0.1 -o "$RUNNER_TEMP/vieja" -nologo -v q
+          aislada="$RUNNER_TEMP/aislada2"; mkdir -p "$aislada"
+          PULSO_DATOS="$aislada" PULSO_CONFIG="$aislada" xvfb-run -a "$RUNNER_TEMP/vieja/Pulso.Avalonia" --actualizar > "$RUNNER_TEMP/vieja.log" 2>&1 &
+          instalada="$HOME/.local/opt/villarja-pulso/Pulso.Avalonia.dll"
+          for i in $(seq 1 90); do [ -f "$instalada" ] && break; sleep 2; done
+          cat "$aislada/pulso.log" 2>/dev/null | grep actualizar || true
+          test -f "$instalada"
+          grep -q '0.0.1 -> ' "$aislada/pulso.log"
+          sleep 5; pgrep -f "$HOME/.local/opt/villarja-pulso/Pulso.Avalonia" > /dev/null && echo "la version nueva quedo abierta"
+          pkill -f villarja-pulso || true; pkill -f "$RUNNER_TEMP/vieja" || true; pkill Xvfb || true
       # macOS: la .app de la Release y su instalador de punta a punta, y la app abierta de verdad
       # (los runners de macOS tienen sesion grafica) para una captura. Solo a mano (x10 minutos).
       - name: Paquete e instalador de macOS
@@ -91,6 +110,23 @@ jobs:
           "$RUNNER_TEMP/Pulso/scripts/desinstalar-mac.sh"
           test ! -e "$app"
           if grep -q 'statusline.mjs' "$HOME/.claude/settings.json"; then echo "La linea de estado sigue puesta"; exit 1; fi
+      - name: Actualizacion automatica en macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/casa2"; mkdir -p "$HOME/.claude"
+          arq=arm64; [ "$(uname -m)" = "x86_64" ] && arq=x64
+          dotnet publish app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release -r "osx-$arq" --self-contained false -p:Version=0.0.1 -o "$RUNNER_TEMP/vieja" -nologo -v q
+          aislada="$RUNNER_TEMP/aislada2"; mkdir -p "$aislada"
+          PULSO_DATOS="$aislada" PULSO_CONFIG="$aislada" "$RUNNER_TEMP/vieja/Pulso.Avalonia" --actualizar > "$RUNNER_TEMP/vieja.log" 2>&1 &
+          instalada="$HOME/Applications/Villar JA Pulso.app/Contents/MacOS/Pulso.Avalonia.dll"
+          for i in $(seq 1 90); do [ -f "$instalada" ] && break; sleep 2; done
+          cat "$aislada/pulso.log" 2>/dev/null | grep actualizar || true
+          test -f "$instalada"
+          grep -q '0.0.1 -> ' "$aislada/pulso.log"
+          codesign --verify --deep --strict "$HOME/Applications/Villar JA Pulso.app"
+          pkill -f "Villar JA Pulso.app" || true; pkill -f "$RUNNER_TEMP/vieja" || true
       - name: Capturas de la interfaz
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

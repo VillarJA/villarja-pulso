@@ -227,6 +227,10 @@ public sealed class Ajustes : Window
             _cuerpo.Children.Add(Fila("Atajo Ctrl+Alt+P", "Muestra u oculta el widget desde cualquier app. Si otra app ya lo usa, no se activa (queda en el registro).",
                 Interruptor(_config.Atajo, "Atajo Ctrl+Alt+P", v => { _config.Atajo = v; Cambio(); })));
 
+        if (Paquete.Avalonia is not null)
+            _cuerpo.Children.Add(Fila("Buscar actualizaciones", "Una vez al día mira en GitHub si hay una versión nueva y te avisa; se instala solo si aceptas (clic derecho → Actualizar).",
+                Interruptor(_config.BuscarActualizaciones, "Buscar actualizaciones", v => { _config.BuscarActualizaciones = v; Cambio(); })));
+
         _cuerpo.Children.Add(Seccion("Panel"));
         _cuerpo.Children.Add(Titulo("Transparencia"));
         _cuerpo.Children.Add(Segmentos([("opaco", "Opaco"), ("medio", "Medio"), ("vidrio", "Vidrio")], _config.Opacidad,

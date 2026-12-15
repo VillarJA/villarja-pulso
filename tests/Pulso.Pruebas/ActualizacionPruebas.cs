@@ -1,4 +1,6 @@
+using System.Formats.Tar;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Pulso.Nucleo;
 
@@ -18,10 +20,12 @@ public sealed class ActualizacionPruebas : IDisposable
     {
         var o = origen ?? $"https://github.com/{Actualizacion.Repo}/releases/download/{tag}";
         var v = tag.TrimStart('v');
+        var assets = string.Join(",", new[] { "win-x64.zip", "linux-x64.tar.gz", "osx-arm64.tar.gz", "osx-x64.tar.gz" }
+            .SelectMany(suf => new[] { $"Pulso-v{v}-{suf}", $"Pulso-v{v}-{suf}.sha256" })
+            .Select(n => $$"""{"name":"{{n}}","browser_download_url":"{{o}}/{{n}}"}"""));
         return $$"""
             {"tag_name":"{{tag}}","html_url":"https://github.com/{{Actualizacion.Repo}}/releases/tag/{{tag}}","draft":false,"prerelease":{{(pre ? "true" : "false")}},
-             "assets":[{"name":"Pulso-v{{v}}-win-x64.zip","browser_download_url":"{{o}}/Pulso-v{{v}}-win-x64.zip"},
-                       {"name":"Pulso-v{{v}}-win-x64.zip.sha256","browser_download_url":"{{o}}/Pulso-v{{v}}-win-x64.zip.sha256"}]}
+             "assets":[{{assets}}]}
             """;
     }
 
@@ -46,6 +50,15 @@ public sealed class ActualizacionPruebas : IDisposable
         Assert.Equal(new Version(0, 10, 0), n.Version);
         Assert.EndsWith("Pulso-v0.10.0-win-x64.zip", n.Zip);
         Assert.EndsWith(".zip.sha256", n.Sha);
+    }
+
+    [Fact]
+    public void CadaSistemaTomaSuPaquete()
+    {
+        Assert.EndsWith("Pulso-v0.10.0-linux-x64.tar.gz", Actualizacion.Interpretar(Release("v0.10.0"), V090, Paquete.Linux)!.Zip);
+        Assert.EndsWith("Pulso-v0.10.0-osx-arm64.tar.gz", Actualizacion.Interpretar(Release("v0.10.0"), V090, Paquete.Mac(Architecture.Arm64))!.Zip);
+        Assert.EndsWith("Pulso-v0.10.0-osx-x64.tar.gz.sha256", Actualizacion.Interpretar(Release("v0.10.0"), V090, Paquete.Mac(Architecture.X64))!.Sha);
+        Assert.EndsWith("Pulso-v0.10.0-win-x64.zip", Actualizacion.Interpretar(Release("v0.10.0"), V090)!.Zip);
     }
 
     [Theory]
@@ -114,6 +127,56 @@ public sealed class ActualizacionPruebas : IDisposable
     {
         var zip = Zip("../fuera.txt", "Pulso.exe", "scripts/instalar.ps1");
         Assert.ThrowsAny<IOException>(() => Actualizacion.Descomprimir(zip, Convert.ToHexStringLower(SHA256.HashData(zip)), new Version(0, 10, 0)));
+    }
+
+    static byte[] TarGz(params string[] archivos)
+    {
+        using var ms = new MemoryStream();
+        using (var gz = new GZipStream(ms, CompressionLevel.Fastest, leaveOpen: true))
+        using (var tar = new TarWriter(gz))
+            foreach (var a in archivos)
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, a) { DataStream = new MemoryStream("x"u8.ToArray()) });
+        return ms.ToArray();
+    }
+
+    [Fact]
+    public void DescomprimeElTarDeLinux()
+    {
+        var paquete = TarGz("Pulso/Pulso.Avalonia.dll", "Pulso/scripts/instalar.sh");
+        var instalador = Actualizacion.Descomprimir(paquete, Convert.ToHexStringLower(SHA256.HashData(paquete)), new Version(0, 12, 0), Paquete.Linux);
+        Assert.True(File.Exists(instalador));
+        Assert.EndsWith(Path.Combine("scripts", "instalar.sh"), instalador);
+        Assert.True(File.Exists(Path.Combine(Actualizacion.Raiz(instalador, Paquete.Linux), Actualizacion.Local(Paquete.Linux.Ensamblado))));
+    }
+
+    [Fact]
+    public void DescomprimeElTarDeMac()
+    {
+        var mac = Paquete.Mac(Architecture.Arm64);
+        var paquete = TarGz("Pulso/Villar JA Pulso.app/Contents/MacOS/Pulso.Avalonia.dll", "Pulso/scripts/instalar-mac.sh");
+        var instalador = Actualizacion.Descomprimir(paquete, Convert.ToHexStringLower(SHA256.HashData(paquete)), new Version(0, 12, 0), mac);
+        Assert.True(File.Exists(Path.Combine(Actualizacion.Raiz(instalador, mac), Actualizacion.Local(mac.Ensamblado))));
+    }
+
+    [Fact]
+    public void TarConHashErroneoNo()
+    {
+        var paquete = TarGz("Pulso/Pulso.Avalonia.dll", "Pulso/scripts/instalar.sh");
+        Assert.Throws<InvalidDataException>(() => Actualizacion.Descomprimir(paquete, new string('0', 64), new Version(0, 12, 0), Paquete.Linux));
+    }
+
+    [Fact]
+    public void TarQueSaleDeSuCarpetaNo()
+    {
+        var paquete = TarGz("../fuera.sh", "Pulso/Pulso.Avalonia.dll", "Pulso/scripts/instalar.sh");
+        Assert.ThrowsAny<IOException>(() => Actualizacion.Descomprimir(paquete, Convert.ToHexStringLower(SHA256.HashData(paquete)), new Version(0, 12, 0), Paquete.Linux));
+    }
+
+    [Fact]
+    public void TarSinInstaladorNo()
+    {
+        var paquete = TarGz("Pulso/otra-cosa.txt");
+        Assert.Throws<InvalidDataException>(() => Actualizacion.Descomprimir(paquete, Convert.ToHexStringLower(SHA256.HashData(paquete)), new Version(0, 12, 0), Paquete.Linux));
     }
 
     public void Dispose()
