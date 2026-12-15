@@ -26,6 +26,25 @@ cuenta, la sonda trae los límites de esa otra cuenta.
 escriba en `~/.codex/sessions`. Si no responde, el último `rate_limits` de esos registros. Sin
 coste.
 
+## Detección en Windows (`scripts/detectar.ps1`, `scripts/vigilar.ps1`)
+
+Pulso lanza `claude` y `codex` por su nombre, así que solo los encuentra en el PATH. `vigilar.ps1`
+arranca el widget y, mientras está abierto, repasa cada minuto qué hay instalado:
+
+- **Fuera del PATH** (app de escritorio de Claude o de Codex, extensiones de VS Code y derivados, npm):
+  deja un acceso `claude.cmd`/`codex.cmd` en `%LOCALAPPDATA%\VillarJA\Pulso\bin`, que va al final del
+  PATH **solo de Pulso**. Si el sistema ya tiene uno en el PATH, gana ese.
+- **No instalado**: lo apaga en `config.json` y lo apunta en `detectados.json`; al aparecer, lo
+  enciende (reinicia el widget). Lo que el usuario cambie en el menú no se toca.
+
+No lee credenciales. Lo que detecta queda en `detector.log`; `scripts\estado.ps1` lo resume.
+
+## Antigravity (Windows)
+
+`agy usage --output-format json` cada 5 min → `proveedores/antigravity.json`. Sin coste. Antigravity
+tiene dos cuotas separadas: la de Gemini sale siempre; la de Claude/GPT, como proveedor aparte
+(`antigravity-otros`) desde que se usa. Si falla, se espacia hasta 60 min.
+
 ## Cualquier otro (por archivo): Gemini u otro servicio
 
 Pulso vigila `%LOCALAPPDATA%\VillarJA\Pulso\proveedores\`. **Cada `<id>.json` es un proveedor** y

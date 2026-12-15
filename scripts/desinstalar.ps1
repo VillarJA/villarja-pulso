@@ -20,6 +20,7 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
   }
 }
 
+Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Programs')) 'Villar JA Pulso.lnk') -ErrorAction SilentlyContinue
 if (Test-Path $app) { Remove-Item $app -Recurse -Force; Write-Host "Borrada $app" }
 
 if ($BorrarDatos) {

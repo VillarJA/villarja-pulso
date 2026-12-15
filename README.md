@@ -52,7 +52,10 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 | Claude Code con sesión de tu plan (Pro, Max o Team) | Datos de Claude | `npm install -g @anthropic-ai/claude-code` y `claude` → `/login` |
 | Codex con sesión | Datos de Codex | `npm install -g @openai/codex` y `codex` |
 
-Basta con uno de los dos servicios: el otro sale como «sin datos» y se puede apagar en Ajustes.
+Basta con uno de los servicios. En Windows, Pulso **detecta los que hay** aunque no estén en el PATH
+(por ejemplo, el Claude Code que trae la app de escritorio de Claude) y apaga los que no están; si
+luego los instalas, los enciende solo. Lo que elijas en el menú *Proveedores* manda siempre. También
+detecta **Antigravity** (`agy`, con sesión iniciada).
 
 ### Opción A — descargar (recomendada)
 
@@ -208,6 +211,7 @@ descargan del mismo sitio que Codex la primera vez que se eligen (0,5–1 MB cad
 | Claude Code (terminal) | Línea de estado (`scripts/statusline.mjs` → `claude.json`) | Ninguno |
 | Claude Code (app de escritorio) | **Sonda**: `claude -p` mínimo → `rate_limit_event`; solo con actividad y como mucho 1 cada 5 min | ~0,001–0,004 USD equivalentes por sonda, dentro de tu plan (un día de uso intenso: ~30 sondas, 0,03 USD) |
 | Codex | `codex app-server` → `account/rateLimits/read`; respaldo: `~/.codex/sessions` | Ninguno |
+| Antigravity (Windows) | `agy usage` cada 5 min (`scripts/vigilar.ps1`) | Ninguno |
 | Otro (Gemini…) | Un JSON en `%LOCALAPPDATA%\VillarJA\Pulso\proveedores\<id>.json` | — |
 
 **No se leen credenciales** (ni `~/.claude/.credentials.json` ni `~/.codex/auth.json`). Por eso no
@@ -246,6 +250,7 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 |---|---|---|
 | Claude «sin datos» o «La sonda no trajo límites» | Claude Code de terminal sin sesión de la cuenta de tu plan, o esa suscripción no responde | `claude` → `/login` con la cuenta de tu plan; `scripts\estado.ps1` |
 | `claude` no se reconoce tras actualizarse | npm 11 bloquea el `postinstall` que baja el ejecutable | `npm.cmd install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest` (y `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` para que no se repita) |
+| Un servicio instalado no sale (Windows) | No se detectó, o se abrió `Pulso.exe` directamente (así no hay detección) | Abrir desde el menú Inicio; `scripts\estado.ps1` dice qué se detectó; detalle en `detector.log`, junto a `pulso.log` |
 | «Codex no responde» | Codex sin sesión o fuera del PATH | `codex` → iniciar sesión; el widget usa el último dato del registro mientras tanto |
 | El widget se cierra al cerrar la terminal | Arrancado con `Start-Process` | Arrancar con `scripts\instalar.ps1` (usa el Explorador) |
 | Ctrl+Alt+P no hace nada | Otra app usa ese atajo | Se anota en `%LOCALAPPDATA%\VillarJA\Pulso\pulso.log`; apagarlo en Ajustes |

@@ -14,7 +14,7 @@ ti@villarja.com — not in a public issue.
 |---|---|
 | Credenciales | **No las lee.** Ni `~/.claude/.credentials.json` ni `~/.codex/auth.json` |
 | Red | Solo descarga, si las eliges, las hojas de las mascotas de Codex de `persistent.oaistatic.com` (HTTPS, máx. 8 MB, firma WebP comprobada). Claude Code y Codex hablan con sus servicios como siempre |
-| Procesos | `claude -p` (sonda, sin herramientas, sin MCP, sin hooks del usuario, sin guardar sesión) y `codex app-server`, en una carpeta privada del usuario |
+| Procesos | `claude -p` (sonda, sin herramientas, sin MCP, sin hooks del usuario, sin guardar sesión), `codex app-server` y, en Windows, `agy usage`, en una carpeta privada del usuario. En Windows, `scripts/vigilar.ps1` acompaña al widget mientras está abierto |
 | Archivos que escribe | Sus datos (`%LOCALAPPDATA%\VillarJA\Pulso`), su configuración (`%APPDATA%\VillarJA\Pulso`) y, al instalar, `statusLine` en `~/.claude/settings.json` (con copia `settings.json.antes-de-pulso`) |
 | Permisos | Sin administrador. «Iniciar con Windows» usa `HKCU\...\Run` |
 

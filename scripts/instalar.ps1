@@ -4,12 +4,16 @@
 #      desde el codigo (clon del repo: compila con el SDK) o desde el zip de una Release (copia).
 #   3. Pone la linea de estado de Claude Code (con copia de ~/.claude/settings.json); si ya hay
 #      otra, no la toca salvo con -ReemplazarLineaDeEstado.
-#   4. Arranca el widget por el Explorador (no depende de esta terminal).
+#   4. Arranca el widget por el Explorador (no depende de esta terminal), con scripts\vigilar.ps1:
+#      detecta Claude Code, Codex y Antigravity aunque no esten en el PATH.
 # Uso: & .\scripts\instalar.ps1 [-ReemplazarLineaDeEstado] [-SinLineaDeEstado] [-IniciarConWindows]
 param([switch]$ReemplazarLineaDeEstado, [switch]$SinLineaDeEstado, [switch]$IniciarConWindows)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $destino = Join-Path $env:LOCALAPPDATA 'Programs\VillarJA Pulso'
+# Si el paquete no trae los scripts de deteccion, se instala y arranca como antes (solo el PATH).
+$deteccion = (Test-Path (Join-Path $PSScriptRoot 'detectar.ps1')) -and (Test-Path (Join-Path $PSScriptRoot 'vigilar.ps1'))
+if ($deteccion) { . (Join-Path $PSScriptRoot 'detectar.ps1') }
 
 function Comprobar($nombre, $ok, $si, $no) {
   if ($ok) { Write-Host "  [ok] $nombre - $si" } else { Write-Warning "$nombre - $no" }
@@ -40,10 +44,17 @@ if ($desdeZip) {
 }
 $node = Get-Command node -ErrorAction SilentlyContinue
 Comprobar 'Node' $node 'linea de estado de Claude Code' 'falta: sin Node no hay linea de estado (la sonda sigue funcionando)'
-$claude = Get-Command claude.cmd, claude -ErrorAction SilentlyContinue | Select-Object -First 1
-Comprobar 'Claude Code' $claude 'sonda y linea de estado' 'no esta en el PATH: Claude se quedara sin datos'
-$codex = Get-Command codex.cmd, codex -ErrorAction SilentlyContinue | Select-Object -First 1
-Comprobar 'Codex' $codex 'codex app-server' 'no esta en el PATH: Codex se quedara sin datos'
+if ($deteccion) {
+  $h = Get-Herramientas
+  Comprobar 'Claude Code' $h.claude $h.claude 'no detectado: sale apagado hasta que lo instales'
+  Comprobar 'Codex' $h.codex $h.codex 'no detectado: sale apagado hasta que lo instales'
+  Comprobar 'Antigravity' $h.antigravity $h.antigravity 'no detectado: no sale hasta que lo instales'
+} else {
+  $claude = Get-Command claude.cmd, claude -ErrorAction SilentlyContinue | Select-Object -First 1
+  Comprobar 'Claude Code' $claude 'sonda y linea de estado' 'no esta en el PATH: Claude se quedara sin datos'
+  $codex = Get-Command codex.cmd, codex -ErrorAction SilentlyContinue | Select-Object -First 1
+  Comprobar 'Codex' $codex 'codex app-server' 'no esta en el PATH: Codex se quedara sin datos'
+}
 
 function CerrarPulso {
   Get-Process Pulso -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -84,6 +95,33 @@ if ($desdeZip) {
 }
 Write-Host "App en $destino"
 
+# Lo que se abre al final: Pulso.exe a secas o, con deteccion, un acceso directo a vigilar.ps1 (el
+# Explorador no admite argumentos, y asi queda tambien en el menu Inicio).
+$abrir = Join-Path $destino 'Pulso.exe'
+$comandoInicio = "`"$abrir`""
+if ($deteccion) {
+  $scripts = Join-Path $destino 'scripts'
+  New-Item -ItemType Directory -Force $scripts | Out-Null
+  foreach ($f in 'detectar.ps1', 'vigilar.ps1', 'estado.ps1') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) $scripts -Force
+    # Con la marca de descargado de Internet, RemoteSigned no los dejaria correr.
+    Unblock-File -LiteralPath (Join-Path $scripts $f)
+  }
+  $vigilar = Join-Path $scripts 'vigilar.ps1'
+  $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Villar JA Pulso.lnk'))
+  $acceso.TargetPath = Get-PowerShellExe
+  $acceso.Arguments = Get-ArgumentosInicio $vigilar
+  # Fuera de la carpeta de la app: si no, la dejaria bloqueada al actualizar.
+  $acceso.WorkingDirectory = $env:USERPROFILE
+  $acceso.IconLocation = "$abrir,0"
+  $acceso.WindowStyle = 7
+  $acceso.Save()
+  $abrir = $acceso.FullName
+  $conDeteccion = Get-ComandoInicio $vigilar
+  # Run no admite mas de 260 caracteres; si no cabe, vigilar.ps1 tampoco lo cambia.
+  if ($conDeteccion.Length -le 260) { $comandoInicio = $conDeteccion }
+}
+
 if (-not $SinLineaDeEstado -and $node) {
   # En Node: PowerShell 5.1 estropea los caracteres no ASCII de settings.json al reescribirlo.
   $argumentos = @((Join-Path $repo 'scripts\poner-statusline.mjs'))
@@ -98,10 +136,10 @@ if (-not $SinLineaDeEstado -and $node) {
 }
 
 if ($IniciarConWindows) {
-  Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'VillarJA Pulso' "`"$(Join-Path $destino 'Pulso.exe')`""
+  Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'VillarJA Pulso' $comandoInicio
   Write-Host 'Arrancara con Windows.'
 }
 
 # Por el Explorador: asi el widget no depende de esta terminal y sigue vivo al cerrarla.
-Start-Process explorer.exe -ArgumentList "`"$(Join-Path $destino 'Pulso.exe')`""
+Start-Process explorer.exe -ArgumentList "`"$abrir`""
 Write-Host 'Pulso en marcha. Clic derecho en el muneco para los ajustes.'

@@ -2,6 +2,13 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## Sin publicar
+
+- **Windows: detecta Claude Code y Codex fuera del PATH** (la app de escritorio de Claude trae su propio
+  `claude.exe`) y apaga los que no están instalados en vez de repetir «no responde» cada pocos minutos.
+- **Windows: Antigravity**, con su cuota de 5 h y semanal (`agy usage`).
+- El instalador abre Pulso con `scripts/vigilar.ps1` y deja un acceso en el menú Inicio.
+
 ## 0.11.0 — 15-dic
 
 - **Linux, experimental** (paso 4 del plan): la Release trae `Pulso-vX.Y.Z-linux-x64.tar.gz` (la
