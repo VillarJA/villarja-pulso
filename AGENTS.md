@@ -32,7 +32,7 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 ```powershell
 dotnet build app/Pulso/Pulso.csproj -c Release           # compilar
 dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release   # interfaz Avalonia
-dotnet test --project tests/Pulso.Pruebas                # pruebas (118)
+dotnet test --project tests/Pulso.Pruebas                # pruebas (146)
 dotnet test --project tests/Pulso.Interfaz.Pruebas       # interfaz Avalonia sin pantalla (14)
 & scripts\instalar.ps1                                   # publicar en %LOCALAPPDATA%\Programs y arrancar
 & scripts\estado.ps1                                     # diagnóstico

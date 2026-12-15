@@ -48,6 +48,18 @@ public sealed class ConfigPruebas : IDisposable
     }
 
     [Fact]
+    public void HorasYEsquinaNoValidasVuelvenALoDeSerie()
+    {
+        Directory.CreateDirectory(_carpeta);
+        File.WriteAllText(Path.Combine(_carpeta, "config.json"), """{"SinAvisosDesde":25,"SinAvisosHasta":-1,"Esquina":"centro"}""");
+        var c = Config.Cargar();
+        Assert.Equal(22, c.SinAvisosDesde);
+        Assert.Equal(7, c.SinAvisosHasta);
+        Assert.Equal("", c.Esquina);
+        Assert.False(c.HorarioSinAvisos);
+    }
+
+    [Fact]
     public void BordeNoValidoVuelveAbajo()
     {
         Directory.CreateDirectory(_carpeta);

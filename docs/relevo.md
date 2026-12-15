@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 118 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 146 pruebas (xUnit v3) y 14 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -104,9 +104,10 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
-- **Paso 8 (en curso)**: `docs/inventario.md` y `docs/diseno/propuestas.md` puestos al día (15-dic).
-  Falta que Edwin apruebe el inventario (entonces `node ../villarja-skills/scripts/estado.mjs
-  --escribir`) y decida los tres «quizá»: anclar a una esquina, horario sin avisos, luciérnaga.
+- **Paso 8 (15-dic)**: inventario aprobado por Edwin (`docs/estado.md` generado; señala que faltan
+  el modelo de amenazas y el dictamen de `/seguridad`). De las propuestas, hechos el horario sin
+  avisos (opcional, apagado de serie) y anclar a una esquina, en las dos interfaces y probado en el
+  escritorio. **Falta la Luciérnaga** (ficha en `/marca`, render con Blender).
 - **Paso 7 hecho** (15-dic, en 0.11.0, sin publicar): «Acoplado a un borde» en la WPF (abajo de
   serie, con personaje; decidido con Edwin). Appbar de Windows: probada en el escritorio real (el
   área de trabajo baja 44 px y vuelve al cerrar). De paso: Alt+F4 en la WPF dejaba la app viva sin

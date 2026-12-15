@@ -52,7 +52,7 @@ public partial class MainWindow
     /// <summary>Una notificacion por ventana cuando la proyeccion dice que se agota antes del reinicio.</summary>
     void AvisarProyeccion(string id, string nombre, DateTimeOffset cuando, DateTimeOffset? reinicia)
     {
-        if (!_config.Avisos || Captura.Activa || reinicia is not { } r) return;
+        if (!_config.Avisos || Captura.Activa || _config.EnSilencio(DateTime.Now) || reinicia is not { } r) return;
         if (_proyeccionAvisada.TryGetValue(id, out var ya) && ya == r) return;
         _proyeccionAvisada[id] = r;
         _bandeja.ShowBalloonTip(6000, $"{nombre}: a este ritmo, sin margen a las {cuando.ToLocalTime():HH:mm}",

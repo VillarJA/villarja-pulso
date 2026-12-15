@@ -192,6 +192,18 @@ public sealed class Ajustes : Window
         _cuerpo.Children.Add(Segmentos([("20", "20 %"), ("30", "30 %"), ("40", "40 %")], _config.Umbral.ToString(),
             v => { _config.Umbral = int.Parse(v); Cambio(); }, "Umbral de aviso"));
         _cuerpo.Children.Add(Nota("También es donde la barra pasa a rojo."));
+        _cuerpo.Children.Add(Fila("Horario sin avisos", "Opcional: en esas horas no salen notificaciones ni se asoma. Apagado, avisa siempre.",
+            Interruptor(_config.HorarioSinAvisos, "Horario sin avisos", v => { _config.HorarioSinAvisos = v; Cambio(); })));
+        var desde = Titulo("Sin avisos desde");
+        desde.Margin = new Thickness(0, 6, 0, 0);
+        _cuerpo.Children.Add(desde);
+        _cuerpo.Children.Add(Segmentos([("20", "20:00"), ("21", "21:00"), ("22", "22:00"), ("23", "23:00"), ("0", "00:00")], _config.SinAvisosDesde.ToString(),
+            v => { _config.SinAvisosDesde = int.Parse(v); Cambio(); }, "Sin avisos desde"));
+        var hasta = Titulo("Hasta");
+        hasta.Margin = new Thickness(0, 6, 0, 0);
+        _cuerpo.Children.Add(hasta);
+        _cuerpo.Children.Add(Segmentos([("6", "6:00"), ("7", "7:00"), ("8", "8:00"), ("9", "9:00")], _config.SinAvisosHasta.ToString(),
+            v => { _config.SinAvisosHasta = int.Parse(v); Cambio(); }, "Sin avisos hasta"));
         _cuerpo.Children.Add(Fila("Proyección de agotamiento", "Con el ritmo de la última hora: «a este ritmo, sin margen a las 15:40» si se agotaría antes de renovarse. Un aviso por ventana.",
             Interruptor(_config.Proyeccion, "Proyección de agotamiento", v => { _config.Proyeccion = v; Cambio(); })));
 
@@ -225,6 +237,12 @@ public sealed class Ajustes : Window
         var nota = Nota("Detrás no tapa nada: se asoma con Ctrl+Alt+P, el icono de la bandeja o un aviso, y vuelve atrás al usar otra ventana.");
         nota.Margin = new Thickness(0, 4, 0, 8);
         _cuerpo.Children.Add(nota);
+        _cuerpo.Children.Add(Titulo("Lugar"));
+        _cuerpo.Children.Add(Segmentos([("", "Donde lo deje"), ("abajo-derecha", "Abajo a la derecha"), ("abajo-izquierda", "Abajo a la izquierda"), ("arriba-derecha", "Arriba a la derecha"), ("arriba-izquierda", "Arriba a la izquierda")],
+            _config.Esquina, v => { _config.Esquina = v; Cambio(); }, "Lugar"));
+        var lugar = Nota("Anclado, vuelve a su esquina al cambiar de monitor, de resolución o de vista; si lo arrastras, se ancla a la esquina más cercana.");
+        lugar.Margin = new Thickness(0, 4, 0, 8);
+        _cuerpo.Children.Add(lugar);
         if (_sistema.SabeApartarse)
             _cuerpo.Children.Add(Fila("Apartarse al pasar el ratón", "Cuando está delante: casi transparente y los clics pasan a la ventana de abajo. Mantén Ctrl para usarlo.",
                 Interruptor(_config.Apartarse, "Apartarse al pasar el ratón", v => { _config.Apartarse = v; Cambio(); })));

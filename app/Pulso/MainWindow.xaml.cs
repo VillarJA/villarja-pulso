@@ -58,7 +58,7 @@ public partial class MainWindow : Window
         Topmost = _config.Posicion == "encima" || Captura.Activa;
         AplicarOpacidad();
         AplicarTamano();
-        Loaded += (_, _) => Colocar();
+        Loaded += (_, _) => { IniciarAnclaje(); Colocar(); };
         // Despues de Colocar: al fondo (modo «detras») o encima.
         Loaded += (_, _) => IniciarPosicion();
         SourceInitialized += (_, _) => IniciarAtajo();
@@ -87,6 +87,8 @@ public partial class MainWindow : Window
             if (Acoplado) return; // la franja no se arrastra ni cambia de vista
             if (e.ClickCount == 2) { AlternarMinima(); e.Handled = true; return; }
             try { DragMove(); } catch (InvalidOperationException) { }
+            // Anclado: al soltarlo se queda en la esquina mas cercana.
+            if (_config.Esquina != "") { _config.Esquina = EsquinaMasCercana(); _config.Guardar(); Anclar(); }
         };
         ContextMenu = CrearMenu();
 
@@ -127,6 +129,7 @@ public partial class MainWindow : Window
 
     void Colocar()
     {
+        if (_config.Esquina != "" && !Acoplado) { Anclar(); return; }
         if (_config.X is { } x && _config.Y is { } y
             && x > SystemParameters.VirtualScreenLeft - 50 && x < SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 50
             && y > SystemParameters.VirtualScreenTop - 50 && y < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 50)
@@ -162,6 +165,7 @@ public partial class MainWindow : Window
         AplicarTamano();
         AplicarAtajo();
         ArmarVista();
+        Dispatcher.BeginInvoke(Colocar); // por si cambio la esquina
     }
 
     void AplicarOpacidad()
@@ -415,7 +419,8 @@ public partial class MainWindow : Window
     {
         var antes = _quedaAntes.TryGetValue(p.Id, out var a) ? a : (double?)null;
         _quedaAntes[p.Id] = queda;
-        if (!_config.Avisos || Captura.Activa) return;
+        // Horario sin avisos (opcional): el cruce queda anotado y no se repite despues.
+        if (!_config.Avisos || Captura.Activa || _config.EnSilencio(DateTime.Now)) return;
         var vuelve = l.Uso is { } u && Queda.De(u, DateTimeOffset.Now).Vuelve is { } v && v > DateTimeOffset.Now ? $" Vuelve en {Medidor.Falta(v - DateTimeOffset.Now)}." : "";
         var (titulo, texto) = Avisos.Que(antes, queda, _config.Umbral) switch
         {

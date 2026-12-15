@@ -122,7 +122,16 @@ public sealed class MainWindow : Window
         // viva sin ventana. Se cancela ese cierre y se sale por Cerrar (revision de Codex, B4).
         Closing += (_, e) => { if (_cerrando) return; e.Cancel = true; Avalonia.Threading.Dispatcher.UIThread.Post(Cerrar); };
         PositionChanged += (_, _) => { if (!Captura.Activa) { _guardarPosicion.Stop(); _guardarPosicion.Start(); } };
-        _guardarPosicion.Tick += (_, _) => { _guardarPosicion.Stop(); _config.X = Position.X; _config.Y = Position.Y; _config.Guardar(); };
+        _guardarPosicion.Tick += (_, _) =>
+        {
+            _guardarPosicion.Stop();
+            // Anclado: al soltarlo tras arrastrar se queda en la esquina mas cercana.
+            if (_config.Esquina != "" && EsquinaMasCercana() is { } e && e != _config.Esquina) _config.Esquina = e;
+            if (_config.Esquina != "") Anclar();
+            _config.X = Position.X; _config.Y = Position.Y; _config.Guardar();
+        };
+        SizeChanged += (_, _) => { if (_config.Esquina != "") Anclar(); };
+        Screens.Changed += (_, _) => Dispatcher.UIThread.Post(Colocar);
 
         _catalogo.Cambio += _ => Dispatcher.UIThread.Post(Actualizar);
         Personaje.Listo += ArmarVista;
@@ -154,8 +163,26 @@ public sealed class MainWindow : Window
 
     readonly Border _sombra;
 
+    /// <summary>Anclado a una esquina del area de trabajo de su monitor (docs/diseno/propuestas.md).</summary>
+    void Anclar()
+    {
+        if (_config.Esquina == "" || (Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } p || Bounds.Width <= 0) return;
+        var a = p.WorkingArea;
+        var (x, y) = Anclaje.Posicion(_config.Esquina, a.X, a.Y, a.Width, a.Height, Bounds.Width * p.Scaling, Bounds.Height * p.Scaling);
+        var nueva = new PixelPoint((int)x, (int)y);
+        if (nueva != Position) Position = nueva;
+    }
+
+    string? EsquinaMasCercana()
+    {
+        if ((Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } p) return null;
+        var a = p.WorkingArea;
+        return Anclaje.MasCercana(a.X, a.Y, a.Width, a.Height, Position.X, Position.Y, Bounds.Width * p.Scaling, Bounds.Height * p.Scaling);
+    }
+
     void Colocar()
     {
+        if (_config.Esquina != "") { Anclar(); return; }
         var pantalla = Screens.ScreenFromWindow(this) ?? Screens.Primary;
         if (_config.X is { } x && _config.Y is { } y && Screens.All.Any(s => s.Bounds.Contains(new PixelPoint((int)x + 50, (int)y + 50))))
             Position = new PixelPoint((int)x, (int)y);
@@ -205,6 +232,7 @@ public sealed class MainWindow : Window
         if (_config.Atajo && !_atajoRegistrado) IniciarAtajo();
         else if (!_config.Atajo && _atajoRegistrado) { _sistema.QuitarAtajo(this); _atajoRegistrado = false; }
         ArmarVista();
+        Dispatcher.UIThread.Post(Colocar); // por si cambio la esquina
     }
 
     void AplicarOpacidad()
@@ -425,7 +453,8 @@ public sealed class MainWindow : Window
     {
         var antes = _quedaAntes.TryGetValue(p.Id, out var a) ? a : (double?)null;
         _quedaAntes[p.Id] = queda;
-        if (!_config.Avisos || Captura.Activa) return;
+        // Horario sin avisos (opcional): el cruce queda anotado y no se repite despues.
+        if (!_config.Avisos || Captura.Activa || _config.EnSilencio(DateTime.Now)) return;
         var vuelve = l.Uso is { } u && Queda.De(u, DateTimeOffset.Now).Vuelve is { } v && v > DateTimeOffset.Now ? $" Vuelve en {Textos.Falta(v - DateTimeOffset.Now)}." : "";
         var aviso = Avisos.Que(antes, queda, _config.Umbral);
         var (titulo, texto) = aviso switch
@@ -484,7 +513,7 @@ public sealed class MainWindow : Window
 
     void AvisarProyeccion(string id, string nombre, DateTimeOffset cuando, DateTimeOffset? reinicia)
     {
-        if (!_config.Avisos || Captura.Activa || reinicia is not { } r) return;
+        if (!_config.Avisos || Captura.Activa || _config.EnSilencio(DateTime.Now) || reinicia is not { } r) return;
         if (_proyeccionAvisada.TryGetValue(id, out var ya) && ya == r) return;
         _proyeccionAvisada[id] = r;
         _sistema.Avisar($"{nombre}: a este ritmo, sin margen a las {cuando.ToLocalTime():HH:mm}", $"Se renueva a las {r.ToLocalTime():HH:mm}. Baja el ritmo o pasa al otro servicio.");

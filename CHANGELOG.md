@@ -17,6 +17,10 @@ Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
   ventanas maximizadas se paran antes y nada la tapa. Personaje a 28 px, cifra y barra por
   servicio, y el aviso de proyección. Se aparta con apps a pantalla completa y devuelve el espacio
   al salir.
+- **Horario sin avisos** (opcional, apagado de serie: avisa siempre): en esas horas no salen
+  notificaciones ni se asoma (Ajustes → Avisos). **Anclar a una esquina** (Ajustes → Panel →
+  Lugar): vuelve a su esquina al cambiar de monitor, resolución o vista; al arrastrarlo se ancla a
+  la más cercana. En la WPF y en Avalonia. 146 pruebas.
 - WPF: Alt+F4 sobre el widget dejaba la app viva sin ventana (solo el icono de la bandeja); ahora
   sale como «Salir».
 - **macOS, experimental** (paso 5): la Release trae `Pulso-vX.Y.Z-osx-arm64.tar.gz` y `osx-x64` con

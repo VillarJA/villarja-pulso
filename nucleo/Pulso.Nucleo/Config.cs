@@ -30,6 +30,18 @@ public sealed class Config
     /// <summary>Borde de la franja acoplada: abajo (sobre la barra de tareas) o arriba.</summary>
     public string Borde { get; set; } = "abajo";
 
+    /// <summary>Horario sin avisos (opcional): apagado de serie, los avisos siempre salen.</summary>
+    public bool HorarioSinAvisos { get; set; }
+    /// <summary>Desde que hora (0-23) no avisar, si HorarioSinAvisos.</summary>
+    public int SinAvisosDesde { get; set; } = 22;
+    /// <summary>Hasta que hora (0-23) no avisar, si HorarioSinAvisos.</summary>
+    public int SinAvisosHasta { get; set; } = 7;
+    /// <summary>Esquina a la que vuelve (Anclaje.Esquinas) o vacio: donde se deje.</summary>
+    public string Esquina { get; set; } = "";
+
+    /// <summary>Ahora no hay que avisar (horario sin avisos activo y dentro de su franja).</summary>
+    public bool EnSilencio(DateTime hora) => HorarioSinAvisos && Silencio.Ahora(hora, SinAvisosDesde, SinAvisosHasta);
+
     /// <summary>Lo que se ve marcado en Ajustes y en el menu: detras, encima, abajo o arriba.</summary>
     public string PosicionVisible() => Posicion == "acoplado" ? Borde : Posicion;
 
@@ -111,6 +123,9 @@ public sealed class Config
         if (c.Tamano is not (80 or 100 or 125 or 150)) c.Tamano = 100;
         if (Array.IndexOf(Posiciones, c.Posicion) < 0) c.Posicion = "detras";
         if (c.Borde is not ("abajo" or "arriba")) c.Borde = "abajo";
+        if (c.SinAvisosDesde is < 0 or > 23) c.SinAvisosDesde = 22;
+        if (c.SinAvisosHasta is < 0 or > 23) c.SinAvisosHasta = 7;
+        if (c.Esquina != "" && Array.IndexOf(Anclaje.Esquinas, c.Esquina) < 0) c.Esquina = "";
         c.MinutosSonda = Math.Clamp(c.MinutosSonda, 1, 60);
         // Va en la linea de comandos de la sonda: solo un nombre de modelo, nunca otra cosa.
         if (!ModeloValido(c.ModeloSonda)) c.ModeloSonda = "sonnet";

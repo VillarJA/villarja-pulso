@@ -53,7 +53,8 @@ public partial class MainWindow
         _novedad = n;
         _actualizar.Header = $"Actualizar a la {n.Version}";
         _actualizar.Visibility = _trasActualizar.Visibility = System.Windows.Visibility.Visible;
-        if (_config.VersionAvisada == n.Version.ToString()) return;
+        // Ya avisada, o en el horario sin avisos (avisara en la siguiente busqueda).
+        if (_config.VersionAvisada == n.Version.ToString() || _config.EnSilencio(DateTime.Now)) return;
         _config.VersionAvisada = n.Version.ToString();
         _config.Guardar();
         _globoDeActualizacion = true;

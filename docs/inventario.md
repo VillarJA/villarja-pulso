@@ -1,7 +1,6 @@
 # Inventario — Villar JA Pulso
 
-> **Estado:** borrador (puesto al día el 15-dic-2026, versión 0.11.0 en el repo) — lo llenó el
-> agente con lo que existe. Falta que Edwin lo revise.
+> **Estado:** aprobado el 15-dic-2026 (Edwin) — versión 0.11.0 en el repo.
 
 Valores: **sí** (dónde está) · **parcial** (qué falta) · **no** · **no aplica**.
 
@@ -44,10 +43,9 @@ Valores: **sí** (dónde está) · **parcial** (qué falta) · **no** · **no ap
 
 ## Lo que falta, en orden
 
-1. Que Edwin revise este inventario.
-2. Publicar la v0.11.0 (Linux, macOS y la franja acoplada) e instalarla en el equipo de Edwin.
-3. Probar a mano en un escritorio Linux (Codespaces) y que alguien con Mac pruebe la `.app`.
-4. Aviso de actualización en Avalonia (Linux y macOS hoy se actualizan a mano).
-5. Firma del zip de Windows (paso 9; es una compra: decide Edwin).
-6. Android (segunda fase): el PC tendría que publicar el dato para un widget del teléfono.
-7. Gemini: sin fuente para programas (ver `docs/proveedores.md`).
+1. Publicar la v0.11.0 (Linux, macOS y la franja acoplada) e instalarla en el equipo de Edwin.
+2. Probar a mano en un escritorio Linux (Codespaces) y que alguien con Mac pruebe la `.app`.
+3. Aviso de actualización en Avalonia (Linux y macOS hoy se actualizan a mano).
+4. Firma del zip de Windows (paso 9; es una compra: decide Edwin).
+5. Android (segunda fase): el PC tendría que publicar el dato para un widget del teléfono.
+6. Gemini: sin fuente para programas (ver `docs/proveedores.md`).

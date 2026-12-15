@@ -1,8 +1,8 @@
 # Propuestas: personajes nuevos y ajustes
 
 > **Estado:** decidido el 13-dic-2026 — Edwin pidió incluir los personajes de las marcas, la Vela y el
-> Reloj (ver `docs/marca/personaje.md`, «Personajes añadidos»). Ajustes: al día el 15-dic-2026 (0.11);
-> quedan tres «quizá» sin decidir (abajo).
+> Reloj (ver `docs/marca/personaje.md`, «Personajes añadidos»). Ajustes: al día el 15-dic-2026 (0.11).
+> El 15-dic Edwin eligió hacer el horario sin avisos, anclar a una esquina y la Luciérnaga.
 
 ## Personajes de las marcas (Clawd de Claude Code, la mascota de Codex/OpenAI)
 
@@ -24,7 +24,7 @@ Todos cuentan «lo que queda» con su forma, como la Gota, que es lo que hace qu
 |---|---|---|---|
 | **Vela** | La cera baja y la llama se achica; agotada, humo; al renovarse, vela nueva | La metáfora más clara de «se consume con el uso» | **Sí** (p. ej. para Claude) |
 | **Reloj de arena** | La arena de arriba es lo que queda; al renovarse se da la vuelta | Las ventanas son de tiempo (5 h, semana): encaja con el dato | **Sí** (p. ej. para Codex) |
-| Luciérnaga | La luz se apaga poco a poco | Muy expresiva y pequeña | Quizá |
+| Luciérnaga | La luz se apaga poco a poco | Muy expresiva y pequeña | **Sí** (Edwin, 15-dic): ficha en `/marca` y render |
 | Brote | Hojas que se marchitan y reviven | Amable, pero se lee peor a 72 px | No por ahora |
 | Pila con cara | La carga baja | Demasiado vista | No |
 
@@ -46,6 +46,6 @@ iniciar con Windows, borrar historial.
 | Posición: detrás de las ventanas / encima / acoplado a un borde | Que no tape el trabajo (`posicion.md`) | Ninguno | Hecho (0.9 y 0.11) |
 | Aviso de actualización | Instalar versiones nuevas al aceptar (`actualizar.md`) | Ninguno | Hecho (0.10) |
 | Clic a través | Hecho en 0.9 como «Apartarse al pasar el ratón» (Ctrl para usarlo); ver `posicion.md` | Ninguno | Hecho |
-| Anclar a una esquina | Que vuelva a su esquina al cambiar de monitor | Ninguno | Quizá |
-| Horario sin avisos | Silenciar notificaciones de noche | Ninguno | Quizá |
+| Anclar a una esquina | Que vuelva a su esquina al cambiar de monitor, de resolución o de vista; al arrastrarlo se ancla a la más cercana (Ajustes → Panel → Lugar) | Ninguno | Hecho (0.11, Edwin lo pidió el 15-dic) |
+| Horario sin avisos | Silenciar notificaciones de noche. **Opcional, apagado de serie: avisa siempre** (decisión de Edwin, 15-dic) | Ninguno | Hecho (0.11) |
 | Sonido al agotarse | Aviso audible | Ninguno | No (molesta) |
