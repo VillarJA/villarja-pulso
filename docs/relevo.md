@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.11.0** en el repo y publicada (instalada: 0.11.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.11.1** en el repo (sin publicar; publicada la 0.11.0) (instalada: 0.11.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -104,6 +104,9 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **15-dic, tarde**: Edwin vio que «Solo el muñeco» enseñaba un solo personaje y los puntos parecían
+  ojos. Corregido en 0.11.1 (sin publicar: falta su visto bueno): un personaje por servicio con su
+  punto. Dijo también que la Luciérnaga no salía en las opciones; en Ajustes y en el menú sí está.
 - **15-dic, 12:20**: Release [v0.11.0](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.11.0)
   publicada (Windows, Linux, macOS arm64 y x64; los 4 SHA-256 verificados). El Pulso de Edwin se
   actualizó **solo** de 0.10.0 a 0.11.0 con `--actualizar`: primera prueba real del aviso de

@@ -32,8 +32,8 @@ public partial class MainWindow : Window
     // Lo que esta pintado ahora: una tarjeta por proveedor (muñeco opcional + medidor).
     sealed record Tarjeta(IProveedor Proveedor, Muneco? Muneco, Medidor Medidor);
     readonly List<Tarjeta> _tarjetas = [];
-    Muneco? _munecoMinimo;
-    StackPanel? _puntosMinimo;
+    // Solo el muñeco: el punto de estado debajo de cada personaje.
+    readonly List<Ellipse> _puntosMinimo = [];
     Tendencia? _tendencia;
     DateTime _tendenciaLeida = DateTime.MinValue;
     readonly TextBlock _estado = new() { FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0xA8, 0xA8, 0xA8)), HorizontalAlignment = HorizontalAlignment.Right };
@@ -203,8 +203,7 @@ public partial class MainWindow : Window
     {
         foreach (var t in _tarjetas) t.Muneco?.Detener();
         _tarjetas.Clear();
-        _munecoMinimo = null;
-        _puntosMinimo = null;
+        _puntosMinimo.Clear();
         _tendencia = null;
         _avisoFranja = null;
         var provs = _catalogo.Encendidos;
@@ -323,15 +322,22 @@ public partial class MainWindow : Window
         return raiz;
     }
 
-    // Minima: solo el muñeco del servicio mas apretado y un punto por servicio.
+    // Minima: solo los muñecos, uno por servicio (una gota por servicio, nunca se reparte), cada uno
+    // con su punto de estado debajo. Antes salia solo el mas apretado y los puntos parecian ojos.
     FrameworkElement VistaMinima(IReadOnlyList<IProveedor> provs)
     {
-        var raiz = new StackPanel { Width = 132 };
-        _munecoMinimo = NuevoMuneco(124);
-        raiz.Children.Add(_munecoMinimo);
-        _puntosMinimo = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) };
-        raiz.Children.Add(_puntosMinimo);
-        foreach (var p in provs) _tarjetas.Add(new Tarjeta(p, null, new Medidor()));
+        var raiz = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var p in provs)
+        {
+            var col = new StackPanel { Width = 112 };
+            var mu = NuevoMuneco(104);
+            var punto = new Ellipse { Width = 9, Height = 9, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
+            col.Children.Add(mu);
+            col.Children.Add(punto);
+            raiz.Children.Add(col);
+            _tarjetas.Add(new Tarjeta(p, mu, new Medidor()));
+            _puntosMinimo.Add(punto);
+        }
         return raiz;
     }
 
@@ -374,22 +380,14 @@ public partial class MainWindow : Window
         }
         if (_avisoFranja is not null) _avisoFranja.Text = avisoFranja ?? "";
 
-        if (_munecoMinimo is not null && _puntosMinimo is not null)
+        // Solo el muñeco: el punto de cada servicio (gris sin datos, rojo bajo el umbral).
+        for (var i = 0; i < _puntosMinimo.Count && i < _tarjetas.Count; i++)
         {
-            _munecoMinimo.Poner(PersonajeDe(peor?.Proveedor ?? "claude"), peor is null ? 100 : quedaPeor, gris: peor is null);
-            _munecoMinimo.Respirar(_tarjetas.Any(t => Activo(t.Proveedor.Id)));
-            _puntosMinimo.Children.Clear();
-            foreach (var t in _tarjetas)
-            {
-                var l = Lecturas.Para(t.Proveedor, Captura.Activa);
-                var q = l.Uso is { } u ? Queda.De(u, ahora).Minimo : (double?)null;
-                _puntosMinimo.Children.Add(new Ellipse
-                {
-                    Width = 9, Height = 9, Margin = new Thickness(3, 0, 3, 0),
-                    Fill = new SolidColorBrush(q is null ? Color.FromRgb(0x6F, 0x6F, 0x6F) : q <= 30 ? Color.FromRgb(0xD8, 0x20, 0x3C) : Color.FromRgb(0xED, 0xED, 0xED)),
-                    ToolTip = $"{t.Proveedor.Nombre}: {(q is null ? "sin datos" : $"queda {Math.Round(q.Value)} %")}",
-                });
-            }
+            var t = _tarjetas[i];
+            var l = Lecturas.Para(t.Proveedor, Captura.Activa);
+            var q = l.Uso is { } u ? Queda.De(u, ahora).Minimo : (double?)null;
+            _puntosMinimo[i].Fill = new SolidColorBrush(q is null ? Color.FromRgb(0x6F, 0x6F, 0x6F) : q <= _config.Umbral ? Color.FromRgb(0xD8, 0x20, 0x3C) : Color.FromRgb(0xED, 0xED, 0xED));
+            _puntosMinimo[i].ToolTip = $"{t.Proveedor.Nombre}: {(q is null ? "sin datos" : $"queda {Math.Round(q.Value)} %")}";
         }
 
         var quien = peor is null ? "" : Corto(_tarjetas.First(t => t.Proveedor.Id == peor.Proveedor).Proveedor);
@@ -628,7 +626,6 @@ public partial class MainWindow : Window
     internal void Detener()
     {
         foreach (var t in _tarjetas) t.Muneco?.Detener();
-        _munecoMinimo?.Detener();
     }
     internal ContextMenu Menu => ContextMenu!;
 

@@ -54,7 +54,7 @@ motion:
 | **Lista** | Cabecera; una fila por servicio: personaje 72 px + medidor | 360 px |
 | **Tira** | «PULSO» vertical; por servicio: personaje 72 px + medidor de 200 px; minigráfica de 24 h | horizontal, 14 px de radio |
 | **Compacta** | Una línea por servicio: nombre, cifra 15 px, barra; sin personaje | 250 px |
-| **Solo el muñeco** | Personaje 124 px del servicio más apretado y un punto por servicio | sin panel |
+| **Solo el muñeco** | Un personaje de 104 px por servicio, con su punto de estado debajo (gris sin datos, rojo bajo el umbral) | 112 px por servicio, sin panel |
 
 Doble clic alterna con «Solo el muñeco». Tamaño global: 80, 100, 125 o 150 %.
 

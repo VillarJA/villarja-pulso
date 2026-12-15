@@ -2,6 +2,12 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.11.1 — 15-dic
+
+- **«Solo el muñeco» enseña un personaje por servicio**, cada uno con su punto de estado debajo. Antes
+  salía solo el del servicio más apretado y los puntos de abajo parecían los ojos de otro (lo vio
+  Edwin); además rompía «una gota por servicio». En las dos interfaces.
+
 ## 0.11.0 — 15-dic
 
 - **Linux, experimental** (paso 4 del plan): la Release trae `Pulso-vX.Y.Z-linux-x64.tar.gz` (la

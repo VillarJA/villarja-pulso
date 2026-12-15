@@ -29,8 +29,8 @@ public sealed class MainWindow : Window
 
     sealed record Tarjeta(IProveedor Proveedor, Muneco? Muneco, Medidor Medidor);
     readonly List<Tarjeta> _tarjetas = [];
-    Muneco? _munecoMinimo;
-    StackPanel? _puntosMinimo;
+    // Solo el muñeco: el punto de estado debajo de cada personaje.
+    readonly List<Ellipse> _puntosMinimo = [];
     Tendencia? _tendencia;
     DateTime _tendenciaLeida = DateTime.MinValue;
     readonly TextBlock _estado = new() { FontSize = 12, Foreground = Tinta.Suave, HorizontalAlignment = HorizontalAlignment.Right };
@@ -264,10 +264,8 @@ public sealed class MainWindow : Window
     void ArmarVista()
     {
         foreach (var t in _tarjetas) t.Muneco?.Detener();
-        _munecoMinimo?.Detener();
         _tarjetas.Clear();
-        _munecoMinimo = null;
-        _puntosMinimo = null;
+        _puntosMinimo.Clear();
         _tendencia = null;
         var provs = _catalogo.Encendidos;
         var vista = _config.Vista;
@@ -371,14 +369,21 @@ public sealed class MainWindow : Window
         return raiz;
     }
 
+    // Solo los muñecos, uno por servicio, cada uno con su punto de estado debajo (como la WPF).
     Control VistaMinima(IReadOnlyList<IProveedor> provs)
     {
-        var raiz = new StackPanel { Width = 132 };
-        _munecoMinimo = new Muneco(124);
-        raiz.Children.Add(_munecoMinimo);
-        _puntosMinimo = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) };
-        raiz.Children.Add(_puntosMinimo);
-        foreach (var p in provs) _tarjetas.Add(new Tarjeta(p, null, new Medidor()));
+        var raiz = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var p in provs)
+        {
+            var col = new StackPanel { Width = 112 };
+            var mu = new Muneco(104);
+            var punto = new Ellipse { Width = 9, Height = 9, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
+            col.Children.Add(mu);
+            col.Children.Add(punto);
+            raiz.Children.Add(col);
+            _tarjetas.Add(new Tarjeta(p, mu, new Medidor()));
+            _puntosMinimo.Add(punto);
+        }
         return raiz;
     }
 
@@ -413,19 +418,14 @@ public sealed class MainWindow : Window
             }
         }
 
-        if (_munecoMinimo is not null && _puntosMinimo is not null)
+        // Solo el muñeco: el punto de cada servicio (gris sin datos, rojo bajo el umbral).
+        for (var i = 0; i < _puntosMinimo.Count && i < _tarjetas.Count; i++)
         {
-            _munecoMinimo.Poner(PersonajeDe(peor?.Proveedor ?? "claude"), peor is null ? 100 : quedaPeor, gris: peor is null);
-            _munecoMinimo.Respirar(_tarjetas.Any(t => Activo(t.Proveedor.Id)));
-            _puntosMinimo.Children.Clear();
-            foreach (var t in _tarjetas)
-            {
-                var l = LecturaDe(t.Proveedor);
-                var q = l.Uso is { } u ? Queda.De(u, ahora).Minimo : (double?)null;
-                var punto = new Ellipse { Width = 9, Height = 9, Margin = new Thickness(3, 0, 3, 0), Fill = q is null ? Tinta.Quieto : q <= 30 ? Tinta.RojoPunto : Tinta.Fuerte };
-                ToolTip.SetTip(punto, $"{t.Proveedor.Nombre}: {(q is null ? "sin datos" : $"queda {Math.Round(q.Value)} %")}");
-                _puntosMinimo.Children.Add(punto);
-            }
+            var t = _tarjetas[i];
+            var l = LecturaDe(t.Proveedor);
+            var q = l.Uso is { } u ? Queda.De(u, ahora).Minimo : (double?)null;
+            _puntosMinimo[i].Fill = q is null ? Tinta.Quieto : q <= _config.Umbral ? Tinta.RojoPunto : Tinta.Fuerte;
+            ToolTip.SetTip(_puntosMinimo[i], $"{t.Proveedor.Nombre}: {(q is null ? "sin datos" : $"queda {Math.Round(q.Value)} %")}");
         }
 
         var quien = peor is null ? "" : Corto(_tarjetas.First(t => t.Proveedor.Id == peor.Proveedor).Proveedor);
@@ -732,7 +732,6 @@ public sealed class MainWindow : Window
     internal void Detener()
     {
         foreach (var t in _tarjetas) t.Muneco?.Detener();
-        _munecoMinimo?.Detener();
     }
 
     internal void ProbarCambio(string vista, string claude, string codex)
