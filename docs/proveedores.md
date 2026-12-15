@@ -31,6 +31,7 @@ con el más reciente:
 |---|---|---|
 | `claude` | `~\.local\bin`, npm, `%LOCALAPPDATA%\Claude-Data\*\claude-code\<versión>\*\claude.exe` (app de escritorio), la app de la Tienda, la extensión del editor | `~/.local/bin`, `~/.claude/local`, npm, bun, Homebrew, `/usr/local/bin`, la app de macOS, la extensión del editor |
 | `codex` | npm, `%LOCALAPPDATA%\OpenAI\Codex\bin\*\codex.exe` (app de Codex), la extensión del editor | npm, bun, Homebrew, `/usr/local/bin`, la app de macOS, la extensión del editor |
+| `muse` | `%LOCALAPPDATA%\Programs\muse\muse.cmd`, `~\.local\bin` | `~/.local/bin` y los demás de arriba |
 | `agy` | `~\.gemini\bin`, `%LOCALAPPDATA%\agy\bin` | `~/.gemini/bin`, `~/.local/bin`, `/usr/local/bin` |
 
 La búsqueda se recuerda 10 minutos (también la que no encuentra nada) y se olvida si el programa
@@ -52,6 +53,16 @@ Si está instalado `agy` (Antigravity, de Google), aparece el proveedor **Antigr
 privada. Toma el grupo de cuotas de Gemini: la de 5 h como ventana corta y la semanal como larga
 (`remaining_fraction`; si falta, la línea de texto de la respuesta). Sin coste: solo consulta la
 cuota. Un proceso corto cada vez, nada se queda abierto. Formato tomado del PR #1 de Alex Oller.
+
+## Muse Code (Meta)
+
+Si está `muse`, aparece **Muse Code**: `muse usage --json` cada 5 min (mismo ritmo y misma espera
+ante fallos que Antigravity), en una carpeta privada. No ejecuta el modelo, así que no gasta del
+plan. `window` es la ventana de 5 h y `weekly` la semanal (`usedPercent`, `resetsAtMs`); `tier`
+sale como plan. Si Muse responde con `reason` (por ejemplo, sin sesión), se enseña su `hint`. Se
+busca en el PATH, en `%LOCALAPPDATA%\Programs\muse\muse.cmd` (instalador de Windows) y en
+`~/.local/bin/muse`. Formato tomado de una captura real publicada por ClaudeBar (PR #715); sin
+probar todavía con una cuenta de Muse. Muse Code no tiene mascota: usa los personajes de Pulso.
 
 ## Cualquier otro (por archivo): Gemini u otro servicio
 

@@ -430,7 +430,7 @@ public sealed partial class MainWindow : Window
         }
 
         var quien = peor is null ? "" : Corto(_tarjetas.First(t => t.Proveedor.Id == peor.Proveedor).Proveedor);
-        _estado.Text = peor is null ? "" : Animos.De(100 - quedaPeor) switch
+        _estado.Text = _refrescando ? "actualizando…" : DateTime.Now - _refrescado < AlDia ? "al día" : peor is null ? "" : Animos.De(100 - quedaPeor) switch
         {
             Animo.Fresco => "con energía",
             Animo.Concentrado => "a buen ritmo",
@@ -469,7 +469,26 @@ public sealed partial class MainWindow : Window
         if (aviso == Aviso.Volvio) foreach (var t in _tarjetas) if (t.Proveedor.Id == p.Id) t.Muneco?.Celebrar();
     }
 
-    bool Activo(string id) => _subida.TryGetValue(id, out var t) && DateTime.Now - t < Actividad;
+    bool Activo(string id) => _refrescando || _subida.TryGetValue(id, out var t) && DateTime.Now - t < Actividad;
+
+    // «Actualizar ahora»: mientras los proveedores leen, los muñecos respiran (la misma animación por
+    // pasos de cuando un servicio gasta, nada nuevo en reposo) y el estado dice «actualizando…»; al
+    // terminar, «al día» unos segundos. Dos clics seguidos no lanzan dos lecturas.
+    bool _refrescando;
+    DateTime _refrescado;
+    static readonly TimeSpan AlDia = TimeSpan.FromSeconds(4);
+
+    async Task RefrescarAhora()
+    {
+        if (_refrescando) return;
+        _refrescando = true;
+        Actualizar();
+        try { await _catalogo.ActualizarTodos(); }
+        finally { _refrescando = false; _refrescado = DateTime.Now; }
+        Actualizar();
+        await Task.Delay(AlDia);
+        Actualizar();
+    }
 
     void Medirme()
     {
@@ -676,7 +695,7 @@ public sealed partial class MainWindow : Window
 
         menu.Items.Add(new Separator());
         var leer = new MenuItem { Header = "Actualizar ahora" };
-        leer.Click += async (_, _) => await _catalogo.ActualizarTodos();
+        leer.Click += async (_, _) => await RefrescarAhora();
         menu.Items.Add(leer);
         var carpeta = new MenuItem { Header = "Abrir la carpeta de datos" };
         carpeta.Click += (_, _) => _sistema.AbrirCarpeta(Rutas.Datos);
@@ -690,7 +709,13 @@ public sealed partial class MainWindow : Window
         salir.Click += (_, _) => Cerrar();
         menu.Items.Add(salir);
 
-        menu.Opening += (_, _) => { RehacerProveedores(proveedores); Remarcar(menu.Items); };
+        menu.Opening += (_, _) =>
+        {
+            leer.IsEnabled = !_refrescando;
+            leer.Header = _refrescando ? "Actualizando…" : "Actualizar ahora";
+            RehacerProveedores(proveedores);
+            Remarcar(menu.Items);
+        };
         RehacerProveedores(proveedores);
         Remarcar(menu.Items);
         return menu;

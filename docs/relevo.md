@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 162 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 172 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -104,6 +104,16 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   proceso hijo vivo. 162 pruebas.
 - `.github/CODEOWNERS` (`* @VillarJA`): los PR de fuera piden revisión y avisan. Si aun así no llega
   correo, revisar en GitHub → Settings → Notifications el correo de la cuenta y «Watch» del repo.
+
+## Hecho el 15-dic-2026: Muse Code y «Actualizar ahora» visible (0.13.0, sin publicar)
+
+- Proveedor Muse Code (`muse usage --json`), con el formato de la captura real que publicó ClaudeBar.
+  Muse no está instalado en el equipo de Edwin: **sin probar con una cuenta real**. Muse no trae
+  mascota. Antigravity y Muse comparten `PorComando`.
+- «Actualizar ahora» (clic derecho) refresca los datos, no busca versiones: ahora los muñecos
+  respiran mientras lee y el estado dice «actualizando…» / «al día». Compila y pasa pruebas en las
+  dos interfaces; **no visto aún en pantalla**. El consumo en reposo no cambia (no hay animación
+  nueva fuera de la lectura). 172 pruebas.
 
 ## Pendiente
 
@@ -189,7 +199,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-0.12.0 publicada (Release con 8 archivos, SHA-256 comprobados). Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
+0.12.0 publicada (Release con 8 archivos, SHA-256 comprobados). 0.13.0 (Muse, «actualizando…») en el repo, sin publicar. Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
 
 ## Historia corta
 

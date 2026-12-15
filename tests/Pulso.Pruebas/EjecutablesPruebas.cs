@@ -63,6 +63,13 @@ public sealed class EjecutablesPruebas : IDisposable
     }
 
     [Fact]
+    public void MuseDelInstaladorDeMeta()
+    {
+        var esperado = Crear(W ? "AppData/Local/Programs/muse/muse.cmd" : ".local/bin/muse");
+        Assert.Equal(esperado, Ejecutables.Resolver("muse", Entorno()));
+    }
+
+    [Fact]
     public void SiNoEstaNull()
     {
         Directory.CreateDirectory(_casa);

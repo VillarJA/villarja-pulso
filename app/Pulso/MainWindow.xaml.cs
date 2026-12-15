@@ -391,7 +391,7 @@ public partial class MainWindow : Window
         }
 
         var quien = peor is null ? "" : Corto(_tarjetas.First(t => t.Proveedor.Id == peor.Proveedor).Proveedor);
-        _estado.Text = peor is null ? "" : Animos.De(100 - quedaPeor) switch
+        _estado.Text = _refrescando ? "actualizando…" : DateTime.Now - _refrescado < AlDia ? "al día" : peor is null ? "" : Animos.De(100 - quedaPeor) switch
         {
             Animo.Fresco => "con energía",
             Animo.Concentrado => "a buen ritmo",
@@ -437,7 +437,26 @@ public partial class MainWindow : Window
             foreach (var t in _tarjetas) if (t.Proveedor.Id == p.Id) t.Muneco?.Celebrar();
     }
 
-    bool Activo(string id) => _subida.TryGetValue(id, out var t) && DateTime.Now - t < Actividad;
+    bool Activo(string id) => _refrescando || _subida.TryGetValue(id, out var t) && DateTime.Now - t < Actividad;
+
+    // «Actualizar ahora»: mientras los proveedores leen, los muñecos respiran (la misma animación por
+    // pasos de cuando un servicio gasta, nada nuevo en reposo) y el estado dice «actualizando…»; al
+    // terminar, «al día» unos segundos. Dos clics seguidos no lanzan dos lecturas.
+    bool _refrescando;
+    DateTime _refrescado;
+    static readonly TimeSpan AlDia = TimeSpan.FromSeconds(4);
+
+    async System.Threading.Tasks.Task RefrescarAhora()
+    {
+        if (_refrescando) return;
+        _refrescando = true;
+        Actualizar();
+        try { await _catalogo.ActualizarTodos(); }
+        finally { _refrescando = false; _refrescado = DateTime.Now; }
+        Actualizar();
+        await System.Threading.Tasks.Task.Delay(AlDia);
+        Actualizar();
+    }
 
     void Medirme()
     {
@@ -537,7 +556,7 @@ public partial class MainWindow : Window
 
         menu.Items.Add(new Separator());
         var leer = new MenuItem { Header = "Actualizar ahora" };
-        leer.Click += async (_, _) => await _catalogo.ActualizarTodos();
+        leer.Click += async (_, _) => await RefrescarAhora();
         menu.Items.Add(leer);
 
         menu.Items.Add(new Separator());
@@ -550,6 +569,8 @@ public partial class MainWindow : Window
 
         menu.Opened += (_, _) =>
         {
+            leer.IsEnabled = !_refrescando;
+            leer.Header = _refrescando ? "Actualizando…" : "Actualizar ahora";
             RehacerProveedores(proveedores);
             Remarcar(menu);
         };

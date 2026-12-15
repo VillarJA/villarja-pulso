@@ -42,8 +42,9 @@ public sealed class Catalogo : IDisposable
         claude.Sondeo += (usd, ok) => _historial.RegistrarSonda(usd, ok);
         Agregar(claude);
         Agregar(new Codex(TimeSpan.FromMinutes(Math.Max(1, _config.MinutosCodex))));
-        // Antigravity solo si esta en este equipo (no sale como «sin datos» a quien no lo usa).
-        if (Ejecutables.Buscar("agy") is not null) Agregar(new Antigravity());
+        // Antigravity y Muse Code solo si estan en este equipo (no salen «sin datos» a quien no los usa).
+        if (Ejecutables.Buscar("agy") is not null) Agregar(PorComando.Antigravity());
+        if (Ejecutables.Buscar("muse") is not null) Agregar(PorComando.Muse());
         foreach (var a in PorArchivo.Archivos()) Agregar(new PorArchivo(a));
         if (!arrancar) return;
 

@@ -112,6 +112,38 @@ public static class Analizar
         return corta is null && larga is null ? null : new Uso(corta, larga, ahora, "agy usage");
     }
 
+    /// <summary>
+    /// `muse usage --json` (Muse Code, de Meta): {"schemaVersion":1,"allowance":{"tier":"…",
+    /// "window":{"usedPercent":1,"resetsAtMs":…},"weekly":{…}},"reason":null,"hint":null}. `window` es
+    /// la de 5 h. Si trae `reason`, la lectura se rechaza con `hint` (p. ej. sesion sin iniciar).
+    /// Formato de una captura real publicada en las pruebas de ClaudeBar (PR #715).
+    /// </summary>
+    public static Uso? Muse(string json, DateTimeOffset ahora)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        if (r.ValueKind != JsonValueKind.Object) return null;
+        if (Texto(r, "reason") is { Length: > 0 } motivo)
+            throw new Proveedores.CuotaRechazada(Texto(r, "hint") is { Length: > 0 } pista ? pista : motivo);
+        if (!r.TryGetProperty("schemaVersion", out var v) || v.ValueKind != JsonValueKind.Number || !v.TryGetInt32(out var version) || version != 1) return null;
+        if (!r.TryGetProperty("allowance", out var a) || a.ValueKind != JsonValueKind.Object) return null;
+        Limite? Ventana(string clave, string etiqueta)
+        {
+            if (!a.TryGetProperty(clave, out var w) || w.ValueKind != JsonValueKind.Object) return null;
+            if (!w.TryGetProperty("usedPercent", out var u) || u.ValueKind != JsonValueKind.Number) return null;
+            var usado = u.GetDouble();
+            if (!double.IsFinite(usado) || usado < 0 || usado > 100) return null;
+            DateTimeOffset? reinicia = w.TryGetProperty("resetsAtMs", out var ms) && ms.ValueKind == JsonValueKind.Number && ms.TryGetInt64(out var msr) && msr > 0
+                ? DateTimeOffset.FromUnixTimeMilliseconds(Math.Min(msr, 253402300799999)) : null;
+            return new Limite(usado, reinicia, etiqueta);
+        }
+        var corta = Ventana("window", "5 h");
+        var larga = Ventana("weekly", "semana");
+        var leido = a.TryGetProperty("asOfMs", out var de) && de.ValueKind == JsonValueKind.Number && de.TryGetInt64(out var dms) && dms > 0 && dms < 253402300799999
+            ? DateTimeOffset.FromUnixTimeMilliseconds(dms) : ahora;
+        return corta is null && larga is null ? null : new Uso(corta, larga, leido > ahora ? ahora : leido, "muse usage", Texto(a, "tier"));
+    }
+
     static string? Texto(JsonElement e, string nombre) =>
         e.TryGetProperty(nombre, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 

@@ -210,6 +210,7 @@ las carpetas de las apps de escritorio: basta con tener la app de Claude o la de
 | Claude Code (app de escritorio) | **Sonda**: `claude -p` mínimo → `rate_limit_event`; solo con actividad y como mucho 1 cada 5 min | ~0,001–0,004 USD equivalentes por sonda, dentro de tu plan (un día de uso intenso: ~30 sondas, 0,03 USD) |
 | Codex | `codex app-server` → `account/rateLimits/read`; respaldo: `~/.codex/sessions` | Ninguno |
 | Antigravity (Gemini), si está `agy` | `agy usage --output-format json` cada 5 min | Ninguno |
+| Muse Code (Meta), si está `muse` | `muse usage --json` cada 5 min | Ninguno |
 | Otro | Un JSON en `%LOCALAPPDATA%\VillarJA\Pulso\proveedores\<id>.json` | — |
 
 **No se leen credenciales** (ni `~/.claude/.credentials.json` ni `~/.codex/auth.json`). Por eso no
@@ -261,7 +262,7 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 | `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, proyección, configuración (`net11.0`, sin WPF, multiplataforma) |
 | `app/Pulso` | Widget WPF (`net11.0-windows`): vistas, `Muneco`, `Medidor`, personajes, Ajustes, Historial |
 | `app/Pulso.Avalonia` | La misma interfaz en Avalonia (`net11.0`), **experimental**, para Linux y macOS ([plan](docs/multiplataforma.md)) |
-| `tests/Pulso.Pruebas` | 162 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `tests/Pulso.Pruebas` | 172 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
 | `arte/blender` | `sprites.py`: `blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota\|vela\|reloj\|pulso\|bit]` |
 | `scripts` | Instalar, desinstalar, línea de estado, estado, consumo, mediciones, estrés |
 | `docs` | Diseño, proveedores, personajes, seguridad, multiplataforma, relevo |

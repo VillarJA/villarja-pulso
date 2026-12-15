@@ -12,7 +12,7 @@ public sealed record Entorno(string Casa, string? LocalAppData, string? AppData,
 }
 
 /// <summary>
-/// Donde estan claude, codex y agy (Antigravity), aunque no esten en el PATH: la app de escritorio
+/// Donde estan claude, codex, agy (Antigravity) y muse (Muse Code), aunque no esten en el PATH: la app de escritorio
 /// de Claude trae su propio claude.exe y la de Codex su codex.exe, fuera del PATH, y en Linux y
 /// macOS las apps abiertas desde el escritorio no ven el PATH de la terminal. Primero el PATH;
 /// despues los sitios conocidos (los de Windows, comprobados en un equipo real el 15-dic-2026; idea
@@ -89,6 +89,11 @@ public static class Ejecutables
                     yield return $@"{casa}\.gemini\bin\agy.exe";
                     yield return $@"{local}\agy\bin\agy.exe";
                     yield return $@"{local}\Programs\Antigravity\bin\agy.exe";
+                    break;
+                case "muse":
+                    // Instalador de Meta (install.ps1): muse.cmd en %LOCALAPPDATA%\Programs\muse, o MUSE_INSTALL_DIR.
+                    yield return $@"{local}\Programs\muse\muse.cmd";
+                    yield return $@"{casa}\.local\bin\muse.exe";
                     break;
             }
             yield break;

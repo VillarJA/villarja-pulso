@@ -2,6 +2,18 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.13.0 — 15-dic
+
+- **Proveedor Muse Code** (Meta): si está `muse`, la cuota de 5 h y la semanal, y el plan, con
+  `muse usage --json` cada 5 min (no gasta del plan: no ejecuta el modelo). Lo busca en el PATH, en
+  `%LOCALAPPDATA%\Programs\muse` (instalador de Windows) y en `~/.local/bin`. Sin sesión iniciada,
+  enseña la pista de Muse. Muse Code no trae mascota propia: usa los personajes de Pulso.
+- **«Actualizar ahora» se ve**: mientras los servicios leen, los muñecos respiran y el estado dice
+  «actualizando…»; al terminar, «al día» unos segundos. El menú enseña «Actualizando…» y no lanza
+  una segunda lectura. Es la misma animación por pasos de cuando un servicio gasta: en reposo no se
+  anima nada. En las dos interfaces.
+- Antigravity y Muse comparten un solo proveedor por comando (`PorComando`).
+
 ## 0.12.0 — 15-dic
 
 - **Encuentra Claude Code y Codex sin el PATH** (idea y PR #1 de **Alex Oller**, @leggin2020,
