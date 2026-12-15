@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 15-dic-2026 (Claude Code, Opus 5.5) · versión **0.12.0** en el repo (publicada la 0.11.1) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 15-dic-2026 (Claude Code, Opus 5.5) · versión **0.12.0** (publicada el 15-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -189,7 +189,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Publicar la 0.12.0 (con el visto bueno de Edwin). Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
+0.12.0 publicada (Release con 8 archivos, SHA-256 comprobados). Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
 
 ## Historia corta
 
