@@ -107,8 +107,9 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 - **Aviso de actualización hecho** (15-dic, 0.10.0, pedido por Edwin): una vez al día mira la
   última Release; al aceptar descarga, verifica SHA-256 y versión, e instala de forma recuperable.
   Revisión de seguridad de Codex con cuatro arreglos. Probado contra la Release real y con un fallo
-  forzado. Instalada en el equipo de Edwin. **Falta publicar la Release v0.10.0** para que llegue a
-  los demás (las 0.9.x no tienen el aviso: se actualiza una vez a mano).
+  forzado. Instalada en el equipo de Edwin. Release [v0.10.0](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.10.0)
+  publicada el 15-dic (zip 3,4 MB, SHA-256 verificado; una 0.9.1 la detecta y la verifica). Las
+  0.9.x no tienen el aviso: se actualiza una vez a mano.
 - **Paso 1 hecho** (14-dic): CI manual [49360786871](https://github.com/VillarJA/villarja-pulso/actions/runs/49360786871)
   sobre `ebef18f` (0.9.0): Linux, Windows y macOS en verde, 93/93 pruebas en cada uno y Avalonia
   compila en los tres.
@@ -128,7 +129,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Publicar v0.10.0; después, paso 3: Ajustes e Historial en Avalonia.
+Paso 3: Ajustes e Historial en Avalonia.
 
 ## Historia corta
 
