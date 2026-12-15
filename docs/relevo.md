@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 146 pruebas (xUnit v3) y 14 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 146 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -107,7 +107,8 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 - **Paso 8 (15-dic)**: inventario aprobado por Edwin (`docs/estado.md` generado; señala que faltan
   el modelo de amenazas y el dictamen de `/seguridad`). De las propuestas, hechos el horario sin
   avisos (opcional, apagado de serie) y anclar a una esquina, en las dos interfaces y probado en el
-  escritorio. **Falta la Luciérnaga** (ficha en `/marca`, render con Blender).
+  escritorio. Luciérnaga hecha (luz cálida, elegida por Edwin entre dos direcciones), en las dos
+  interfaces; probada en el widget.
 - **Paso 7 hecho** (15-dic, en 0.11.0, sin publicar): «Acoplado a un borde» en la WPF (abajo de
   serie, con personaje; decidido con Edwin). Appbar de Windows: probada en el escritorio real (el
   área de trabajo baja 44 px y vuelve al cerrar). De paso: Alt+F4 en la WPF dejaba la app viva sin

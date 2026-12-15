@@ -81,6 +81,7 @@ public sealed class InterfazPruebas : IDisposable
     [InlineData("gota")]
     [InlineData("vela")]
     [InlineData("reloj")]
+    [InlineData("luciernaga")]
     [InlineData("pulso")]
     [InlineData("bit")]
     [InlineData("clawd")]

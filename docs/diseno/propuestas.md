@@ -24,7 +24,7 @@ Todos cuentan «lo que queda» con su forma, como la Gota, que es lo que hace qu
 |---|---|---|---|
 | **Vela** | La cera baja y la llama se achica; agotada, humo; al renovarse, vela nueva | La metáfora más clara de «se consume con el uso» | **Sí** (p. ej. para Claude) |
 | **Reloj de arena** | La arena de arriba es lo que queda; al renovarse se da la vuelta | Las ventanas son de tiempo (5 h, semana): encaja con el dato | **Sí** (p. ej. para Codex) |
-| Luciérnaga | La luz se apaga poco a poco | Muy expresiva y pequeña | **Sí** (Edwin, 15-dic): ficha en `/marca` y render |
+| Luciérnaga | La luz se apaga poco a poco | Muy expresiva y pequeña | Hecho (0.11): luz cálida, elegida por Edwin; ficha en `docs/marca/personaje.md` |
 | Brote | Hojas que se marchitan y reviven | Amable, pero se lee peor a 72 px | No por ahora |
 | Pila con cara | La carga baja | Demasiado vista | No |
 

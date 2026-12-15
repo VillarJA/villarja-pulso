@@ -26,6 +26,21 @@ están vivos».
 | **Clawd** | Claude (Anthropic) | El cuerpo se vacía de arriba abajo; ojos según el ánimo; se agacha al cansarse; brazos arriba mientras gasta | Dibujado en píxeles en código (`PersonajeClawd.cs`) con la forma y los colores del dibujo de Clawd que trae Claude Code (`#D77757`, ojos `#141414`) |
 | **Codex, Dewey, Fireball, Rocky, Seedy, Stacky, BSOD, Null Signal** | Codex (OpenAI) | Pose por ánimo (reposo, revisando, esperando, fallo); «trabajando» mientras gasta; salto al volver | Las hojas oficiales de Codex (`persistent.oaistatic.com/codex/pets/v1`), descargadas la primera vez que se eligen a `%LOCALAPPDATA%\VillarJA\Pulso\mascotas` |
 
+### Luciérnaga (15-dic-2026)
+
+Edwin la eligió entre las propuestas y, de dos direcciones (luz roja de la marca o cálida), eligió
+**la cálida**.
+
+| Personaje | Grupo | Cómo muestra lo que queda | De dónde sale |
+|---|---|---|---|
+| **Luciérnaga** | Villar JA | El farol de vidrio del abdomen se llena de luz ámbar y brilla más con lo que queda; a 0, apagado | Blender (`sprites.py`, `luciernaga`), 11 niveles, ojos en vector sobre la cabeza |
+
+Rasgos: cabeza y anillos carbón `#1A1A1A` con barniz, farol de vidrio como la Gota, luz ámbar
+(base `(1, 0.24, 0)` lineal, emisión moderada para que AgX no la lave a crema), alas de vidrio,
+**antenas con la punta roja de la marca** (el rojo de Villar JA queda en el personaje aunque la luz
+sea cálida). `blender -b -P arte/blender/sprites.py -- <salida> 384 luciernaga ojos` saca la hoja
+con ojos de muestra para revisarla.
+
 ### Regla de uso de Clawd y de las mascotas de Codex
 
 Son personajes de **Anthropic** y de **OpenAI**. El 14-dic-2026 el repo pasó a público y Edwin

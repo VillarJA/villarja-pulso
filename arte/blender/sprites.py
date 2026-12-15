@@ -3,7 +3,7 @@
 # Uso: blender -b -P arte/blender/sprites.py -- <salida> [tamano] [personaje]
 # Saca <salida>/<personaje>/<estado>.png y <salida>/<personaje>/personaje.json con la posicion de
 # los ojos en cada imagen (0..1, origen arriba a la izquierda) y su tamano.
-#   gota, vela, reloj:  nivel-000 ... nivel-100 (lo que queda: liquido, cera, arena)
+#   gota, vela, reloj, luciernaga:  nivel-000 ... nivel-100 (lo que queda: liquido, cera, arena, luz)
 #   pulso, bit: fresco, concentrado, cansado, agotado, dormido
 import bpy, sys, json, math, os
 from mathutils import Vector
@@ -13,6 +13,8 @@ args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SALIDA = os.path.abspath(args[0] if args else 'app/Pulso/Assets/personajes')
 TAM = int(args[1]) if len(args) > 1 else 384
 SOLO = args[2] if len(args) > 2 else None
+# Para revisar un personaje a la vista: ojos de muestra en la imagen (en el widget los dibuja la app).
+OJOS_MUESTRA = len(args) > 3 and args[3] == 'ojos'
 
 ROJO = (0.552, 0.007, 0.029, 1)       # #C41230 en lineal
 ROJO_VIVO = (0.686, 0.016, 0.045, 1)  # #D8203C
@@ -267,6 +269,50 @@ def reloj(nivel):
     return ojos, 0.1
 
 
+def luciernaga(nivel):
+    """Luciernaga viva: el farol del abdomen se llena y brilla con lo que queda; a 0, apagado.
+    Luz ambar calida (Edwin eligio la direccion B el 15-dic-2026); el rojo de la marca, en las antenas."""
+    luz_c, luz_e = (1.0, 0.24, 0.0, 1), (1.0, 0.3, 0.0, 1)
+    carbon = mat('cuerpo', CARBON, 0.3, capa=0.7)
+    vidrio = mat('farol', (0.12, 0.12, 0.13, 1), 0.04, capa=1.0, alfa=0.36)
+    ala = mat('ala', (0.75, 0.78, 0.82, 1), 0.08, capa=1.0, alfa=0.22)
+    q = nivel / 100
+    # Emision moderada: con mas, AgX lava el ambar a crema.
+    luz = mat('luz', luz_c, 0.3, luz_e, 0.25 + 0.9 * q)
+    punta = mat('punta', ROJO, 0.3, ROJO_VIVO, 1.2)
+    bpy.ops.object.empty_add(location=(0, 0, 0)); raiz = bpy.context.object
+    # Farol (abdomen): vidrio y, dentro, la luz cortada a la altura de lo que queda.
+    esfera('farol', (0, 0.08, 0.72), (0.66, 0.6, 0.62), vidrio, raiz)
+    if nivel > 0:
+        nucleo = esfera('luz', (0, 0.08, 0.72), (0.57, 0.52, 0.54), luz, raiz)
+        corte_z = 0.2 + 1.04 * q
+        bpy.ops.mesh.primitive_cube_add(location=(0, 0, corte_z + 1.0))
+        c = bpy.context.object; c.hide_render = True
+        bo = nucleo.modifiers.new('corte', 'BOOLEAN'); bo.object = c; bo.operation = 'DIFFERENCE'
+    # Anillos carbon del farol y la cabeza encima.
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.6, minor_radius=0.05, location=(0, 0.08, 1.2))
+    t = bpy.context.object; t.data.materials.append(carbon); bpy.ops.object.shade_smooth(); hijo(t, raiz)
+    cabeza = esfera('cabeza', (0, -0.02, 1.62), (0.56, 0.5, 0.46), carbon, raiz)
+    # Alas de vidrio, hacia atras y arriba.
+    for s_ in (-1, 1):
+        w = esfera('ala', (s_ * 0.62, 0.42, 1.5), (0.5, 0.06, 0.26), ala, raiz)
+        w.rotation_euler = (math.radians(-12), math.radians(s_ * -28), math.radians(s_ * 22))
+    # Antenas con la punta roja de la marca.
+    for s_ in (-1, 1):
+        cilindro('antena', (s_ * 0.2, -0.02, 2.17), 0.022, 0.36, carbon, raiz, vertices=12).rotation_euler = (0, math.radians(s_ * 20), 0)
+        esfera('punta', (s_ * 0.27, -0.02, 2.34), (0.06, 0.06, 0.06), punta, raiz, sub=1)
+    # Patitas.
+    for s_ in (-1, 1):
+        esfera('pata', (s_ * 0.34, -0.2, 0.1), (0.14, 0.2, 0.08), carbon, raiz, sub=1)
+    ojos = [ancla('ojo_i', (-0.2, -0.47, 1.66), raiz), ancla('ojo_d', (0.2, -0.47, 1.66), raiz)]
+    if OJOS_MUESTRA:
+        blanco = mat('ojo', (1, 0.97, 0.95, 1), 0.3, (1, 0.97, 0.95, 1), 2.0)
+        for o in ojos:
+            p = o.location
+            esfera('ojo_muestra', (p.x, p.y - 0.02, p.z), (0.07, 0.03, 0.1), blanco, raiz, sub=1)
+    return ojos, 0.1
+
+
 def proyectar(sc, cam, ojos, radio):
     bpy.context.view_layer.update()
     pts = []
@@ -283,6 +329,7 @@ trabajos = {
     'bit': [(e, lambda e=e: bit(e)) for e in ESTADOS],
     'vela': [(f'nivel-{n:03d}', lambda n=n: vela(n)) for n in range(0, 101, 10)],
     'reloj': [(f'nivel-{n:03d}', lambda n=n: reloj(n)) for n in range(0, 101, 10)],
+    'luciernaga': [(f'nivel-{n:03d}', lambda n=n: luciernaga(n)) for n in range(0, 101, 10)],
 }
 for nombre, lista in trabajos.items():
     if SOLO and nombre != SOLO:

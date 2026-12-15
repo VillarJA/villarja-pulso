@@ -28,6 +28,7 @@ public abstract class Personaje
         new("gota", "Gota", "Villar JA"),
         new("vela", "Vela", "Villar JA"),
         new("reloj", "Reloj de arena", "Villar JA"),
+        new("luciernaga", "Luciérnaga", "Villar JA"),
         new("pulso", "Pulso", "Villar JA"),
         new("bit", "Bit", "Villar JA"),
         new("clawd", "Clawd", "Claude"),
@@ -61,7 +62,7 @@ public abstract class Personaje
         if (Cargados.TryGetValue(id, out var ya)) return ya;
         Personaje? p = id switch
         {
-            "gota" or "vela" or "reloj" or "pulso" or "bit" => PersonajeSprite.Leer(id),
+            "gota" or "vela" or "reloj" or "luciernaga" or "pulso" or "bit" => PersonajeSprite.Leer(id),
             "clawd" => new PersonajeClawd(),
             _ when id.StartsWith("codex-") => PersonajeCodex.Abrir(id),
             _ => null,
@@ -90,7 +91,7 @@ public sealed class PersonajeSprite : Personaje
     readonly Dictionary<string, BitmapImage> _cache = new();
     readonly bool _porNivel;
 
-    PersonajeSprite(string id) : base(id) => _porNivel = id is "gota" or "vela" or "reloj";
+    PersonajeSprite(string id) : base(id) => _porNivel = id is "gota" or "vela" or "reloj" or "luciernaga";
 
     internal static PersonajeSprite Leer(string id)
     {

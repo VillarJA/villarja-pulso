@@ -21,6 +21,9 @@ Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
   notificaciones ni se asoma (Ajustes → Avisos). **Anclar a una esquina** (Ajustes → Panel →
   Lugar): vuelve a su esquina al cambiar de monitor, resolución o vista; al arrastrarlo se ancla a
   la más cercana. En la WPF y en Avalonia. 146 pruebas.
+- **Luciérnaga**, personaje nuevo de Villar JA: el farol del abdomen se llena de luz ámbar con lo
+  que queda y se apaga al agotarse (11 niveles, Blender). Edwin eligió la luz cálida entre dos
+  direcciones. En las dos interfaces.
 - WPF: Alt+F4 sobre el widget dejaba la app viva sin ventana (solo el icono de la bandeja); ahora
   sale como «Salir».
 - **macOS, experimental** (paso 5): la Release trae `Pulso-vX.Y.Z-osx-arm64.tar.gz` y `osx-x64` con
