@@ -73,7 +73,11 @@ jobs:
           export HOME="$RUNNER_TEMP/casa2"; mkdir -p "$HOME/.claude"
           dotnet publish app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release -r linux-x64 --self-contained false -p:Version=0.0.1 -o "$RUNNER_TEMP/vieja" -nologo -v q
           aislada="$RUNNER_TEMP/aislada2"; mkdir -p "$aislada"
-          PULSO_DATOS="$aislada" PULSO_CONFIG="$aislada" xvfb-run -a "$RUNNER_TEMP/vieja/Pulso.Avalonia" --actualizar > "$RUNNER_TEMP/vieja.log" 2>&1 &
+          # Una pantalla virtual propia que dura todo el paso (con xvfb-run se apagaria al cerrarse la
+          # version vieja, y la nueva se quedaria sin pantalla; en un escritorio real no pasa).
+          Xvfb :99 -screen 0 1280x800x24 > /dev/null 2>&1 &
+          export DISPLAY=:99; sleep 2
+          PULSO_DATOS="$aislada" PULSO_CONFIG="$aislada" "$RUNNER_TEMP/vieja/Pulso.Avalonia" --actualizar > "$RUNNER_TEMP/vieja.log" 2>&1 &
           instalada="$HOME/.local/opt/villarja-pulso/Pulso.Avalonia.dll"
           for i in $(seq 1 90); do [ -f "$instalada" ] && break; sleep 2; done
           cat "$aislada/pulso.log" 2>/dev/null | grep actualizar || true
