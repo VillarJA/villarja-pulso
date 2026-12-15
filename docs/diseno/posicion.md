@@ -33,7 +33,7 @@ descartó como solución principal).
 |---|---|---|
 | **Detrás de las ventanas** (de serie) | Al fondo: nunca tapa una ventana; se ve en el escritorio y en los huecos. **Se asoma** delante con Ctrl+Alt+P, el icono de la bandeja o un aviso (umbral, agotado, volvió, proyección). Vuelve atrás al usar otra ventana, o a los 10 s si nadie lo usa. Un aviso lo asoma sin robar el foco | Hecho (WPF y Avalonia en Windows) |
 | **Encima de todo** | Como hasta 0.8 | Hecho |
-| **Apartarse al pasar el ratón** (opcional, apagado) | Cuando está delante y el ratón pasa por encima: ~15 % visible y los clics atraviesan a la ventana de abajo; con Ctrl se usa. Solo mira el ratón mientras está apartado | Hecho en la WPF; en Avalonia, pendiente |
+| **Apartarse al pasar el ratón** (opcional, apagado) | Cuando está delante y el ratón pasa por encima: ~15 % visible y los clics atraviesan a la ventana de abajo; con Ctrl se usa. Solo mira el ratón mientras está apartado | Hecho en la WPF y en Avalonia (Windows, 0.9.1); en Linux y macOS no aparece |
 | Acoplado a un borde (appbar) | Vista Tira en una franja reservada arriba o abajo; las ventanas maximizadas se paran antes | **Pendiente** (API de appbar, varios monitores, pantalla completa) |
 
 La configuración anterior (`SiempreVisible`) no se migra: todos pasan a «Detrás», que es lo que

@@ -105,7 +105,17 @@ public sealed class MainWindow : Window
         Topmost = _config.Posicion == "encima" || Captura.Activa;
         AplicarOpacidad();
         AplicarTamano();
-        Opened += (_, _) => { Colocar(); IniciarAtajo(); AlFondo(); };
+        Opened += (_, _) => { _sistema.Preparar(this); Colocar(); IniciarAtajo(); AlFondo(); };
+        // Apartarse al pasar el raton (opcional; solo donde el sistema sabe dejar pasar los clics).
+        PointerEntered += (_, _) => Apartarse();
+        _apartado.Tick += (_, _) => { if (_sistema.DebeVolver(this)) Volver(); };
+        // --probar-aviso: un aviso de muestra a los 3 s (para ver como sale, sin esperar un umbral).
+        if (Arg("--probar-aviso"))
+        {
+            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            t.Tick += (_, _) => { t.Stop(); _sistema.Avisar("Claude: queda 28 %", "Va por debajo del 30 %. Aviso de prueba."); Asomar(activar: false); };
+            t.Start();
+        }
         // Detras (de serie): al usar otra ventana vuelve al fondo; un aviso lo asoma 10 s.
         Deactivated += (_, _) => { _asomado = false; AlFondo(); };
         _asomo.Tick += (_, _) => { _asomo.Stop(); if (!IsActive) { _asomado = false; AlFondo(); } };
@@ -488,11 +498,36 @@ public sealed class MainWindow : Window
     {
         _asomo.Stop();
         _asomado = false;
+        Volver();
         Topmost = !Detras;
         AlFondo();
     }
 
     void AlFondo() { if (Detras && !_asomado && !IsActive) _sistema.AlFondo(this); }
+
+    // Solo corre mientras esta apartado: mira si el raton salio o se pulso Ctrl.
+    readonly DispatcherTimer _apartado = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    bool _estaApartado;
+
+    /// <summary>Delante y con el raton encima: casi transparente y los clics atraviesan (Ctrl: no).</summary>
+    void Apartarse()
+    {
+        var delante = !Detras || _asomado || IsActive;
+        if (!_config.Apartarse || !_sistema.SabeApartarse || _estaApartado || !delante || Captura.Activa) return;
+        // Con Ctrl pulsado (se quiere usar) DebeVolver ya dice que no se aparte.
+        if (ContextMenu?.IsOpen == true || _sistema.DebeVolver(this)) return;
+        _sistema.Apartar(this, true);
+        _estaApartado = true;
+        _apartado.Start();
+    }
+
+    void Volver()
+    {
+        _apartado.Stop();
+        if (!_estaApartado) return;
+        _estaApartado = false;
+        _sistema.Apartar(this, false);
+    }
 
     /// <summary>Delante: con «activar» (atajo, bandeja) toma el foco; sin el (aviso), 10 s y vuelve.</summary>
     internal void Asomar(bool activar)
@@ -561,6 +596,12 @@ public sealed class MainWindow : Window
         var posicion = new MenuItem { Header = "Posición" };
         posicion.Items.Add(Opcion("Detrás de las ventanas", () => _config.Posicion == "detras", () => { _config.Posicion = "detras"; Guardar(); AplicarPosicion(); }));
         posicion.Items.Add(Opcion("Encima de todo", () => _config.Posicion == "encima", () => { _config.Posicion = "encima"; Guardar(); AplicarPosicion(); }));
+        if (_sistema.SabeApartarse)
+        {
+            posicion.Items.Add(new Separator());
+            posicion.Items.Add(Opcion("Apartarse al pasar el ratón (Ctrl para usarlo)", () => _config.Apartarse,
+                () => { _config.Apartarse = !_config.Apartarse; Guardar(); }, radio: false));
+        }
         menu.Items.Add(posicion);
         menu.Items.Add(Opcion(_sistema.TextoInicio, () => _sistema.IniciaConSistema,
             () => { if (Captura.Activa) return; try { _sistema.IniciaConSistema = !_sistema.IniciaConSistema; } catch (Exception e) { Registro.Escribir("inicio", e); } }, radio: false));
@@ -619,6 +660,7 @@ public sealed class MainWindow : Window
         if (!Captura.Activa) { _config.X = Position.X; _config.Y = Position.Y; _config.Guardar(); }
         if (_atajoRegistrado) _sistema.QuitarAtajo(this);
         if (Bandeja is not null) Bandeja.IsVisible = false;
+        _sistema.Soltar();
         _catalogo.Dispose();
         (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown(Environment.ExitCode);
     }

@@ -92,6 +92,18 @@ public partial class MainWindow : Window
             if (e.Button == Forms.MouseButtons.Left) Asomar(activar: true);
             else if (e.Button == Forms.MouseButtons.Right) { Activate(); ContextMenu!.IsOpen = true; }
         };
+        // --probar-aviso: un aviso de muestra a los 3 s (para ver como sale, sin esperar un umbral).
+        if (Arg("--probar-aviso"))
+        {
+            var prueba = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            prueba.Tick += (_, _) =>
+            {
+                prueba.Stop();
+                _bandeja.ShowBalloonTip(6000, "Claude: queda 28 %", "Va por debajo del 30 %. Aviso de prueba.", Forms.ToolTipIcon.None);
+                Asomar(activar: false);
+            };
+            prueba.Start();
+        }
         // --activo: simula uso subiendo (para medir el consumo mientras respiran).
         if (Arg("--activo")) foreach (var id in new[] { "claude", "codex" }) _subida[id] = DateTime.Now.AddYears(1);
 

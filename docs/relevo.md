@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.9.0** en el repo (instalada: 0.9.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.9.1** en el repo (instalada: 0.9.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -100,6 +100,12 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 6 decidir si Avalonia sustituye a la WPF · 7 acoplado a un borde · 8 inventario y propuestas ·
 9 firma del zip. En paralelo, Edwin usa «Detrás» en el día a día.
 
+- **Paso 2 hecho** (14-dic, 0.9.1): Avalonia avisa con una notificación de Windows y tiene
+  «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
+  equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
+  las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **Siguiente, pedido por Edwin**: aviso de actualización (comprobar la última Release de GitHub y
+  pedir actualizar). Va antes del paso 3.
 - **Paso 1 hecho** (14-dic): CI manual [49360786871](https://github.com/VillarJA/villarja-pulso/actions/runs/49360786871)
   sobre `ebef18f` (0.9.0): Linux, Windows y macOS en verde, 93/93 pruebas en cada uno y Avalonia
   compila en los tres.
@@ -119,7 +125,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Paso 2: igualar Avalonia con la WPF en Windows (avisos visibles y apartarse al pasar el ratón).
+Aviso de actualización (pedido de Edwin); después, paso 3: Ajustes e Historial en Avalonia.
 
 ## Historia corta
 

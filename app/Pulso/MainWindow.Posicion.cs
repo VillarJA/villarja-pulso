@@ -124,7 +124,10 @@ public partial class MainWindow
         _apartado.Stop();
         if (!_estaApartado || Hwnd == IntPtr.Zero) return;
         _estaApartado = false;
+        // Se queda «layered» a opacidad total y solo deja de ser transparente a los clics: quitar
+        // el estilo layered puede dejar la imagen atenuada hasta el siguiente dibujo.
+        SetLayeredWindowAttributes(Hwnd, 0, 255, LWA_ALPHA);
         var estilo = GetWindowLong(Hwnd, GWL_EXSTYLE);
-        SetWindowLong(Hwnd, GWL_EXSTYLE, estilo & ~(WS_EX_LAYERED | WS_EX_TRANSPARENT));
+        SetWindowLong(Hwnd, GWL_EXSTYLE, estilo & ~WS_EX_TRANSPARENT);
     }
 }

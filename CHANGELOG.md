@@ -2,6 +2,15 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.9.1 — 14-dic
+
+- **Avalonia igualada con la WPF en Windows** (paso 2 del plan): los avisos salen como notificación
+  de Windows (globo de un icono propio que se quita a los 10 s; el icono de bandeja de Avalonia no
+  tiene globos), y tiene «Apartarse al pasar el ratón». En Linux y macOS la opción no aparece.
+- Apartarse: al volver se queda a opacidad total en vez de quitar el modo transparente (quitarlo
+  dejaba la ventana atenuada en Avalonia).
+- `--probar-aviso` en las dos interfaces: un aviso de muestra a los 3 s.
+
 ## 0.9.0 — 14-dic
 
 - **Ya no tapa el trabajo**: nuevo ajuste **Posición**. De serie, **detrás de las ventanas** (como

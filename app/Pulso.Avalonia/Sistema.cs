@@ -29,6 +29,16 @@ public interface ISistema
     void AlFondo(Window w) { }
     /// <summary>Delante de las ventanas normales sin quedarse fijo encima (y sin robar el foco).</summary>
     void Asomar(Window w) { }
+    /// <summary>Sabe volverse casi transparente y dejar pasar los clics (solo Windows).</summary>
+    bool SabeApartarse => false;
+    /// <summary>Apartado: ~15 % visible y los clics atraviesan. false lo devuelve a la normalidad.</summary>
+    void Apartar(Window w, bool si) { }
+    /// <summary>Mientras esta apartado: el raton salio de la ventana o se pulsa Ctrl.</summary>
+    bool DebeVolver(Window w) => true;
+    /// <summary>La ventana con la que avisar (en Windows, el globo sale de su icono).</summary>
+    void Preparar(Window w) { }
+    /// <summary>Al salir: quita lo que haya dejado puesto (el icono de un aviso en curso).</summary>
+    void Soltar() { }
 
     public static ISistema Actual { get; } =
         OperatingSystem.IsWindows() ? new SistemaWindows() :
@@ -115,8 +125,110 @@ sealed class SistemaWindows : ISistema
         if (w.TryGetPlatformHandle()?.Handle is { } h) UnregisterHotKey(h, IdAtajo);
     }
 
-    // Fase 1: en Windows avisa la WPF (globo de la bandeja). Aqui solo se anota.
-    public void Avisar(string titulo, string texto) => Registro.Escribir("aviso", $"{titulo} - {texto}");
+    // ---------- avisos: un globo de la bandeja, como la WPF ----------
+    // El icono de bandeja de Avalonia no tiene globos: se pone un icono propio solo mientras dura el
+    // aviso (10 s) y se quita. Windows lo muestra como notificacion.
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool Shell_NotifyIcon(uint mensaje, ref DatosIcono datos);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern uint ExtractIconEx(string archivo, int indice, IntPtr[]? grandes, IntPtr[] pequenos, uint n);
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct DatosIcono
+    {
+        public int cbSize; public IntPtr hWnd; public uint uID, uFlags, uCallbackMessage; public IntPtr hIcon;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szTip;
+        public uint dwState, dwStateMask;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string szInfo;
+        public uint uVersion;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string szInfoTitle;
+        public uint dwInfoFlags; public Guid guidItem; public IntPtr hBalloonIcon;
+    }
+    const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_INFO = 0x10, NIIF_NOSOUND = 0x10;
+    const uint IdIconoAviso = 0x5056;
+    IntPtr _ventana, _icono;
+    bool _iconoPuesto;
+    Timer? _quitar;
+
+    public void Preparar(Window w) => _ventana = Hwnd(w);
+
+    public void Avisar(string titulo, string texto)
+    {
+        Registro.Escribir("aviso", $"{titulo} - {texto}");
+        if (_ventana == IntPtr.Zero) return;
+        if (_icono == IntPtr.Zero && Environment.ProcessPath is { } exe)
+        {
+            var pequenos = new IntPtr[1];
+            if (ExtractIconEx(exe, 0, null, pequenos, 1) > 0) _icono = pequenos[0];
+        }
+        var d = new DatosIcono
+        {
+            cbSize = Marshal.SizeOf<DatosIcono>(), hWnd = _ventana, uID = IdIconoAviso,
+            uFlags = NIF_ICON | NIF_TIP | NIF_INFO, hIcon = _icono, szTip = "Villar JA Pulso",
+            szInfoTitle = Recortar(titulo, 63), szInfo = Recortar(texto, 255), dwInfoFlags = NIIF_NOSOUND,
+        };
+        lock (this)
+        {
+            var ok = Shell_NotifyIcon(_iconoPuesto ? NIM_MODIFY : NIM_ADD, ref d);
+            if (!ok) Registro.Escribir("aviso", $"Windows no acepto el globo (error {Marshal.GetLastPInvokeError()})");
+            _iconoPuesto = ok || _iconoPuesto;
+            _quitar?.Dispose();
+            _quitar = new Timer(_ => QuitarIconoAviso(), null, TimeSpan.FromSeconds(10), Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    public void Soltar() => QuitarIconoAviso();
+
+    void QuitarIconoAviso()
+    {
+        lock (this)
+        {
+            if (!_iconoPuesto) return;
+            var d = new DatosIcono { cbSize = Marshal.SizeOf<DatosIcono>(), hWnd = _ventana, uID = IdIconoAviso, szTip = "", szInfo = "", szInfoTitle = "" };
+            Shell_NotifyIcon(NIM_DELETE, ref d);
+            _iconoPuesto = false;
+        }
+    }
+
+    static string Recortar(string s, int n) => s.Length <= n ? s : s[..(n - 1)] + "…";
+
+    // ---------- apartarse al pasar el raton ----------
+
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int indice);
+    [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int indice, int valor);
+    [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint color, byte alfa, uint flags);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out Punto p);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect32 r);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+    [StructLayout(LayoutKind.Sequential)] struct Punto { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)] struct Rect32 { public int L, T, R, B; }
+    const int GWL_EXSTYLE = -20, WS_EX_TRANSPARENT = 0x20, WS_EX_LAYERED = 0x80000;
+
+    public bool SabeApartarse => true;
+
+    public void Apartar(Window w, bool si)
+    {
+        var h = Hwnd(w);
+        if (h == IntPtr.Zero) return;
+        var estilo = GetWindowLong(h, GWL_EXSTYLE);
+        if (si)
+        {
+            SetWindowLong(h, GWL_EXSTYLE, estilo | WS_EX_LAYERED | WS_EX_TRANSPARENT);
+            SetLayeredWindowAttributes(h, 0, 38, 0x2); // ~15 %
+        }
+        else
+        {
+            // Se queda «layered» a opacidad total: quitarlo dejaba la ventana con la imagen
+            // atenuada hasta el siguiente dibujo (probado el 14-dic-2026).
+            SetLayeredWindowAttributes(h, 0, 255, 0x2);
+            SetWindowLong(h, GWL_EXSTYLE, estilo & ~WS_EX_TRANSPARENT);
+        }
+    }
+
+    public bool DebeVolver(Window w)
+    {
+        var h = Hwnd(w);
+        return (GetAsyncKeyState(0x11) & 0x8000) != 0 || h == IntPtr.Zero || !GetCursorPos(out var p) || !GetWindowRect(h, out var r)
+            || p.X < r.L || p.X >= r.R || p.Y < r.T || p.Y >= r.B;
+    }
 
     public void AbrirCarpeta(string ruta) { Directory.CreateDirectory(ruta); ISistema.Lanzar("explorer.exe", ruta); }
 }
