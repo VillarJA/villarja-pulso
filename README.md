@@ -84,7 +84,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindo
 - Con `-IniciarConWindows`, arranca al iniciar sesión.
 - Arranca el widget.
 
-**Actualizar**: el mismo comando con la versión nueva. **Desinstalar**:
+**Actualizar**: desde la 0.10, Pulso mira una vez al día si hay versión nueva y te avisa; al
+aceptar (clic en el aviso o «Actualizar a la X» en el menú) la descarga, comprueba su SHA-256 y la
+instala él solo, sin tocar tus ajustes. También `Pulso.exe --actualizar`. Desde una versión anterior,
+el mismo comando de instalación con el zip nuevo. Detalle: [`docs/diseno/actualizar.md`](docs/diseno/actualizar.md).
+**Desinstalar**:
 `powershell -ExecutionPolicy Bypass -File .\scripts\desinstalar.ps1` (añade `-BorrarDatos` para
 quitar historial y ajustes). Quita la línea de estado solo si es la de Pulso.
 
@@ -166,7 +170,9 @@ de Team).
 ## Privacidad y seguridad
 
 - **No lee credenciales** ni tokens; no tiene servidor ni telemetría. Todo se queda en tu equipo.
-- Red: solo descarga las hojas de las mascotas de Codex si eliges una (HTTPS, sitio de Codex).
+- Red: solo descarga las hojas de las mascotas de Codex si eliges una (HTTPS, sitio de Codex) y,
+  una vez al día, pregunta a GitHub por la última versión (se apaga en Ajustes → «Buscar
+  actualizaciones»; GitHub ve tu IP y la hora, nada más).
 - Lanza `claude -p` (la sonda: sin herramientas, sin MCP, sin tus hooks, sin guardar sesión) y
   `codex app-server`, en una carpeta privada.
 - Auditoría: [`docs/seguridad/auditoria.md`](docs/seguridad/auditoria.md). Para reportar una
@@ -206,7 +212,7 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 | `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, proyección, configuración (`net11.0`, sin WPF, multiplataforma) |
 | `app/Pulso` | Widget WPF (`net11.0-windows`): vistas, `Muneco`, `Medidor`, personajes, Ajustes, Historial |
 | `app/Pulso.Avalonia` | La misma interfaz en Avalonia (`net11.0`), **experimental**, para Linux y macOS ([plan](docs/multiplataforma.md)) |
-| `tests/Pulso.Pruebas` | 93 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `tests/Pulso.Pruebas` | 118 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
 | `arte/blender` | `sprites.py`: `blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota\|vela\|reloj\|pulso\|bit]` |
 | `scripts` | Instalar, desinstalar, línea de estado, estado, consumo, mediciones, estrés |
 | `docs` | Diseño, proveedores, personajes, seguridad, multiplataforma, relevo |
@@ -258,6 +264,8 @@ Spanish.
 2. Download the zip from [Releases](../../releases/latest), unzip it, and run
    `powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindows`.
 3. Right-click the character for settings. Uninstall with `scripts\desinstalar.ps1`.
+4. From 0.10 on, Pulso checks GitHub once a day for a new version and, if you accept, downloads it,
+   verifies its SHA-256 and installs it (`Pulso.exe --actualizar` does the same).
 
 Security reports: [`SECURITY.md`](SECURITY.md). License: MIT (third-party marks excluded, see
 [`NOTICE.md`](NOTICE.md)).

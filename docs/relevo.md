@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.9.1** en el repo (instalada: 0.9.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.10.0** en el repo (instalada: 0.10.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 93 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 118 pruebas (xUnit v3); CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -104,8 +104,11 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
-- **Siguiente, pedido por Edwin**: aviso de actualización (comprobar la última Release de GitHub y
-  pedir actualizar). Va antes del paso 3.
+- **Aviso de actualización hecho** (15-dic, 0.10.0, pedido por Edwin): una vez al día mira la
+  última Release; al aceptar descarga, verifica SHA-256 y versión, e instala de forma recuperable.
+  Revisión de seguridad de Codex con cuatro arreglos. Probado contra la Release real y con un fallo
+  forzado. Instalada en el equipo de Edwin. **Falta publicar la Release v0.10.0** para que llegue a
+  los demás (las 0.9.x no tienen el aviso: se actualiza una vez a mano).
 - **Paso 1 hecho** (14-dic): CI manual [49360786871](https://github.com/VillarJA/villarja-pulso/actions/runs/49360786871)
   sobre `ebef18f` (0.9.0): Linux, Windows y macOS en verde, 93/93 pruebas en cada uno y Avalonia
   compila en los tres.
@@ -125,7 +128,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Aviso de actualización (pedido de Edwin); después, paso 3: Ajustes e Historial en Avalonia.
+Publicar v0.10.0; después, paso 3: Ajustes e Historial en Avalonia.
 
 ## Historia corta
 

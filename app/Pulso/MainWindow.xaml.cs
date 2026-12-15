@@ -92,6 +92,7 @@ public partial class MainWindow : Window
             if (e.Button == Forms.MouseButtons.Left) Asomar(activar: true);
             else if (e.Button == Forms.MouseButtons.Right) { Activate(); ContextMenu!.IsOpen = true; }
         };
+        IniciarActualizaciones();
         // --probar-aviso: un aviso de muestra a los 3 s (para ver como sale, sin esperar un umbral).
         if (Arg("--probar-aviso"))
         {
@@ -457,6 +458,9 @@ public partial class MainWindow : Window
     ContextMenu CrearMenu()
     {
         var menu = new ContextMenu();
+        // Arriba del todo y solo si hay version nueva (MainWindow.Actualizar.cs).
+        menu.Items.Add(_actualizar);
+        menu.Items.Add(_trasActualizar);
 
         var vista = new MenuItem { Header = "Vista" };
         foreach (var (id, t) in new[] { ("duo", "Dúo: una gota por servicio"), ("lista", "Lista: filas"), ("tira", "Tira: horizontal"), ("compacta", "Compacta: solo barras"), ("minima", "Solo el muñeco") })

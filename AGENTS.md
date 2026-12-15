@@ -31,7 +31,7 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 ```powershell
 dotnet build app/Pulso/Pulso.csproj -c Release           # compilar
 dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release   # interfaz Avalonia
-dotnet test --project tests/Pulso.Pruebas                # pruebas (93)
+dotnet test --project tests/Pulso.Pruebas                # pruebas (118)
 & scripts\instalar.ps1                                   # publicar en %LOCALAPPDATA%\Programs y arrancar
 & scripts\estado.ps1                                     # diagnóstico
 & scripts\consumo.ps1                                    # consumo del widget e historial
@@ -87,5 +87,7 @@ Pulso.exe --captura x.png [--vista …] [--personaje …] [--medida …] [--tama
 2. Si cambió algo visual o de proveedores: medir el consumo (`scripts\medir-todo.ps1`).
 3. Subir la versión en `app/Pulso/Pulso.csproj` y anotar en `CHANGELOG.md`.
 4. Actualizar `docs/relevo.md`, commit y push. Nada queda solo en local.
-5. Para publicar una versión: etiqueta `vX.Y.Z` en `main` y push de la etiqueta (`publicar.yml`
+5. Para publicar una versión: etiqueta `vX.Y.Z` en `main` **igual a la `<Version>` de
+   `app/Pulso/Pulso.csproj`** (si no, `publicar.yml` se niega; el aviso de actualización se fía de
+   ella) y push de la etiqueta (`publicar.yml`
    compila y crea la Release con el zip).

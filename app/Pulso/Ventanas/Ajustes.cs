@@ -212,6 +212,8 @@ public sealed class Ajustes : Window
             Interruptor(_config.OcultarPantallaCompleta, "Ocultar en pantalla completa", v => { _config.OcultarPantallaCompleta = v; Cambio(); })));
         _cuerpo.Children.Add(Fila("Atajo Ctrl+Alt+P", "Muestra u oculta el widget desde cualquier app. Si otra app ya lo usa, no se activa (queda en el registro).",
             Interruptor(_config.Atajo, "Atajo Ctrl+Alt+P", v => { _config.Atajo = v; Cambio(); })));
+        _cuerpo.Children.Add(Fila("Buscar actualizaciones", "Una vez al día mira en GitHub si hay una versión nueva y te avisa; se instala solo si aceptas.",
+            Interruptor(_config.BuscarActualizaciones, "Buscar actualizaciones", v => { _config.BuscarActualizaciones = v; Cambio(); })));
 
         _cuerpo.Children.Add(Seccion("Panel"));
         _cuerpo.Children.Add(new TextBlock { Text = "Transparencia", Style = (Style)FindResource("Titulo") });

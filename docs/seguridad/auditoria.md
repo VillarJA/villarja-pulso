@@ -102,6 +102,21 @@ no pudo compilar (MSBuild no puede escribir sus temporales): las pruebas se corr
 Sin regresiones de los 7 hallazgos de 0.7 (A1 es de la misma familia que el #1). Sin lectura de
 credenciales ni datos personales en el código revisado.
 
+## Tercera revisión: actualización automática (0.10.0, 15-dic-2026, por Codex)
+
+Sobre `Actualizacion.cs`, `MainWindow.Actualizar.cs`, `instalar.ps1` y `publicar.yml`. Sin vía
+para que un tercero instale código; cuatro arreglos hechos antes de publicar:
+
+| Sev. | Hallazgo | Arreglo |
+|---|---|---|
+| Alta | `powershell.exe` sin ruta absoluta (podía tomar uno de la carpeta actual) | Ruta de `System32` y carpeta de trabajo privada |
+| Alta | El instalador cerraba Pulso y sobrescribía sin respaldo: un fallo dejaba al usuario sin app | Se prepara al lado y se cambia al final; si falla, vuelve la anterior (probado) |
+| Media | La etiqueta daba nombre al zip sin comprobar la versión compilada (se podía «actualizar» a una vieja) | `publicar.yml` exige etiqueta = versión del proyecto; Pulso exige que el zip traiga la versión anunciada |
+| Media | La etiqueta se pegaba en el script de la CI (inyección) | Por variable de entorno y validada contra `^v\d+\.\d+\.\d+$` |
+
+Riesgo residual aceptado: el SHA-256 viaja con el zip (integridad, no autenticidad). Detalle y
+mitigaciones en `docs/diseno/actualizar.md`.
+
 ## Ajustes del repo al hacerlo público
 
 Secret scanning y push protection, Dependabot alerts y security updates, avisos privados de

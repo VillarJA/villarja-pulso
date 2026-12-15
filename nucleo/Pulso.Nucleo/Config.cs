@@ -26,6 +26,12 @@ public sealed class Config
     /// </summary>
     public string Posicion { get; set; } = "detras";
     public static readonly string[] Posiciones = ["detras", "encima"];
+    /// <summary>Una vez al dia, mirar en GitHub si hay una version nueva (docs/diseno/actualizar.md).</summary>
+    public bool BuscarActualizaciones { get; set; } = true;
+    /// <summary>Cuando se miro por ultima vez (una vez al dia, aunque se reinicie Pulso).</summary>
+    public DateTimeOffset? UltimaBusqueda { get; set; }
+    /// <summary>La ultima version de la que ya se aviso (para no repetir el aviso).</summary>
+    public string? VersionAvisada { get; set; }
     /// <summary>Delante y con el raton encima: casi transparente y los clics atraviesan (Ctrl para usarlo).</summary>
     public bool Apartarse { get; set; }
     /// <summary>Aviso (rojo y notificacion) cuando lo que queda baja de este %.</summary>

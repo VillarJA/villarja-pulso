@@ -1,0 +1,157 @@
+using System.IO.Compression;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace Pulso.Nucleo;
+
+/// <summary>Una version publicada mas nueva que la instalada, con su zip y su SHA-256.</summary>
+public sealed record Novedad(Version Version, string Pagina, string Zip, string Sha);
+
+/// <summary>
+/// Actualizaciones desde las Releases de GitHub (docs/diseno/actualizar.md). Solo pregunta a
+/// api.github.com por la ultima Release de este repo, sin cuenta ni datos del usuario. Descarga el
+/// zip solo de las direcciones de descarga de este repo, con tope de tamaño, y no lo da por bueno si
+/// su SHA-256 no coincide con el publicado junto a el.
+/// </summary>
+public static partial class Actualizacion
+{
+    public const string Repo = "VillarJA/villarja-pulso";
+    const string Api = $"https://api.github.com/repos/{Repo}/releases/latest";
+    const string Descargas = $"https://github.com/{Repo}/releases/download/";
+    const long TopeZip = 64L * 1024 * 1024, TopeSha = 1024;
+
+    /// <summary>«v0.9.1» o «0.9.1» → 0.9.1; null si no es una version.</summary>
+    public static Version? Leer(string? etiqueta)
+    {
+        if (string.IsNullOrWhiteSpace(etiqueta)) return null;
+        var t = etiqueta.Trim().TrimStart('v', 'V');
+        var mas = t.IndexOfAny(['+', '-']);
+        if (mas >= 0) t = t[..mas];
+        return Version.TryParse(t, out var v) && v.Major >= 0 ? Normal(v) : null;
+    }
+
+    // 0.9 y 0.9.0 son la misma version.
+    static Version Normal(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
+
+    /// <summary>
+    /// La novedad que describe el JSON de la ultima Release, si es mas nueva que la actual y trae un
+    /// zip de Windows con su .sha256 en las direcciones de este repo. Si no, null.
+    /// </summary>
+    public static Novedad? Interpretar(string json, Version actual)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) return null;
+        if (r.TryGetProperty("prerelease", out var p) && p.GetBoolean()) return null;
+        var v = Leer(r.TryGetProperty("tag_name", out var tag) ? tag.GetString() : null);
+        if (v is null || v <= Normal(actual)) return null;
+        string? zip = null, sha = null;
+        if (r.TryGetProperty("assets", out var assets))
+            foreach (var a in assets.EnumerateArray())
+            {
+                var nombre = a.GetProperty("name").GetString();
+                var url = a.GetProperty("browser_download_url").GetString();
+                if (url is null || !url.StartsWith(Descargas, StringComparison.Ordinal)) continue;
+                if (nombre == $"Pulso-v{v}-win-x64.zip") zip = url;
+                else if (nombre == $"Pulso-v{v}-win-x64.zip.sha256") sha = url;
+            }
+        var pagina = r.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
+        if (!pagina.StartsWith($"https://github.com/{Repo}/releases/", StringComparison.Ordinal)) pagina = $"https://github.com/{Repo}/releases";
+        return zip is null || sha is null ? null : new Novedad(v, pagina, zip, sha);
+    }
+
+    /// <summary>El hash de un archivo .sha256 («hash  nombre» o solo el hash); null si no lo es.</summary>
+    public static string? HashDe(string texto)
+    {
+        var m = Hash().Match(texto);
+        return m.Success ? m.Value.ToLowerInvariant() : null;
+    }
+
+    [GeneratedRegex(@"\b[0-9a-fA-F]{64}\b")]
+    private static partial Regex Hash();
+
+    static HttpClient Cliente()
+    {
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("villarja-pulso");
+        return http;
+    }
+
+    /// <summary>Pregunta a GitHub por la ultima Release. null si no hay nada nuevo o no se pudo saber.</summary>
+    public static async Task<Novedad?> Buscar(Version actual, CancellationToken ct = default)
+    {
+        try
+        {
+            using var http = Cliente();
+            http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+            var json = await http.GetStringAsync(Api, ct);
+            return Interpretar(json, actual);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or KeyNotFoundException)
+        {
+            Registro.Escribir("actualizar", $"No se pudo consultar GitHub: {e.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Descarga el zip y su .sha256, comprueba el hash y lo descomprime en una carpeta privada.
+    /// Devuelve la ruta del instalador (scripts/instalar.ps1) o lanza con el motivo.
+    /// </summary>
+    public static async Task<string> Preparar(Novedad n, CancellationToken ct = default)
+    {
+        if (!n.Zip.StartsWith(Descargas, StringComparison.Ordinal) || !n.Sha.StartsWith(Descargas, StringComparison.Ordinal))
+            throw new InvalidDataException("La descarga no viene de las Releases de Pulso");
+        using var plazo = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        plazo.CancelAfter(TimeSpan.FromMinutes(5));
+        using var http = Cliente();
+        http.Timeout = TimeSpan.FromMinutes(5);
+        var esperado = HashDe(System.Text.Encoding.ASCII.GetString(await Bajar(http, n.Sha, TopeSha, plazo.Token)))
+            ?? throw new InvalidDataException("El archivo .sha256 no trae un hash");
+        var bytes = await Bajar(http, n.Zip, TopeZip, plazo.Token);
+        return Descomprimir(bytes, esperado, n.Version);
+    }
+
+    /// <summary>Comprueba el hash y descomprime (separado de la descarga para poder probarlo).</summary>
+    public static string Descomprimir(byte[] zip, string esperado, Version version)
+    {
+        var real = Convert.ToHexStringLower(SHA256.HashData(zip));
+        if (real != esperado.ToLowerInvariant()) throw new InvalidDataException("El SHA-256 del zip no coincide con el publicado");
+        var destino = Path.Combine(Rutas.CarpetaPrivada(Path.Combine(Rutas.Datos, "actualizacion")), version.ToString());
+        if (Directory.Exists(destino)) Directory.Delete(destino, recursive: true);
+        Directory.CreateDirectory(destino);
+        using (var ms = new MemoryStream(zip))
+            // ExtractToDirectory rechaza entradas que salgan de la carpeta (zip slip).
+            ZipFile.ExtractToDirectory(ms, destino);
+        var instalador = Path.Combine(destino, "scripts", "instalar.ps1");
+        if (!File.Exists(instalador) || !File.Exists(Path.Combine(destino, "Pulso.exe")))
+            throw new InvalidDataException("El zip no trae Pulso.exe y scripts/instalar.ps1");
+        return instalador;
+    }
+
+    /// <summary>HTTPS y un servidor de GitHub (github.com o *.githubusercontent.com).</summary>
+    public static bool DestinoValido(Uri u) =>
+        u.Scheme == Uri.UriSchemeHttps && (u.Host == "github.com" || u.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
+
+    static async Task<byte[]> Bajar(HttpClient http, string url, long tope, CancellationToken ct)
+    {
+        using var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        resp.EnsureSuccessStatusCode();
+        // GitHub redirige las descargas a su almacenamiento: solo se acepta si acaba en HTTPS de GitHub.
+        if (resp.RequestMessage?.RequestUri is not { } final || !DestinoValido(final))
+            throw new InvalidDataException($"La descarga acabo fuera de GitHub ({resp.RequestMessage?.RequestUri?.Host})");
+        if (resp.Content.Headers.ContentLength > tope) throw new InvalidDataException("Descarga demasiado grande");
+        await using var flujo = await resp.Content.ReadAsStreamAsync(ct);
+        using var memoria = new MemoryStream();
+        var bufer = new byte[81920];
+        int leidos;
+        while ((leidos = await flujo.ReadAsync(bufer, ct)) > 0)
+        {
+            memoria.Write(bufer, 0, leidos);
+            if (memoria.Length > tope) throw new InvalidDataException("Descarga demasiado grande");
+        }
+        return memoria.ToArray();
+    }
+}

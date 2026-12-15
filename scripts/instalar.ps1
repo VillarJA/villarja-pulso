@@ -45,15 +45,40 @@ Comprobar 'Claude Code' $claude 'sonda y linea de estado' 'no esta en el PATH: C
 $codex = Get-Command codex.cmd, codex -ErrorAction SilentlyContinue | Select-Object -First 1
 Comprobar 'Codex' $codex 'codex app-server' 'no esta en el PATH: Codex se quedara sin datos'
 
-Get-Process Pulso -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sleep -Milliseconds 500
+function CerrarPulso {
+  Get-Process Pulso -ErrorAction SilentlyContinue | Stop-Process -Force
+  Start-Sleep -Milliseconds 800
+}
+# Renombra una carpeta con reintentos (un archivo recien cerrado puede tardar en soltarse).
+function Renombrar($de, $a) {
+  foreach ($i in 1..10) {
+    try { Rename-Item -LiteralPath $de -NewName (Split-Path $a -Leaf) -ErrorAction Stop; return }
+    catch { if ($i -eq 10) { throw }; Start-Sleep -Milliseconds 500 }
+  }
+}
 if ($desdeZip) {
-  New-Item -ItemType Directory -Force $destino | Out-Null
-  Get-ChildItem $repo -Exclude scripts | Copy-Item -Destination $destino -Recurse -Force
-  New-Item -ItemType Directory -Force (Join-Path $destino 'scripts') | Out-Null
-  Copy-Item (Join-Path $repo 'scripts\*.mjs') (Join-Path $destino 'scripts') -Force
+  # Recuperable: la version nueva se prepara al lado y solo al final reemplaza a la instalada. Si algo
+  # falla antes, la instalada sigue intacta; si falla al cambiar, se devuelve la anterior y se abre.
+  $nuevo = "$destino.nuevo"; $anterior = "$destino.anterior"
+  Remove-Item -LiteralPath $nuevo, $anterior -Recurse -Force -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory -Force $nuevo | Out-Null
+  Get-ChildItem $repo -Exclude scripts | Copy-Item -Destination $nuevo -Recurse -Force
+  New-Item -ItemType Directory -Force (Join-Path $nuevo 'scripts') | Out-Null
+  Copy-Item (Join-Path $repo 'scripts\*.mjs') (Join-Path $nuevo 'scripts') -Force
+  CerrarPulso
+  try {
+    if (Test-Path -LiteralPath $destino) { Renombrar $destino $anterior }
+    Renombrar $nuevo $destino
+  } catch {
+    if (-not (Test-Path -LiteralPath $destino) -and (Test-Path -LiteralPath $anterior)) { Renombrar $anterior $destino }
+    if (Test-Path (Join-Path $destino 'Pulso.exe')) { Start-Process explorer.exe -ArgumentList "`"$(Join-Path $destino 'Pulso.exe')`"" }
+    Remove-Item -LiteralPath $nuevo -Recurse -Force -ErrorAction SilentlyContinue
+    throw "No se pudo reemplazar la version instalada (se dejo la anterior): $_"
+  }
+  Remove-Item -LiteralPath $anterior -Recurse -Force -ErrorAction SilentlyContinue
   $repo = $destino  # la linea de estado apunta a la copia instalada, no a Descargas
 } else {
+  CerrarPulso
   dotnet publish (Join-Path $repo 'app\Pulso\Pulso.csproj') -c Release -r win-x64 --self-contained false -o $destino -nologo -v q
   if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fallo' }
 }

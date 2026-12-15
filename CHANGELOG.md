@@ -2,6 +2,18 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.10.0 — 15-dic
+
+- **Aviso de actualización**: una vez al día mira la última Release en GitHub; si hay una versión
+  nueva avisa una vez y pone «Actualizar a la X» en el menú. Al aceptar la descarga, comprueba su
+  SHA-256 y la versión, y la instala sola (cierra, instala y vuelve a abrir), sin tocar los ajustes.
+  `Pulso.exe --actualizar` desde una terminal. Se apaga en Ajustes. `docs/diseno/actualizar.md`.
+- **Instalación recuperable** desde el zip: la versión nueva se prepara al lado y solo al final
+  reemplaza a la instalada; si falla, vuelve la anterior y se abre.
+- `publicar.yml`: la etiqueta debe ser `vX.Y.Z`, coincidir con la versión del proyecto y llegar al
+  script por variable.
+- Revisión de seguridad de Codex sobre la actualización, con sus cuatro arreglos. 118 pruebas.
+
 ## 0.9.1 — 14-dic
 
 - **Avalonia igualada con la WPF en Windows** (paso 2 del plan): los avisos salen como notificación

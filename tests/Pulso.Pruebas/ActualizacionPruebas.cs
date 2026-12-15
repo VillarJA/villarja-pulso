@@ -1,0 +1,124 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using Pulso.Nucleo;
+
+namespace Pulso.Pruebas;
+
+/// <summary>Aviso de actualizacion: version, JSON de la Release, hash y zip (docs/diseno/actualizar.md).</summary>
+[Collection("rutas")]
+public sealed class ActualizacionPruebas : IDisposable
+{
+    readonly string _antes = Rutas.Datos;
+    readonly string _carpeta = Path.Combine(Path.GetTempPath(), "pulso-act-" + Guid.NewGuid().ToString("N"));
+    static readonly Version V090 = new(0, 9, 0);
+
+    public ActualizacionPruebas() => Rutas.Datos = _carpeta;
+
+    static string Release(string tag, bool pre = false, string? origen = null)
+    {
+        var o = origen ?? $"https://github.com/{Actualizacion.Repo}/releases/download/{tag}";
+        var v = tag.TrimStart('v');
+        return $$"""
+            {"tag_name":"{{tag}}","html_url":"https://github.com/{{Actualizacion.Repo}}/releases/tag/{{tag}}","draft":false,"prerelease":{{(pre ? "true" : "false")}},
+             "assets":[{"name":"Pulso-v{{v}}-win-x64.zip","browser_download_url":"{{o}}/Pulso-v{{v}}-win-x64.zip"},
+                       {"name":"Pulso-v{{v}}-win-x64.zip.sha256","browser_download_url":"{{o}}/Pulso-v{{v}}-win-x64.zip.sha256"}]}
+            """;
+    }
+
+    [Theory]
+    [InlineData("v0.9.1", "0.9.1")]
+    [InlineData("0.10.0", "0.10.0")]
+    [InlineData("0.9.0+3ece37e4b45eb9e9d50621cf71acf65600f183ea", "0.9.0")]
+    [InlineData("v1.2", "1.2.0")]
+    public void LeeVersiones(string texto, string esperada) => Assert.Equal(Version.Parse(esperada), Actualizacion.Leer(texto));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("latest")]
+    public void RechazaLoQueNoEsVersion(string? texto) => Assert.Null(Actualizacion.Leer(texto));
+
+    [Fact]
+    public void HayNovedadSiEsMasNueva()
+    {
+        var n = Actualizacion.Interpretar(Release("v0.10.0"), V090);
+        Assert.NotNull(n);
+        Assert.Equal(new Version(0, 10, 0), n.Version);
+        Assert.EndsWith("Pulso-v0.10.0-win-x64.zip", n.Zip);
+        Assert.EndsWith(".zip.sha256", n.Sha);
+    }
+
+    [Theory]
+    [InlineData("v0.9.0")]
+    [InlineData("v0.8.2")]
+    public void NadaSiNoEsMasNueva(string tag) => Assert.Null(Actualizacion.Interpretar(Release(tag), V090));
+
+    [Fact]
+    public void IgnoraLasPrevias() => Assert.Null(Actualizacion.Interpretar(Release("v0.10.0", pre: true), V090));
+
+    [Fact]
+    public void SoloDescargasDeEsteRepo() =>
+        Assert.Null(Actualizacion.Interpretar(Release("v0.10.0", origen: "https://ejemplo.com/descargas"), V090));
+
+    [Theory]
+    [InlineData("9D8077D227AC48D6D7B49BD9456DD2625B99FE4E314987DB0000000000000000  Pulso-v0.9.0-win-x64.zip\n")]
+    [InlineData("9d8077d227ac48d6d7b49bd9456dd2625b99fe4e314987db0000000000000000")]
+    public void LeeElHash(string texto) =>
+        Assert.Equal("9d8077d227ac48d6d7b49bd9456dd2625b99fe4e314987db0000000000000000", Actualizacion.HashDe(texto));
+
+    [Theory]
+    [InlineData("https://github.com/VillarJA/villarja-pulso/releases/download/v1.0.0/x.zip", true)]
+    [InlineData("https://release-assets.githubusercontent.com/github-production-release-asset/1/2", true)]
+    [InlineData("https://objects.githubusercontent.com/github-production-release-asset-2e65be/1", true)]
+    [InlineData("http://objects.githubusercontent.com/x", false)]
+    [InlineData("https://githubusercontent.com.ejemplo.com/x", false)]
+    [InlineData("https://ejemplo.com/x", false)]
+    public void SoloRedireccionesAGitHub(string url, bool valida) => Assert.Equal(valida, Actualizacion.DestinoValido(new Uri(url)));
+
+    [Fact]
+    public void SinHashNoHayHash() => Assert.Null(Actualizacion.HashDe("no es un hash"));
+
+    static byte[] Zip(params string[] archivos)
+    {
+        using var ms = new MemoryStream();
+        using (var z = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            foreach (var a in archivos) using (var w = new StreamWriter(z.CreateEntry(a).Open())) w.Write("x");
+        return ms.ToArray();
+    }
+
+    [Fact]
+    public void DescomprimeSiElHashCoincide()
+    {
+        var zip = Zip("Pulso.exe", "scripts/instalar.ps1");
+        var instalador = Actualizacion.Descomprimir(zip, Convert.ToHexStringLower(SHA256.HashData(zip)), new Version(0, 10, 0));
+        Assert.True(File.Exists(instalador));
+        Assert.StartsWith(Rutas.Datos, instalador);
+    }
+
+    [Fact]
+    public void NoDescomprimeSiElHashNoCoincide()
+    {
+        var zip = Zip("Pulso.exe", "scripts/instalar.ps1");
+        Assert.Throws<InvalidDataException>(() => Actualizacion.Descomprimir(zip, new string('0', 64), new Version(0, 10, 0)));
+    }
+
+    [Fact]
+    public void ExigeElInstalador()
+    {
+        var zip = Zip("otra-cosa.txt");
+        Assert.Throws<InvalidDataException>(() => Actualizacion.Descomprimir(zip, Convert.ToHexStringLower(SHA256.HashData(zip)), new Version(0, 10, 0)));
+    }
+
+    [Fact]
+    public void RechazaZipQueSaleDeSuCarpeta()
+    {
+        var zip = Zip("../fuera.txt", "Pulso.exe", "scripts/instalar.ps1");
+        Assert.ThrowsAny<IOException>(() => Actualizacion.Descomprimir(zip, Convert.ToHexStringLower(SHA256.HashData(zip)), new Version(0, 10, 0)));
+    }
+
+    public void Dispose()
+    {
+        Rutas.Datos = _antes;
+        try { Directory.Delete(_carpeta, recursive: true); } catch (IOException) { }
+    }
+}

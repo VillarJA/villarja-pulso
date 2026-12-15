@@ -22,8 +22,14 @@ jobs:
       - run: dotnet test --project tests/Pulso.Pruebas
       - name: Compilar y empaquetar
         shell: pwsh
+        env:
+          ETIQUETA: ${{ github.ref_name }} # por variable, nunca pegada en el script (inyeccion)
         run: |
-          $v = '${{ github.ref_name }}'
+          $v = $env:ETIQUETA
+          if ($v -notmatch '^v\d+\.\d+\.\d+$') { throw "Etiqueta no valida: $v (se espera vX.Y.Z)" }
+          # La etiqueta y la version compilada deben coincidir: el aviso de actualizacion se fia de ella.
+          $proyecto = ([xml](Get-Content app/Pulso/Pulso.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ("v$proyecto" -ne $v) { throw "La etiqueta $v no coincide con la version del proyecto ($proyecto)" }
           $salida = "publicado/Pulso"
           dotnet publish app/Pulso/Pulso.csproj -c Release -r win-x64 --self-contained false -o $salida -nologo
           New-Item -ItemType Directory "$salida/scripts" | Out-Null
