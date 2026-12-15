@@ -29,6 +29,8 @@ public interface ISistema
     void AlFondo(Window w) { }
     /// <summary>Delante de las ventanas normales sin quedarse fijo encima (y sin robar el foco).</summary>
     void Asomar(Window w) { }
+    /// <summary>Tiene atajo global (Ctrl+Alt+P); en Linux y macOS no, por ahora.</summary>
+    bool SabeAtajo => false;
     /// <summary>Sabe volverse casi transparente y dejar pasar los clics (solo Windows).</summary>
     bool SabeApartarse => false;
     /// <summary>Apartado: ~15 % visible y los clics atraviesan. false lo devuelve a la normalidad.</summary>
@@ -203,6 +205,7 @@ sealed class SistemaWindows : ISistema
     const int GWL_EXSTYLE = -20, WS_EX_TRANSPARENT = 0x20, WS_EX_LAYERED = 0x80000;
 
     public bool SabeApartarse => true;
+    public bool SabeAtajo => true;
 
     public void Apartar(Window w, bool si)
     {

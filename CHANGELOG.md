@@ -2,6 +2,13 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.10.1 — 15-dic
+
+- **Ajustes e Historial en Avalonia** (paso 3 del plan): las dos ventanas, iguales a las de la WPF
+  (comparadas con `--captura … --ventana ajustes|historial`), con los segmentos, interruptores y
+  botones del tema oscuro en `App.axaml`. Lo que el sistema no sabe hacer (atajo, pantalla
+  completa, apartarse) no aparece. «Ajustes…» e «Historial de consumo…» en el menú. La WPF no cambia.
+
 ## 0.10.0 — 15-dic
 
 - **Aviso de actualización**: una vez al día mira la última Release en GitHub; si hay una versión

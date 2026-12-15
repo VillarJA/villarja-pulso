@@ -24,5 +24,100 @@
       <Setter Property="Foreground" Value="#EDEDED"/>
       <Setter Property="FontSize" Value="13"/>
     </Style>
+
+    <!-- Ventanas de Ajustes e Historial: los mismos controles que app/Pulso/Estilos.xaml. -->
+    <Style Selector="TextBlock.titulo">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#EDEDED"/>
+    </Style>
+    <Style Selector="TextBlock.nota">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#A8A8A8"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="TextBlock.seccion">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#A8A8A8"/>
+      <Setter Property="Margin" Value="0,18,0,8"/>
+    </Style>
+
+    <!-- Interruptor (CheckBox): 44x24, foco visible, pista con borde >= 3:1 -->
+    <Style Selector="CheckBox.interruptor">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Foco" Padding="2" CornerRadius="14" BorderThickness="2" BorderBrush="Transparent" Background="Transparent">
+            <Border Name="Pista" Width="44" Height="24" CornerRadius="12" Background="#262626" BorderBrush="#6F6F6F" BorderThickness="1">
+              <Ellipse Name="Bola" Width="16" Height="16" Fill="#A8A8A8" HorizontalAlignment="Left" Margin="3,0"/>
+            </Border>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="CheckBox.interruptor:checked /template/ Border#Pista">
+      <Setter Property="Background" Value="#C41230"/>
+      <Setter Property="BorderBrush" Value="#C41230"/>
+    </Style>
+    <Style Selector="CheckBox.interruptor:checked /template/ Ellipse#Bola">
+      <Setter Property="Fill" Value="#FFFFFF"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+    <Style Selector="CheckBox.interruptor:focus-visible /template/ Border#Foco">
+      <Setter Property="BorderBrush" Value="#EDEDED"/>
+    </Style>
+    <Style Selector="CheckBox.interruptor:disabled">
+      <Setter Property="Opacity" Value="0.4"/>
+    </Style>
+
+    <!-- Segmento (RadioButton): opciones excluyentes como pestañas -->
+    <Style Selector="RadioButton.segmento">
+      <Setter Property="Foreground" Value="#A8A8A8"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="B" CornerRadius="7" Padding="11,0" MinHeight="30" Margin="0,0,4,4" Background="#14FFFFFF"
+                  BorderBrush="Transparent" BorderThickness="1.5">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.segmento:pointerover /template/ Border#B">
+      <Setter Property="Background" Value="#22FFFFFF"/>
+    </Style>
+    <Style Selector="RadioButton.segmento:checked">
+      <Setter Property="Foreground" Value="#121212"/>
+    </Style>
+    <Style Selector="RadioButton.segmento:checked /template/ Border#B">
+      <Setter Property="Background" Value="#EDEDED"/>
+    </Style>
+    <Style Selector="RadioButton.segmento:focus-visible /template/ Border#B">
+      <Setter Property="BorderBrush" Value="#C41230"/>
+    </Style>
+
+    <!-- Boton oscuro -->
+    <Style Selector="Button.oscuro">
+      <Setter Property="Foreground" Value="#EDEDED"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="B" Background="#14FFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="8" Padding="12,0" MinHeight="32">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.oscuro:pointerover /template/ Border#B">
+      <Setter Property="Background" Value="#22FFFFFF"/>
+    </Style>
+    <Style Selector="Button.oscuro:focus-visible /template/ Border#B">
+      <Setter Property="BorderBrush" Value="#EDEDED"/>
+    </Style>
   </Application.Styles>
 </Application>

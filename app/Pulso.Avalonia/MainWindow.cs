@@ -13,8 +13,7 @@ namespace Pulso.Av;
 
 /// <summary>
 /// El widget en Avalonia: las mismas cinco vistas que la WPF (app/Pulso/MainWindow.xaml.cs), el
-/// menu, la proyeccion, los avisos y la medicion propia. Ajustes e Historial siguen en la WPF
-/// (fase 1); aqui el menu cubre lo esencial.
+/// menu, la proyeccion, los avisos, la medicion propia y las ventanas de Ajustes e Historial.
 /// </summary>
 public sealed class MainWindow : Window
 {
@@ -179,6 +178,34 @@ public sealed class MainWindow : Window
     static string Corto(IProveedor p) => p.Id == "claude" ? "Claude" : p.Nombre;
     Personaje PersonajeDe(string proveedor) => Personaje.Cargar(Captura.Personaje ?? _config.PersonajeDe(proveedor));
     static Lectura LecturaDe(IProveedor p) => Captura.Activa ? Ejemplos.Lectura(p, Captura.Forzado) : p.Actual;
+
+    Ajustes? _ajustes;
+    HistorialVentana? _ventanaHistorial;
+
+    internal void AbrirAjustes()
+    {
+        if (_ajustes is { IsVisible: true }) { _ajustes.Activate(); return; }
+        _ajustes = new Ajustes(_config, _catalogo, _historial, _sistema, () => Dispatcher.UIThread.Post(AplicarConfig));
+        _ajustes.Show();
+    }
+
+    internal void AbrirHistorial()
+    {
+        if (_ventanaHistorial is { IsVisible: true }) { _ventanaHistorial.Activate(); return; }
+        _ventanaHistorial = new HistorialVentana(_historial, _catalogo.Encendidos, _sistema, Captura.Activa ? Ejemplos.Historial : null);
+        _ventanaHistorial.Show();
+    }
+
+    /// <summary>Aplica un cambio de Ajustes: vista, transparencia, posicion, tamaño, atajo, personajes…</summary>
+    void AplicarConfig()
+    {
+        AplicarPosicion();
+        AplicarOpacidad();
+        AplicarTamano();
+        if (_config.Atajo && !_atajoRegistrado) IniciarAtajo();
+        else if (!_config.Atajo && _atajoRegistrado) { _sistema.QuitarAtajo(this); _atajoRegistrado = false; }
+        ArmarVista();
+    }
 
     void AplicarOpacidad()
     {
@@ -591,6 +618,14 @@ public sealed class MainWindow : Window
         menu.Items.Add(proveedores);
         menu.Items.Add(Opcion($"Sonda de Claude (si lo usas, cada {_config.MinutosSonda} min)", () => _config.SondaClaude,
             () => { _config.SondaClaude = !_config.SondaClaude; Guardar(); }, radio: false));
+
+        menu.Items.Add(new Separator());
+        var ajustes = new MenuItem { Header = "Ajustes…" };
+        ajustes.Click += (_, _) => AbrirAjustes();
+        menu.Items.Add(ajustes);
+        var verHistorial = new MenuItem { Header = "Historial de consumo…" };
+        verHistorial.Click += (_, _) => AbrirHistorial();
+        menu.Items.Add(verHistorial);
 
         menu.Items.Add(new Separator());
         var posicion = new MenuItem { Header = "Posición" };

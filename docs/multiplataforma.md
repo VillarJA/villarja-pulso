@@ -17,7 +17,7 @@ WPF se queda en Windows y Avalonia solo se usa para Linux y macOS.
 | Medidor, marca de ritmo, proyección, minigráfica, avisos | Hecho (avisos: `notify-send` en Linux, `osascript` en macOS; en Windows solo se anotan, avisa la WPF) |
 | Menú contextual, bandeja, arrastrar, doble clic, posición | Hecho (menú con el tema Fluent oscuro, sin la plantilla propia de la WPF) |
 | `ISistema` (`Sistema.cs`): inicio con el sistema, pantalla completa, atajo, abrir carpeta | Windows completo; Linux y macOS: inicio, avisos y carpeta; sin atajo ni pantalla completa |
-| Ajustes e Historial (ventanas) | **Falta** (siguiente sesión) |
+| Ajustes e Historial (ventanas) | Hecho (0.10.1). Capturas iguales a la WPF; solo cambia la barra de desplazamiento (la fina de Avalonia) |
 | CI | Compila en Linux, Windows y macOS (`ci.yml`) |
 
 **Consumo, primera comparación** (`scripts\medir-comparar.ps1`, 14-dic 09:42, con el equipo al
@@ -66,8 +66,7 @@ probaron tres formas de respirar en Avalonia, y un control activo sin respirar:
 
 Todo el gasto de más al respirar era redibujar: la ventana es transparente y cada dibujo la
 compone entera. Con el dibujo por medio píxel (unos 2 por segundo) Avalonia respirando gasta la
-mitad que la WPF. En reposo queda ~0,6 puntos por encima y pesa 10–20 MB más. Faltan Ajustes e
-Historial para poder decidir si sustituye a la WPF en Windows.
+mitad que la WPF. En reposo queda ~0,6 puntos por encima y pesa 10–20 MB más. Ajustes e Historial ya están (0.10.1): queda probarla en Linux y macOS (pasos 4 y 5) para decidir si sustituye a la WPF en Windows.
 
 ## Qué ya es multiplataforma (0.7)
 

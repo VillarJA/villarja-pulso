@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.10.0** en el repo (instalada: 0.10.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.10.1** en el repo (instalada: 0.10.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -104,6 +104,8 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **Paso 3 hecho** (15-dic, 0.10.1): Ajustes e Historial en Avalonia, iguales a la WPF (capturas
+  lado a lado). Compila en Windows; Linux y macOS se comprueban en el paso 4.
 - **Aviso de actualización hecho** (15-dic, 0.10.0, pedido por Edwin): una vez al día mira la
   última Release; al aceptar descarga, verifica SHA-256 y versión, e instala de forma recuperable.
   Revisión de seguridad de Codex con cuatro arreglos. Probado contra la Release real y con un fallo
@@ -129,7 +131,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Paso 3: Ajustes e Historial en Avalonia.
+Paso 4: Linux (pruebas sin pantalla con Avalonia.Headless, capturas en la CI, Codespaces, instalar.sh y zip linux-x64).
 
 ## Historia corta
 

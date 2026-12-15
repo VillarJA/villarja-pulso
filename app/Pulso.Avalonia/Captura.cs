@@ -30,6 +30,7 @@ static class Captura
     {
         if (Valor("--captura") is not { } ruta) return;
         if (Valor("--estres") is { } seg) { Estres(w, int.Parse(seg), ruta); return; }
+        if (Valor("--ventana") is { } cual) { CapturarVentana(w, cual, ruta); return; }
         var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         t.Tick += (_, _) =>
         {
@@ -55,6 +56,32 @@ static class Captura
                 catch (Exception e) { Registro.Escribir("captura", e); Environment.ExitCode = 1; }
                 finally { w.Cerrar(); }
             }, DispatcherPriority.Background);
+        };
+        t.Start();
+    }
+
+    /// <summary>--ventana ajustes|historial: abre esa ventana y guarda su contenido (como la WPF).</summary>
+    static void CapturarVentana(MainWindow w, string cual, string ruta)
+    {
+        if (cual == "historial") w.AbrirHistorial(); else w.AbrirAjustes();
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        t.Tick += (_, _) =>
+        {
+            t.Stop();
+            try
+            {
+                if (Avalonia.Application.Current?.ApplicationLifetime is not Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime vida)
+                    throw new InvalidOperationException("Sin ventanas de escritorio");
+                var v = vida.Windows.First(x => x != w);
+                var tam = v.ClientSize;
+                using var bmp = new RenderTargetBitmap(new PixelSize((int)(tam.Width * 2), (int)(tam.Height * 2)), new Vector(192, 192));
+                bmp.Render(v);
+#pragma warning disable CS0618
+                using (var fs = File.Create(ruta)) bmp.Save(fs);
+#pragma warning restore CS0618
+            }
+            catch (Exception e) { Registro.Escribir("captura", e); Environment.ExitCode = 1; }
+            finally { w.Cerrar(); }
         };
         t.Start();
     }
