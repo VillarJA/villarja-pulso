@@ -15,7 +15,13 @@ for a in "$@"; do
   esac
 done
 
-pkill -f -- "$destino/Contents/MacOS/Pulso.Avalonia" 2>/dev/null || true
+# Solo el Pulso instalado aqui, por la ruta exacta de su ejecutable (nunca por texto en la linea de ordenes).
+exe="$destino/Contents/MacOS/Pulso.Avalonia"
+for p in $(pgrep -x Pulso.Avalonia 2>/dev/null || true); do
+  r="$(if [ -r "/proc/$p/exe" ]; then readlink "/proc/$p/exe"; else ps -o comm= -p "$p" 2>/dev/null; fi)"
+  [ "$r" = "$exe" ] && kill "$p" 2>/dev/null || true
+done
+sleep 1
 if [ -f "$agente" ]; then
   launchctl bootout "gui/$(id -u)" "$agente" 2>/dev/null || true
   rm -f -- "$agente"

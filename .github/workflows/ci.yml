@@ -79,7 +79,10 @@ jobs:
           cat "$aislada/pulso.log" 2>/dev/null | grep actualizar || true
           test -f "$instalada"
           grep -q '0.0.1 -> ' "$aislada/pulso.log"
-          sleep 5; pgrep -f "$HOME/.local/opt/villarja-pulso/Pulso.Avalonia" > /dev/null && echo "la version nueva quedo abierta"
+          # La version nueva tiene que quedar abierta (y la vieja, cerrada por el instalador).
+          abierta=""; for i in $(seq 1 20); do pgrep -f "$HOME/.local/opt/villarja-pulso/Pulso.Avalonia" > /dev/null && { abierta=1; break; }; sleep 1; done
+          [ -n "$abierta" ] || { echo "La version nueva no quedo abierta"; cat "$RUNNER_TEMP/vieja.log" || true; exit 1; }
+          if pgrep -f "$RUNNER_TEMP/vieja/Pulso.Avalonia" > /dev/null; then echo "La version vieja sigue abierta"; exit 1; fi
           pkill -f villarja-pulso || true; pkill -f "$RUNNER_TEMP/vieja" || true; pkill Xvfb || true
       # macOS: la .app de la Release y su instalador de punta a punta, y la app abierta de verdad
       # (los runners de macOS tienen sesion grafica) para una captura. Solo a mano (x10 minutos).
@@ -126,6 +129,9 @@ jobs:
           test -f "$instalada"
           grep -q '0.0.1 -> ' "$aislada/pulso.log"
           codesign --verify --deep --strict "$HOME/Applications/Villar JA Pulso.app"
+          abierta=""; for i in $(seq 1 20); do pgrep -f "Villar JA Pulso.app/Contents/MacOS/Pulso.Avalonia" > /dev/null && { abierta=1; break; }; sleep 1; done
+          [ -n "$abierta" ] || { echo "La version nueva no quedo abierta"; cat "$RUNNER_TEMP/vieja.log" || true; exit 1; }
+          if pgrep -f "$RUNNER_TEMP/vieja/Pulso.Avalonia" > /dev/null; then echo "La version vieja sigue abierta"; exit 1; fi
           pkill -f "Villar JA Pulso.app" || true; pkill -f "$RUNNER_TEMP/vieja" || true
       - name: Capturas de la interfaz
         if: always()

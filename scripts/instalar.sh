@@ -15,15 +15,49 @@ origen="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 destino="${PULSO_DESTINO:-$HOME/.local/opt/villarja-pulso}"
 datos_apps="${XDG_DATA_HOME:-$HOME/.local/share}"
 case "$datos_apps" in /*) ;; *) datos_apps="$HOME/.local/share" ;; esac
-reemplazar=0; sin_linea=0; sin_abrir=0
+reemplazar=0; sin_linea=0; sin_abrir=0; pid_pedido=""
 for a in "$@"; do
+  if [ "$pid_pedido" = "-" ]; then pid_pedido="$a"; continue; fi
   case "$a" in
+    --pid) pid_pedido="-" ;;
     --reemplazar-linea-de-estado) reemplazar=1 ;;
     --sin-linea-de-estado) sin_linea=1 ;;
     --sin-abrir) sin_abrir=1 ;;
     *) echo "Opcion desconocida: $a" >&2; exit 2 ;;
   esac
 done
+case "$pid_pedido" in ""|*[!0-9]*) pid_pedido="" ;; esac
+exe="$destino/Pulso.Avalonia"
+
+# Ruta del ejecutable de un proceso (Linux: /proc; macOS: ps da la ruta completa).
+ruta_de() { if [ -r "/proc/$1/exe" ]; then readlink "/proc/$1/exe"; else ps -o comm= -p "$1" 2>/dev/null; fi; }
+# Los Pulso que hay que cerrar: el instalado aqui (por su ruta exacta, nunca por texto en la linea de
+# ordenes) y el que pidio la actualizacion (--pid), si de verdad es Pulso.Avalonia.
+pulsos() {
+  for p in $(pgrep -x Pulso.Avalonia 2>/dev/null || true); do
+    [ "$(ruta_de "$p")" = "$exe" ] && echo "$p"
+  done
+  if [ -n "$pid_pedido" ] && [ "$(basename "$(ruta_de "$pid_pedido")" 2>/dev/null)" = "Pulso.Avalonia" ]; then echo "$pid_pedido"; fi
+}
+cerrar_pulso() {
+  local ps; ps="$(pulsos | sort -u)"
+  [ -z "$ps" ] && return 0
+  kill $ps 2>/dev/null || true
+  for i in $(seq 1 20); do
+    local vivos=""; for p in $ps; do kill -0 "$p" 2>/dev/null && vivos="$vivos $p"; done
+    [ -z "$vivos" ] && return 0
+    sleep 0.5
+  done
+  kill -9 $ps 2>/dev/null || true
+}
+# La version recien instalada esta abierta (unos segundos despues de lanzarla).
+arranco() {
+  for i in $(seq 1 16); do
+    for p in $(pgrep -x Pulso.Avalonia 2>/dev/null || true); do [ "$(ruta_de "$p")" = "$exe" ] && return 0; done
+    sleep 0.5
+  done
+  return 1
+}
 
 if [ ! -x "$origen/Pulso.Avalonia" ] && [ ! -f "$origen/Pulso.Avalonia" ]; then
   echo "No encuentro Pulso.Avalonia junto a scripts/: usa el paquete de una Release." >&2
@@ -56,8 +90,7 @@ cp -- "$origen"/scripts/*.mjs "$origen"/scripts/*.sh "$nuevo/scripts/"
 chmod +x "$nuevo/Pulso.Avalonia" "$nuevo"/scripts/*.sh
 
 # Cerrar la abierta y cambiar las carpetas; si el cambio falla, vuelve la anterior.
-pkill -f -- "$destino/Pulso.Avalonia" 2>/dev/null || true
-sleep 1
+cerrar_pulso
 if [ -d "$destino" ]; then mv -- "$destino" "$anterior"; fi
 if ! mv -- "$nuevo" "$destino"; then
   [ -d "$anterior" ] && mv -- "$anterior" "$destino"
@@ -65,7 +98,7 @@ if ! mv -- "$nuevo" "$destino"; then
   echo "No se pudo reemplazar la version instalada (se dejo la anterior)." >&2
   exit 1
 fi
-rm -rf -- "$anterior"
+# La anterior se queda hasta comprobar que la nueva arranca (abajo).
 echo "App en $destino"
 
 # Comando y lanzador del menu (Exec entre comillas: la ruta puede tener espacios).
@@ -95,6 +128,14 @@ fi
 
 if [ "$sin_abrir" = 0 ]; then
   # Separado de esta terminal: sigue vivo al cerrarla.
-  setsid "$destino/Pulso.Avalonia" >/dev/null 2>&1 < /dev/null &
+  setsid "$exe" >/dev/null 2>&1 < /dev/null &
+  if ! arranco && [ -d "$anterior" ]; then
+    # La nueva no abre: vuelve la anterior, abierta.
+    echo "La version nueva no arranco: se deja la anterior." >&2
+    cerrar_pulso; rm -rf -- "$destino"; mv -- "$anterior" "$destino"
+    setsid "$exe" >/dev/null 2>&1 < /dev/null &
+    exit 1
+  fi
   echo "Pulso en marcha. Clic derecho en el muneco para los ajustes (ahi, "Abrir al iniciar sesion")."
 fi
+rm -rf -- "$anterior"
