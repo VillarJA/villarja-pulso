@@ -43,9 +43,8 @@ Valores: **sí** (dónde está) · **parcial** (qué falta) · **no** · **no ap
 
 ## Lo que falta, en orden
 
-1. Publicar la v0.11.0 (Linux, macOS y la franja acoplada) e instalarla en el equipo de Edwin.
-2. Probar a mano en un escritorio Linux (Codespaces) y que alguien con Mac pruebe la `.app`.
-3. Aviso de actualización en Avalonia (Linux y macOS hoy se actualizan a mano).
-4. Firma del zip de Windows (paso 9; es una compra: decide Edwin).
-5. Android (segunda fase): el PC tendría que publicar el dato para un widget del teléfono.
-6. Gemini: sin fuente para programas (ver `docs/proveedores.md`).
+1. Probar a mano en un escritorio Linux (Codespaces) y que alguien con Mac pruebe la `.app`.
+2. Aviso de actualización en Avalonia (Linux y macOS hoy se actualizan a mano).
+3. Firma del zip de Windows: opciones en `docs/firma.md` (gratis con SignPath Foundation); decide Edwin.
+4. Android (segunda fase): el PC tendría que publicar el dato para un widget del teléfono.
+5. Gemini: sin fuente para programas (ver `docs/proveedores.md`).

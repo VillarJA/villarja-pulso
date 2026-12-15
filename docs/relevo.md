@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.11.0** en el repo (instalada: 0.10.0, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.11.0** en el repo y publicada (instalada: 0.11.0, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -104,6 +104,14 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   «Apartarse». Probado en el escritorio con instancias aisladas. **Sin verificar a la vista**: en el
   equipo de Edwin no sale ninguna notificación, tampoco la de la WPF (probablemente «No molestar» o
   las notificaciones de Pulso silenciadas); `Pulso.exe --probar-aviso` lanza una de muestra.
+- **15-dic, 12:20**: Release [v0.11.0](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.11.0)
+  publicada (Windows, Linux, macOS arm64 y x64; los 4 SHA-256 verificados). El Pulso de Edwin se
+  actualizó **solo** de 0.10.0 a 0.11.0 con `--actualizar`: primera prueba real del aviso de
+  actualización sobre la instalación de verdad.
+- **Paso 9 (investigado)**: `docs/firma.md`. Gratis: SignPath Foundation (código abierto; el editor
+  sale como «SignPath Foundation»; pide página de política de firma, MFA y aprobación manual).
+  Azure Artifact Signing no admite República Dominicana. Plan B: Certum Open Source (€25–69/año).
+  Pendiente la decisión de Edwin.
 - **Paso 8 (15-dic)**: inventario aprobado por Edwin (`docs/estado.md` generado; señala que faltan
   el modelo de amenazas y el dictamen de `/seguridad`). De las propuestas, hechos el horario sin
   avisos (opcional, apagado de serie) y anclar a una esquina, en las dos interfaces y probado en el
@@ -159,7 +167,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Paso 8: revisar `docs/inventario.md` y `docs/diseno/propuestas.md`. Publicar v0.11.0 (Linux, macOS y la franja acoplada) cuando Edwin diga.
+Paso 9: decidir la firma (`docs/firma.md`); si es SignPath, preparar el repo y que Edwin envíe la solicitud.
 
 ## Historia corta
 
