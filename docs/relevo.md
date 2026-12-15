@@ -107,7 +107,9 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 - **Paso 4 hecho** (15-dic, 0.11.0): Linux experimental. Pruebas de interfaz sin pantalla (14, con
   capturas) en la CI de los tres sistemas; paquete `linux-x64.tar.gz` en la Release con
   `instalar.sh`/`desinstalar.sh` (recuperable), probado de punta a punta en la CI de Linux;
-  `.devcontainer` para Codespaces con escritorio. **Falta**: probarlo a mano en un escritorio
+  `.devcontainer` para Codespaces con escritorio. CI manual [49550823718](https://github.com/VillarJA/villarja-pulso/actions/runs/49550823718)
+  en verde en los tres sistemas (14/14 de interfaz en cada uno; instalar, actualizar y desinstalar
+  en Linux); capturas de Linux y macOS revisadas: iguales, con Inter en vez de Segoe UI. **Falta**: probarlo a mano en un escritorio
   Linux real (Codespaces o un equipo) y publicar la Release v0.11.0.
 - **Paso 3 hecho** (15-dic, 0.10.1): Ajustes e Historial en Avalonia, iguales a la WPF (capturas
   lado a lado). Compila en Windows; Linux y macOS se comprueban en el paso 4.
