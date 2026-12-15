@@ -117,6 +117,18 @@ para que un tercero instale código; cuatro arreglos hechos antes de publicar:
 Riesgo residual aceptado: el SHA-256 viaja con el zip (integridad, no autenticidad). Detalle y
 mitigaciones en `docs/diseno/actualizar.md`.
 
+## Cuarta revisión: actualización en Linux y macOS (0.12.0, 15-dic-2026, por Codex)
+
+Sin hallazgos en la extracción del tar (rutas, enlaces), la carpeta privada ni inyección de
+argumentos. Tres arreglos y un riesgo aceptado:
+
+| Sev. | Hallazgo | Arreglo |
+|---|---|---|
+| Media | `pkill -f` en los instaladores podía cerrar otros procesos del usuario (expresión regular sobre toda la línea de órdenes) | Se cierra solo el Pulso cuyo ejecutable es exactamente el instalado, y el que pide actualizar (`--pid`, comprobando que es Pulso.Avalonia) |
+| Media | Se borraba la versión anterior antes de ver si la nueva arrancaba | La anterior se conserva hasta comprobar el arranque; si falla, vuelve y se abre |
+| Baja | La CI podía pasar sin que la nueva arrancara | Exige la nueva abierta y la vieja cerrada, en Linux y macOS |
+| Media | Quien controle las Releases puede sustituir paquete y SHA-256 juntos | **Aceptado** (el mismo riesgo residual que en Windows; mitigación en `docs/diseno/actualizar.md`) |
+
 ## Ajustes del repo al hacerlo público
 
 Secret scanning y push protection, Dependabot alerts y security updates, avisos privados de

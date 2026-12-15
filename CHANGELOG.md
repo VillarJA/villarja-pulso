@@ -2,6 +2,17 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.12.0 — 15-dic
+
+- **Aviso de actualización en Linux y macOS**: como en Windows, Pulso mira una vez al día la última
+  Release, avisa una vez y pone «Actualizar a la X» en el menú; al aceptar baja el paquete de su
+  sistema (`linux-x64.tar.gz`, `osx-arm64/x64.tar.gz`), comprueba SHA-256 y versión, lanza
+  `instalar.sh` / `instalar-mac.sh` y se cierra; el instalador deja la nueva abierta.
+  `--actualizar` desde una terminal. La CI lo prueba de punta a punta contra la Release publicada.
+- Instaladores de Linux y macOS (revisión de Codex): cierran solo el Pulso instalado, por la ruta
+  exacta de su ejecutable (antes `pkill -f`, que podía cerrar otros procesos), y conservan la
+  versión anterior hasta comprobar que la nueva arranca. 152 pruebas.
+
 ## 0.11.1 — 15-dic
 
 - **«Solo el muñeco» enseña un personaje por servicio**, cada uno con su punto de estado debajo. Antes

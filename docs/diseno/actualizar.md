@@ -20,6 +20,13 @@
    cambia las carpetas; si el cambio falla, **devuelve la anterior y la abre**. La configuración y el
    historial no se tocan.
 
+**Linux y macOS (0.12)**: lo mismo con el paquete de cada sistema (`linux-x64.tar.gz`,
+`osx-arm64.tar.gz` u `osx-x64.tar.gz`), descomprimido con `TarFile` (rechaza rutas fuera de la
+carpeta). Lanza `/bin/bash instalar.sh` (o `instalar-mac.sh`) con `--sin-linea-de-estado` y, si el
+instalador lo entiende, `--pid`, y se cierra solo. El aviso sale con `notify-send` / `osascript`
+(sin clic): se actualiza desde el menú. La CI lo prueba de punta a punta en los dos sistemas: una
+versión 0.0.1 encuentra la última Release, la instala, la deja abierta y se cierra.
+
 `Pulso.exe --actualizar` hace lo mismo desde una terminal (busca y, si hay versión nueva, instala).
 Se apaga en Ajustes → Comodidad → «Buscar actualizaciones».
 

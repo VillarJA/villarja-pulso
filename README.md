@@ -97,7 +97,7 @@ quitar historial y ajustes). Quita la línea de estado solo si es la de Pulso.
 La interfaz de Linux es la de Avalonia (`app/Pulso.Avalonia`): las mismas vistas, personajes,
 Ajustes e Historial que en Windows. Todavía sin atajo global ni «ocultar en pantalla completa»;
 el icono de la bandeja necesita un escritorio con StatusNotifierItem (KDE, o GNOME con la extensión
-AppIndicator). Aún no se actualiza sola: se instala el paquete nuevo encima.
+AppIndicator). Desde la 0.12 se actualiza sola, como en Windows (clic derecho → «Actualizar a la X»).
 
 Requisitos: el **.NET 11 Runtime** (`Microsoft.NETCore.App 11`), Node (opcional) y Claude Code y/o
 Codex con sesión.
@@ -120,8 +120,8 @@ tu cuenta de GitHub.
 ### macOS (experimental)
 
 La misma interfaz Avalonia que en Linux, como `Villar JA Pulso.app`: vive en la barra de menús (sin
-icono en el Dock). Sin atajo global ni «ocultar en pantalla completa» por ahora, y aún no se
-actualiza sola.
+icono en el Dock). Sin atajo global ni «ocultar en pantalla completa» por ahora; desde la 0.12 se
+actualiza sola, como en Windows.
 
 Requisitos: el **.NET 11 Runtime** (`Microsoft.NETCore.App 11`, el instalador de
 [dotnet.microsoft.com](https://dotnet.microsoft.com/download) para tu Mac), Node (opcional) y Claude
@@ -259,7 +259,7 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 | `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, proyección, configuración (`net11.0`, sin WPF, multiplataforma) |
 | `app/Pulso` | Widget WPF (`net11.0-windows`): vistas, `Muneco`, `Medidor`, personajes, Ajustes, Historial |
 | `app/Pulso.Avalonia` | La misma interfaz en Avalonia (`net11.0`), **experimental**, para Linux y macOS ([plan](docs/multiplataforma.md)) |
-| `tests/Pulso.Pruebas` | 146 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `tests/Pulso.Pruebas` | 152 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
 | `arte/blender` | `sprites.py`: `blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota\|vela\|reloj\|pulso\|bit]` |
 | `scripts` | Instalar, desinstalar, línea de estado, estado, consumo, mediciones, estrés |
 | `docs` | Diseño, proveedores, personajes, seguridad, multiplataforma, relevo |

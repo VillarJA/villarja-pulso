@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.11.1** en el repo y publicada (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.12.0** en el repo (publicada la 0.11.1) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 146 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 152 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -156,21 +156,28 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   compila en los tres.
 
 
-1. **Ver unos días si «Detrás» le funciona a Edwin en el día a día** (0.9.0 instalada el 14-dic).
-   Release [v0.9.0](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.9.0) publicada el
-   14-dic (zip 3,4 MB y SHA-256 verificados).
-   Pendiente de diseño: «Acoplado a un borde» (appbar) y apartarse en Avalonia.
-2. **Ajustes e Historial en Avalonia** (las dos ventanas; ~1 sesión).
-3. **Linux**: probar en GitHub Codespaces con escritorio (`desktop-lite`); pruebas sin pantalla con
-   `Avalonia.Headless.XUnit` y capturas en la CI. Después, `instalar.sh` y zip `linux-x64`.
-4. **macOS**: capturas en la CI de macOS (a mano, ×10 minutos) y pedir a alguien con Mac que lo
-   pruebe; Release sin firmar.
-5. Revisar `docs/inventario.md` (borrador) y, si se aprueba, `estado.mjs --escribir`.
-6. Ajustes propuestos no hechos (`docs/diseno/propuestas.md`), Gemini, Android, firma del zip.
+### Lista al día (15-dic-2026, tarde)
+
+1. **Decisión de Edwin sobre el PR #1** (leggin2020: detectar `claude.exe`/`codex.exe` fuera del PATH
+   y Antigravity). Propuesta: no fusionarlo tal cual (conflicto con `main`, un PowerShell oculto
+   de ~90 MB siempre corriendo que reinicia Pulso, arranque con Windows por un script) y llevar la
+   idea al núcleo en C#, con pruebas; cerrar el PR agradeciendo (el comentario va a nombre de
+   Edwin: pedir su visto bueno).
+2. **Notificaciones de GitHub**: no le llegan. Probables: van a la cuenta `VillarJA`
+   (ti@villarja.com) o no está siguiendo el repo. Para comprobarlo hace falta
+   `gh auth refresh -h github.com -s notifications`. Propuesto: `.github/CODEOWNERS`.
+3. Publicar la 0.12.0 (aviso de actualización en Linux y macOS) cuando Edwin diga.
+4. Probar a mano en un escritorio Linux (Codespaces) y que alguien con Mac pruebe la `.app`.
+5. Firma gratuita con SignPath (`docs/firma.md`): decide Edwin.
+6. `/seguridad` formal: modelo de amenazas y dictamen (`docs/estado.md`).
+7. Medir el consumo de la franja y repetir WPF contra Avalonia con el equipo en calma.
+8. Menú completo en el icono de la bandeja de Avalonia.
+9. Notificaciones de Windows que no salen en el equipo de Edwin (¿No molestar?).
+10. Android y Gemini (largo plazo).
 
 ## Siguiente paso
 
-Paso 9: decidir la firma (`docs/firma.md`); si es SignPath, preparar el repo y que Edwin envíe la solicitud.
+Las decisiones de Edwin sobre el PR #1 y CODEOWNERS; después, publicar la 0.12.0.
 
 ## Historia corta
 
