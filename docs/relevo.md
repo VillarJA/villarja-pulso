@@ -107,8 +107,14 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 - **Paso 5 hecho** (15-dic, en 0.11.0, sin publicar): macOS experimental. `.app` arm64/x64
   empaquetada desde Linux en la publicación; `instalar-mac.sh` (recuperable, quita cuarentena, firma
   ad hoc) y `desinstalar-mac.sh`. La CI de macOS la instala, la abre de verdad y la desinstala; la
-  de Linux, igual con Xvfb. **Falta**: alguien con Mac que la pruebe, y publicar v0.11.0 (Edwin
-  prefirió dejarla para después).
+  de Linux, igual con Xvfb. CI [49553713313](https://github.com/VillarJA/villarja-pulso/actions/runs/49553713313)
+  en verde en los tres (macOS hubo que relanzarlo: el primer intento no consiguió máquina en 15 min);
+  las capturas de la app real en Linux y macOS son iguales a Windows. **Falta**: alguien con Mac
+  que la pruebe a mano, y publicar v0.11.0 (Edwin prefirió dejarla para después).
+- **Paso 6 (en curso)**: propuesta a Edwin, mantener la WPF en Windows. Con la medición en calma
+  de las 13:10, Avalonia respirando 6,0 % contra 3,1 % y 18 MB más; además le faltan el aviso de
+  actualización y el menú completo en la bandeja. No se pudo volver a medir (equipo al 100 % por
+  otros procesos). Pendiente su respuesta.
 - **Paso 4 hecho** (15-dic, 0.11.0): Linux experimental. Pruebas de interfaz sin pantalla (14, con
   capturas) en la CI de los tres sistemas; paquete `linux-x64.tar.gz` en la Release con
   `instalar.sh`/`desinstalar.sh` (recuperable), probado de punta a punta en la CI de Linux;
@@ -143,7 +149,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Paso 6: decidir si Avalonia sustituye a la WPF en Windows (medir con medir-comparar.ps1). Publicar v0.11.0 cuando Edwin diga.
+Paso 6: respuesta de Edwin a la propuesta (mantener WPF en Windows) y, si se quiere una sola app, llevar el aviso de actualización a Avalonia. Publicar v0.11.0 cuando Edwin diga.
 
 ## Historia corta
 
