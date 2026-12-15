@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 15-dic-2026 (Claude Code, Opus 5.5) · versión **0.12.0** (publicada el 15-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 15-dic-2026 (Claude Code, Opus 5.5) · versión **0.13.0** (publicada el 15-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -105,7 +105,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 - `.github/CODEOWNERS` (`* @VillarJA`): los PR de fuera piden revisión y avisan. Si aun así no llega
   correo, revisar en GitHub → Settings → Notifications el correo de la cuenta y «Watch» del repo.
 
-## Hecho el 15-dic-2026: Muse Code y «Actualizar ahora» visible (0.13.0, sin publicar)
+## Hecho el 15-dic-2026: Muse Code y «Actualizar ahora» visible (0.13.0, publicada)
 
 - Proveedor Muse Code (`muse usage --json`), con el formato de la captura real que publicó ClaudeBar.
   Muse no está instalado en el equipo de Edwin: **sin probar con una cuenta real**. Muse no trae
@@ -199,7 +199,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-0.12.0 publicada (Release con 8 archivos, SHA-256 comprobados). 0.13.0 (Muse, «actualizando…») en el repo, sin publicar. Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
+0.12.0 publicada (Release con 8 archivos, SHA-256 comprobados). 0.13.0 (Muse, «actualizando…») publicada también (8 archivos, SHA-256 comprobados). En su CI, macOS pasó pruebas y paquete; solo falló la prueba de actualización por el límite de la API de GitHub (403 sin token) y al repetirla no hubo máquina: si vuelve a pasar, dar token a esa consulta en la CI. Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
 
 ## Historia corta
 
