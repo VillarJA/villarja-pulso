@@ -76,7 +76,17 @@ public sealed partial class MainWindow
             var psi = new ProcessStartInfo("/bin/bash") { UseShellExecute = false, WorkingDirectory = raiz };
             psi.ArgumentList.Add(instalador);
             psi.ArgumentList.Add("--sin-linea-de-estado");
+            // Este proceso: el instalador lo cierra aunque no este en la carpeta de instalacion. Solo
+            // si el instalador lo entiende (los de 0.11.x y anteriores no tienen --pid).
+            if (File.ReadAllText(instalador).Contains("--pid)", StringComparison.Ordinal))
+            {
+                psi.ArgumentList.Add("--pid");
+                psi.ArgumentList.Add(Environment.ProcessId.ToString());
+            }
             Process.Start(psi);
+            // Se cierra solo: el instalador pone la nueva y la abre (con instaladores viejos, sin
+            // --pid, este proceso no se cerraria si no esta en la carpeta de instalacion).
+            Dispatcher.UIThread.Post(Cerrar);
         }
         catch (Exception e)
         {
