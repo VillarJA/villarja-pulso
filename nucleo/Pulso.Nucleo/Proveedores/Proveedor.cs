@@ -75,18 +75,19 @@ public abstract class ProveedorBase : IProveedor
     public virtual void Dispose() { }
 }
 
-/// <summary>Lanza un comando corto (cmd /c), le escribe lineas y lee su salida linea a linea.</summary>
+/// <summary>
+/// Lanza un programa corto (por su ruta completa, ver Ejecutables), le escribe lineas y lee su salida.
+/// Sin interprete de ordenes: los argumentos van sueltos y nada se interpreta. Solo los .cmd de npm
+/// (Windows) pasan por cmd.exe, que es la unica forma de lanzarlos; sus argumentos son textos fijos
+/// de Pulso (lo unico variable, el modelo, se valida antes con Config.ModeloValido).
+/// </summary>
 public static class ProcesoCorto
 {
-    /// <param name="alLeer">Recibe cada linea; devuelve true para terminar ya.</param>
-    /// <param name="alEmpezar">Escribe en la entrada del proceso al arrancar.</param>
-    public static async Task<bool> Correr(string comando, string carpeta, TimeSpan limite,
-        Func<string, StreamWriter, Task<bool>> alLeer, Func<StreamWriter, Task>? alEmpezar = null)
+    static ProcessStartInfo Inicio(string exe, IReadOnlyList<string> args, string carpeta)
     {
         Directory.CreateDirectory(carpeta);
-        // Por el interprete de ordenes para encontrar `claude`/`codex` en el PATH (en Windows son .cmd).
-        // `comando` es siempre un texto fijo de Pulso; lo unico variable (el modelo) se valida antes.
-        var psi = new ProcessStartInfo(OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh")
+        var esCmd = OperatingSystem.IsWindows() && (exe.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || exe.EndsWith(".bat", StringComparison.OrdinalIgnoreCase));
+        var psi = new ProcessStartInfo(esCmd ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : exe)
         {
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
@@ -95,9 +96,20 @@ public static class ProcesoCorto
             CreateNoWindow = true,
             WorkingDirectory = carpeta,
         };
-        if (OperatingSystem.IsWindows()) psi.Arguments = $"/d /c {comando}";
-        else { psi.ArgumentList.Add("-c"); psi.ArgumentList.Add(comando); }
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException($"No arranca: {comando}");
+        if (esCmd) psi.Arguments = "/d /s /c \"" + string.Join(' ', [Citar(exe), .. args.Select(Citar)]) + "\"";
+        else foreach (var a in args) psi.ArgumentList.Add(a);
+        return psi;
+    }
+
+    /// <summary>Entre comillas si hace falta (para la linea de cmd.exe; los textos son de Pulso).</summary>
+    static string Citar(string a) => a.Length > 0 && a.IndexOfAny([' ', '\t', '"', '&', '|', '<', '>', '^']) < 0 ? a : "\"" + a.Replace("\"", "\\\"") + "\"";
+
+    /// <param name="alLeer">Recibe cada linea JSON; devuelve true para terminar ya.</param>
+    /// <param name="alEmpezar">Escribe en la entrada del proceso al arrancar.</param>
+    public static async Task<bool> Correr(string exe, IReadOnlyList<string> args, string carpeta, TimeSpan limite,
+        Func<string, StreamWriter, Task<bool>> alLeer, Func<StreamWriter, Task>? alEmpezar = null)
+    {
+        using var p = Process.Start(Inicio(exe, args, carpeta)) ?? throw new InvalidOperationException($"No arranca: {exe}");
         p.ErrorDataReceived += (_, _) => { };
         p.BeginErrorReadLine();
         using var tope = new CancellationTokenSource(limite);
@@ -113,6 +125,34 @@ public static class ProcesoCorto
             }
         }
         catch (OperationCanceledException) { return false; }
+        finally
+        {
+            try { if (!p.HasExited) p.Kill(entireProcessTree: true); } catch { }
+        }
+    }
+
+    /// <summary>Toda la salida del programa (como mucho 1 MB), o null si no termina a tiempo.</summary>
+    public static async Task<string?> Salida(string exe, IReadOnlyList<string> args, string carpeta, TimeSpan limite)
+    {
+        using var p = Process.Start(Inicio(exe, args, carpeta)) ?? throw new InvalidOperationException($"No arranca: {exe}");
+        p.StandardInput.Close();
+        p.ErrorDataReceived += (_, _) => { };
+        p.BeginErrorReadLine();
+        using var tope = new CancellationTokenSource(limite);
+        try
+        {
+            var texto = new System.Text.StringBuilder();
+            var bufer = new char[8192];
+            int n;
+            while ((n = await p.StandardOutput.ReadAsync(bufer.AsMemory(), tope.Token)) > 0)
+            {
+                texto.Append(bufer, 0, n);
+                if (texto.Length > 1024 * 1024) return null;
+            }
+            await p.WaitForExitAsync(tope.Token);
+            return texto.ToString();
+        }
+        catch (OperationCanceledException) { return null; }
         finally
         {
             try { if (!p.HasExited) p.Kill(entireProcessTree: true); } catch { }

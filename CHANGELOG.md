@@ -4,6 +4,15 @@ Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
 ## 0.12.0 — 15-dic
 
+- **Encuentra Claude Code y Codex sin el PATH** (idea y PR #1 de **Alex Oller**, @leggin2020,
+  gracias): quien usa solo la app de escritorio de Claude o la de Codex tiene el ejecutable en una
+  carpeta con versión, fuera del PATH, y Pulso no leía nada. Ahora busca en el PATH y, si no, en las
+  carpetas de las apps, la extensión del editor, npm, bun y Homebrew, y toma la versión más reciente
+  (`Ejecutables.cs`). Se recuerda 10 min. Los programas se lanzan sin intérprete de órdenes. Integrado
+  en el núcleo, sin el vigilante en segundo plano del PR, para no sumar un proceso permanente.
+- **Proveedor Antigravity (Gemini)**, también del PR #1: si está `agy`, la cuota de Gemini de 5 h y
+  la semanal con `agy usage --output-format json` cada 5 min.
+
 - **Aviso de actualización en Linux y macOS**: como en Windows, Pulso mira una vez al día la última
   Release, avisa una vez y pone «Actualizar a la X» en el menú; al aceptar baja el paquete de su
   sistema (`linux-x64.tar.gz`, `osx-arm64/x64.tar.gz`), comprueba SHA-256 y versión, lanza

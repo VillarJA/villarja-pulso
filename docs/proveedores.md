@@ -17,14 +17,41 @@ globales), sin herramientas, sin MCP y sin guardar sesión. Se apaga en el menú
 Por qué hace falta: la app de escritorio no ejecuta la línea de estado y ningún hook recibe los
 límites (comprobado el 13-dic-2026, `docs/diseno/investigacion.md`).
 
-Requisito: Claude Code de terminal con sesión de la cuenta del plan (Team). Si la sesión es de otra
-cuenta, la sonda trae los límites de esa otra cuenta.
+Requisito: Claude Code con sesión de la cuenta del plan (Team). Si la sesión es de otra cuenta, la
+sonda trae los límites de esa otra cuenta.
+
+## Dónde se busca cada programa
+
+Quien usa solo la app de escritorio de Claude o de Codex no tiene `claude` ni `codex` en el PATH: las
+apps traen su propio ejecutable en una carpeta con versión (idea del PR #1 de Alex Oller,
+`Ejecutables.cs`). Pulso busca primero en el PATH y, si no está, en los sitios conocidos, y se queda
+con el más reciente:
+
+| Programa | Windows | Linux / macOS |
+|---|---|---|
+| `claude` | `~\.local\bin`, npm, `%LOCALAPPDATA%\Claude-Data\*\claude-code\<versión>\*\claude.exe` (app de escritorio), la app de la Tienda, la extensión del editor | `~/.local/bin`, `~/.claude/local`, npm, bun, Homebrew, `/usr/local/bin`, la app de macOS, la extensión del editor |
+| `codex` | npm, `%LOCALAPPDATA%\OpenAI\Codex\bin\*\codex.exe` (app de Codex), la extensión del editor | npm, bun, Homebrew, `/usr/local/bin`, la app de macOS, la extensión del editor |
+| `agy` | `~\.gemini\bin`, `%LOCALAPPDATA%\agy\bin` | `~/.gemini/bin`, `~/.local/bin`, `/usr/local/bin` |
+
+La búsqueda se recuerda 10 minutos (también la que no encuentra nada) y se olvida si el programa
+falla, para recoger una actualización de la app. Los programas se lanzan **sin intérprete de
+órdenes**, cada argumento por separado; solo los `.cmd` de npm en Windows pasan por `cmd.exe`, con
+todo entrecomillado. Si no hay ninguno, el proveedor lo dice («No encuentro Claude Code…», «Codex
+no está instalado») y no lanza nada.
 
 ## Codex
 
 `codex app-server` → `account/rateLimits/read` cada 3 min y unos segundos después de que Codex
 escriba en `~/.codex/sessions`. Si no responde, el último `rate_limits` de esos registros. Sin
 coste.
+
+## Antigravity (Gemini)
+
+Si está instalado `agy` (Antigravity, de Google), aparece el proveedor **Antigravity**: `agy usage
+--output-format json` cada 5 min (si falla, espera el doble cada vez, hasta 60 min), en una carpeta
+privada. Toma el grupo de cuotas de Gemini: la de 5 h como ventana corta y la semanal como larga
+(`remaining_fraction`; si falta, la línea de texto de la respuesta). Sin coste: solo consulta la
+cuota. Un proceso corto cada vez, nada se queda abierto. Formato tomado del PR #1 de Alex Oller.
 
 ## Cualquier otro (por archivo): Gemini u otro servicio
 

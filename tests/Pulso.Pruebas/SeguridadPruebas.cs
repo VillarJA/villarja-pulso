@@ -95,14 +95,21 @@ public sealed class SeguridadPruebas : IDisposable
     }
 
     [Fact]
-    public async Task ElComandoLlegaEnteroAlInterprete()
+    public async Task LosArgumentosLleganEnteros()
     {
-        // En Linux y macOS antes iba como -c "<comando>" y las comillas internas lo partian.
+        // Sin interprete de ordenes: cada argumento llega tal cual. En Windows se prueba el caso de los
+        // .cmd de npm, el unico que pasa por cmd.exe.
         string? linea = null;
-        var cmd = OperatingSystem.IsWindows()
-            ? "echo {\"a\":\"b c\"}"
-            : "printf '%s\\n' '{\"a\":\"b c\"}'";
-        await ProcesoCorto.Correr(cmd, Rutas.CarpetaPrivada(Rutas.Sonda), TimeSpan.FromSeconds(20),
+        string exe;
+        string[] args;
+        if (OperatingSystem.IsWindows())
+        {
+            exe = Path.Combine(Rutas.CarpetaPrivada(Rutas.Sonda), "eco.cmd");
+            File.WriteAllText(exe, "@echo off\r\necho {\"a\":\"%~1\"}\r\n");
+            args = ["b c"];
+        }
+        else { exe = "/bin/echo"; args = ["{\"a\":\"b c\"}"]; }
+        await ProcesoCorto.Correr(exe, args, Rutas.CarpetaPrivada(Rutas.Sonda), TimeSpan.FromSeconds(20),
             (l, _) => { linea = l; return Task.FromResult(true); });
         Assert.Equal("{\"a\":\"b c\"}", linea?.Trim());
     }

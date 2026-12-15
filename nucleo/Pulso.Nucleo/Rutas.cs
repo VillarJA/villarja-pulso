@@ -32,6 +32,8 @@ public static class Rutas
     /// </summary>
     public static string Sonda => Path.Combine(Datos, "sonda");
     public static string CodexTrabajo => Path.Combine(Datos, "codex");
+    /// <summary>Carpeta privada donde corre `agy usage` (como la sonda y Codex).</summary>
+    public static string AntigravityTrabajo => Path.Combine(Datos, "antigravity");
 
     /// <summary>Crea la carpeta solo para el usuario (0700 en Linux y macOS; en Windows hereda el perfil).</summary>
     public static string CarpetaPrivada(string ruta)

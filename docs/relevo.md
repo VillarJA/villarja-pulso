@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 14-dic-2026 (Claude Code, Opus 5.5) · versión **0.12.0** en el repo (publicada la 0.11.1) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 15-dic-2026 (Claude Code, Opus 5.5) · versión **0.12.0** en el repo (publicada la 0.11.1) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 152 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 162 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -92,6 +92,18 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   (`codex exec -s read-only`): 12 hallazgos, ninguno alto, 11 corregidos y probados; el de los avisos
   de Avalonia en Windows, aceptado (tabla en `docs/seguridad/auditoria.md`). WPF y Avalonia ya no
   pueden abrirse a la vez (mismo mutex). Segunda pasada de Codex: 3 parciales y 1 nuevo, corregidos. 88 pruebas.
+
+## Hecho el 15-dic-2026: PR #1 integrado (0.12.0)
+
+- PR #1 de Alex Oller (leggin2020): el fallo era real (con solo la app de escritorio, `claude.exe`
+  está en `%LOCALAPPDATA%\Claude-Data\…\claude-code\<versión>\…` y Pulso no lo encontraba). Se
+  integró la idea en el núcleo (`Ejecutables.cs`, proveedor Antigravity), no el PR tal cual: traía un
+  vigilante en PowerShell que quedaba vivo (~90 MB) y reiniciaba Pulso. Comprobado en este equipo
+  sin PATH ni npm: encuentra el `claude.exe` 2.1.345 y el `codex.exe` de la app y los ejecuta.
+  Medido (terminal real, instancia aislada): 2,6 % de un núcleo el primer minuto, 59 MB, ningún
+  proceso hijo vivo. 162 pruebas.
+- `.github/CODEOWNERS` (`* @VillarJA`): los PR de fuera piden revisión y avisan. Si aun así no llega
+  correo, revisar en GitHub → Settings → Notifications el correo de la cuenta y «Watch» del repo.
 
 ## Pendiente
 
@@ -177,7 +189,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Las decisiones de Edwin sobre el PR #1 y CODEOWNERS; después, publicar la 0.12.0.
+Publicar la 0.12.0 (con el visto bueno de Edwin). Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
 
 ## Historia corta
 

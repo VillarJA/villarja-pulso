@@ -66,6 +66,56 @@ public static class Analizar
     }
 
     /// <summary>
+    /// Salida de `agy usage --output-format json` (Antigravity; formato del PR #1 de Alex Oller):
+    /// {"command":{"data":{"groups":[{"name":…,"buckets":[{"id":"gemini-…","name":…,"window":"5h"|"weekly",
+    /// "remaining_fraction":0.62,"reset_time":"2026-…"}]}]}},"response":"texto"}. Se toma la cuota de
+    /// Gemini (la que siempre sale); si no la hay, la primera. Si falta remaining_fraction (agotada,
+    /// el 0 se omite), se lee de la linea de texto «grupo\tcuota\t62%».
+    /// </summary>
+    public static Uso? Antigravity(string json, DateTimeOffset ahora)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        var texto = r.TryGetProperty("response", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() ?? "" : "";
+        if (!(r.TryGetProperty("command", out var c) && c.TryGetProperty("data", out var d) && d.TryGetProperty("groups", out var gs) && gs.ValueKind == JsonValueKind.Array))
+            return null;
+        JsonElement? elegido = null;
+        foreach (var g in gs.EnumerateArray())
+        {
+            if (!g.TryGetProperty("buckets", out var bs) || bs.ValueKind != JsonValueKind.Array || bs.GetArrayLength() == 0) continue;
+            elegido ??= g;
+            if (Texto(bs[0], "id")?.StartsWith("gemini", StringComparison.OrdinalIgnoreCase) == true) { elegido = g; break; }
+        }
+        if (elegido is not { } grupo) return null;
+        Limite? Ventana(string ventana, string etiqueta)
+        {
+            foreach (var b in grupo.GetProperty("buckets").EnumerateArray())
+            {
+                if (Texto(b, "window") != ventana) continue;
+                double? queda = b.TryGetProperty("remaining_fraction", out var q) && q.ValueKind == JsonValueKind.Number ? q.GetDouble() : null;
+                if (queda is null)
+                {
+                    var linea = System.Text.RegularExpressions.Regex.Match(texto,
+                        "(?m)^" + System.Text.RegularExpressions.Regex.Escape(Texto(grupo, "name") ?? "") + "\\t" +
+                        System.Text.RegularExpressions.Regex.Escape(Texto(b, "name") ?? "") + "\\t([\\d.]+)%");
+                    if (!linea.Success) return null;
+                    queda = double.Parse(linea.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) / 100;
+                }
+                DateTimeOffset? reinicia = DateTimeOffset.TryParse(Texto(b, "reset_time"), System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal, out var rt) && rt.ToUnixTimeSeconds() > 0 ? rt : null; // 1970: sin estrenar
+                return new Limite(Math.Round(100 * (1 - Math.Clamp(queda.Value, 0, 1)), 1), reinicia, etiqueta);
+            }
+            return null;
+        }
+        var corta = Ventana("5h", "5 h");
+        var larga = Ventana("weekly", "semana");
+        return corta is null && larga is null ? null : new Uso(corta, larga, ahora, "agy usage");
+    }
+
+    static string? Texto(JsonElement e, string nombre) =>
+        e.TryGetProperty(nombre, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    /// <summary>
     /// Proveedor por archivo (docs/proveedores.md). Formato:
     /// {"nombre":"Gemini","corta":{"usado":61,"reinicia":1797…,"ventana":"día"},"larga":{…},"actualizado":ms}
     /// `reinicia` en segundos Unix; `usado` de 0 a 100.

@@ -49,20 +49,29 @@ public sealed class Codex(TimeSpan cada) : ProveedorBase("codex", "Codex")
         try
         {
             _ultima = DateTime.UtcNow;
-            var uso = await DesdeServidor();
+            // codex del PATH o el de la app de escritorio, las extensiones… (Ejecutables). Sin Codex
+            // instalado no se lanza nada ni se repite «no responde»: se usa su registro si lo hay.
+            var exe = Ejecutables.Buscar("codex");
+            var uso = exe is null ? null : await DesdeServidor(exe);
             if (uso is not null) { Publicar(uso); return; }
             var respaldo = DesdeRegistros();
             if (respaldo is not null) Publicar(respaldo);
+            if (exe is null)
+            {
+                if (respaldo is null) SinDatos("Codex no está instalado");
+                return;
+            }
+            Ejecutables.Olvidar("codex");
             Fallo(respaldo is null ? "Codex no responde" : "Codex no responde: último dato de su registro");
         }
         catch (Exception e) { Fallo($"Codex: {e.Message}"); }
         finally { _uno.Release(); }
     }
 
-    static async Task<Uso?> DesdeServidor()
+    static async Task<Uso?> DesdeServidor(string exe)
     {
         Uso? uso = null;
-        await ProcesoCorto.Correr("codex app-server", Rutas.CarpetaPrivada(Rutas.CodexTrabajo), TimeSpan.FromSeconds(20),
+        await ProcesoCorto.Correr(exe, ["app-server"], Rutas.CarpetaPrivada(Rutas.CodexTrabajo), TimeSpan.FromSeconds(20),
             async (linea, entrada) =>
             {
                 using var doc = JsonDocument.Parse(linea);
