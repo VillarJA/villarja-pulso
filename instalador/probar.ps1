@@ -4,7 +4,10 @@
 # Uso: & instalador\probar.ps1 -Setup <ruta al setup.exe> -Version X.Y.Z
 param([Parameter(Mandatory)][string]$Setup, [Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = 'Stop'
-$base = Join-Path ([IO.Path]::GetTempPath()) ('pulso-prueba-setup-' + [guid]::NewGuid().ToString('N'))
+# Ruta larga: en el runner la temporal es C:\Users\RUNNER~1\... (8.3) y el proceso se ve con la larga,
+# asi que el desinstalador no lo reconoceria. En un equipo real la carpeta es la de LOCALAPPDATA, larga.
+$tmp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
+$base = Join-Path $tmp ('pulso-prueba-setup-' + [guid]::NewGuid().ToString('N'))
 $dir = Join-Path $base 'app'
 $env:PULSO_DATOS = Join-Path $base 'datos'; $env:PULSO_CONFIG = Join-Path $base 'config'
 # Inno rellena la version con espacios y nulos.
