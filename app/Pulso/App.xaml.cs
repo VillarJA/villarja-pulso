@@ -11,6 +11,14 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // --cerrar: pide al Pulso abierto desde esta carpeta que se cierre y espera (desinstalador e
+        // instalador). No abre nada.
+        if (Array.IndexOf(e.Args, "--cerrar") >= 0)
+        {
+            Cierre.Pedir(TimeSpan.FromSeconds(10));
+            Shutdown();
+            return;
+        }
         // Una sola instancia: si ya corre, no se abre otra.
         // Las capturas (--captura) pueden correr junto al widget abierto.
         var primero = true;

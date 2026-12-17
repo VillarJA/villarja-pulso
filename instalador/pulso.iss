@@ -148,16 +148,33 @@ begin
     'Pulso lee lo que estos programas dejan en tu carpeta de usuario.', 'Revisión de requisitos:', Texto);
 end;
 
-// Al desinstalar: cierra solo el Pulso de esta carpeta y quita el arranque con Windows (aunque se
-// haya puesto desde los ajustes de Pulso). El historial y la configuracion se quedan.
-function InitializeUninstall: Boolean;
+// Cierra el Pulso abierto desde {app} con «Pulso.exe --cerrar» (Cierre.cs: una señal por carpeta,
+// sin comparar rutas ni tocar otro Pulso). Solo si ese Pulso.exe lo entiende (0.14 o posterior): uno
+// anterior abriria el widget en vez de cerrarlo.
+procedure CerrarPulso;
 var
+  Exe: String;
+  Version: Int64;
   Codigo: Integer;
-  Ps: String;
 begin
-  Ps := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
-  Exec(Ps, '-NoProfile -NonInteractive -Command "Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ''' +
-    ExpandConstant('{app}\Pulso.exe') + ''' } | Stop-Process -Force; Start-Sleep -Milliseconds 500"', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
+  Exe := ExpandConstant('{app}\Pulso.exe');
+  if not FileExists(Exe) then Exit;
+  if not GetPackedVersion(Exe, Version) then Exit;
+  if ComparePackedVersion(Version, PackVersionComponents(0, 14, 0, 0)) < 0 then Exit;
+  Exec(Exe, '--cerrar', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  CerrarPulso;
+  Result := '';
+end;
+
+// Al desinstalar: cierra Pulso y quita el arranque con Windows (aunque se haya puesto desde los
+// ajustes de Pulso). El historial y la configuracion se quedan.
+function InitializeUninstall: Boolean;
+begin
+  CerrarPulso;
   Result := True;
 end;
 

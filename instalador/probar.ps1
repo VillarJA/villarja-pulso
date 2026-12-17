@@ -35,6 +35,18 @@ foreach ($i in 1..20) { $abierto = Get-Process Pulso -ErrorAction SilentlyContin
 if (-not $abierto) { throw 'El instalador no dejo Pulso abierto' }
 "Instalado y abierto: $ev"
 
+# Actualizar: el mismo instalador con Pulso abierto (lo que hace el aviso de actualizacion) lo
+# cierra con --cerrar y lo vuelve a abrir.
+$antes = $abierto.Id
+$p = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CLOSEAPPLICATIONS', '/TASKS=', "/DIR=`"$dir`"" -PassThru
+if (-not $p.WaitForExit(300000)) { throw 'El instalador (actualizar) no termino en 5 min' }
+if ($p.ExitCode -ne 0) { throw "El instalador (actualizar) fallo (codigo $($p.ExitCode))" }
+$abierto = $null
+foreach ($i in 1..20) { $abierto = Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe -and $_.Id -ne $antes }; if ($abierto) { break }; Start-Sleep 1 }
+if (-not $abierto) { throw 'Al actualizar no se reabrio Pulso' }
+if (Get-Process -Id $antes -ErrorAction SilentlyContinue) { throw 'Al actualizar quedo abierto el Pulso anterior' }
+'Actualizado encima: cerro el anterior y abrio el nuevo'
+
 $uninst = Join-Path $dir 'unins000.exe'
 $log = Join-Path $base 'desinstalar.log'
 $p = Start-Process $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$log`"" -PassThru

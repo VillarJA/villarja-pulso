@@ -99,6 +99,8 @@ public partial class MainWindow : Window
             else if (e.Button == Forms.MouseButtons.Right) { Activate(); ContextMenu!.IsOpen = true; }
         };
         IniciarActualizaciones();
+        // «Pulso.exe --cerrar» desde esta misma carpeta (desinstalador e instalador): se cierra solo.
+        if (!Captura.Activa) _oyenteCierre = Cierre.Escuchar(() => Dispatcher.BeginInvoke(Cerrar));
         // --probar-aviso: un aviso de muestra a los 3 s (para ver como sale, sin esperar un umbral).
         if (Arg("--probar-aviso"))
         {
@@ -630,6 +632,8 @@ public partial class MainWindow : Window
     bool _cerrando;
 
     /// <summary>Salida de la app (menu, bandeja o Alt+F4). Se puede llamar varias veces.</summary>
+    IDisposable? _oyenteCierre;
+
     internal void Cerrar()
     {
         if (_cerrando) return;
