@@ -7,6 +7,12 @@ on:
   pull_request:
     paths-ignore: ['docs/**', '**/*.md', 'arte/**']
   workflow_dispatch:
+    inputs:
+      sistemas:
+        description: 'Donde probar (macOS cuenta x10 y Windows x2)'
+        type: choice
+        default: todos
+        options: [todos, windows, linux, macos]
 permissions:
   contents: read
 concurrency:
@@ -17,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
+        os: ${{ github.event_name != 'workflow_dispatch' && fromJSON('["ubuntu-latest"]') || inputs.sistemas == 'windows' && fromJSON('["windows-latest"]') || inputs.sistemas == 'linux' && fromJSON('["ubuntu-latest"]') || inputs.sistemas == 'macos' && fromJSON('["macos-latest"]') || fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

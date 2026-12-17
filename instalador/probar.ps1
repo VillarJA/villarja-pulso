@@ -7,7 +7,8 @@ $ErrorActionPreference = 'Stop'
 $base = Join-Path ([IO.Path]::GetTempPath()) ('pulso-prueba-setup-' + [guid]::NewGuid().ToString('N'))
 $dir = Join-Path $base 'app'
 $env:PULSO_DATOS = Join-Path $base 'datos'; $env:PULSO_CONFIG = Join-Path $base 'config'
-$v = [Diagnostics.FileVersionInfo]::GetVersionInfo($Setup).ProductVersion
+# Inno rellena la version con espacios y nulos.
+$v = [Diagnostics.FileVersionInfo]::GetVersionInfo($Setup).ProductVersion.Trim().Trim([char]0).Trim()
 if ($v -ne $Version) { throw "El instalador dice la version $v, no la $Version" }
 
 $p = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/TASKS=', "/DIR=`"$dir`"" -Wait -PassThru

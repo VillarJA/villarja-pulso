@@ -55,7 +55,8 @@ public static partial class Actualizacion
     public static Version? Leer(string? etiqueta)
     {
         if (string.IsNullOrWhiteSpace(etiqueta)) return null;
-        var t = etiqueta.Trim().TrimStart('v', 'V');
+        // Inno Setup rellena la version del .exe con espacios y nulos al final (visto en la CI, 0.14.0).
+        var t = etiqueta.Trim().Trim('\0').Trim().TrimStart('v', 'V');
         var mas = t.IndexOfAny(['+', '-']);
         if (mas >= 0) t = t[..mas];
         return Version.TryParse(t, out var v) && v.Major >= 0 ? Normal(v) : null;

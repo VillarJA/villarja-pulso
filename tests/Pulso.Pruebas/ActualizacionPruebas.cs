@@ -65,6 +65,8 @@ public sealed class ActualizacionPruebas : IDisposable
     [InlineData("0.10.0", "0.10.0")]
     [InlineData("0.9.0+3ece37e4b45eb9e9d50621cf71acf65600f183ea", "0.9.0")]
     [InlineData("v1.2", "1.2.0")]
+    [InlineData("0.14.0                                            ", "0.14.0")]
+    [InlineData("0.14.0\0\0\0", "0.14.0")]
     public void LeeVersiones(string texto, string esperada) => Assert.Equal(Version.Parse(esperada), Actualizacion.Leer(texto));
 
     [Theory]
