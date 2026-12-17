@@ -64,7 +64,7 @@ static class Captura
     /// <summary>--ventana ajustes|historial: abre esa ventana y guarda su contenido (como la WPF).</summary>
     static void CapturarVentana(MainWindow w, string cual, string ruta)
     {
-        if (cual == "historial") w.AbrirHistorial(); else w.AbrirAjustes();
+        if (cual == "historial") w.AbrirHistorial(); else if (cual == "acerca") w.AbrirAcerca(); else w.AbrirAjustes();
         var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         t.Tick += (_, _) =>
         {

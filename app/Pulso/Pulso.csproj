@@ -10,7 +10,7 @@
     <AssemblyName>Pulso</AssemblyName>
     <RootNamespace>Pulso</RootNamespace>
     <ApplicationIcon>Assets\pulso.ico</ApplicationIcon>
-    <Version>0.13.0</Version>
+    <Version>0.14.0</Version>
     <Company>Villar JA</Company>
     <Product>Villar JA Pulso</Product>
     <!-- Menos memoria: GC de estacion de trabajo sin concurrencia y sin hilos de servidor. -->

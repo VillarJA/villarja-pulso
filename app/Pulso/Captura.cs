@@ -105,10 +105,10 @@ static class Captura
         cambio.Start(); medida.Start();
     }
 
-    /// <summary>--ventana ajustes|historial: abre esa ventana y guarda su contenido.</summary>
+    /// <summary>--ventana ajustes|historial|acerca: abre esa ventana y guarda su contenido.</summary>
     static void CapturarVentana(MainWindow w, string cual, string ruta)
     {
-        if (cual == "historial") w.AbrirHistorial(); else w.AbrirAjustes();
+        if (cual == "historial") w.AbrirHistorial(); else if (cual == "acerca") w.AbrirAcerca(); else w.AbrirAjustes();
         var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         t.Tick += (_, _) =>
         {
@@ -117,7 +117,11 @@ static class Captura
             {
                 if (v == w || v.Content is not FrameworkElement c) continue;
                 c.UpdateLayout();
-                Guardar(c, c.ActualWidth, c.ActualHeight, ruta, fondo: false, color: Color.FromRgb(0x1C, 0x1C, 0x1C));
+                // Lo que pide el contenido entero (la ventana puede no haber crecido aun tras el ultimo cambio).
+                c.Measure(new Size(c.ActualWidth, double.PositiveInfinity));
+                var alto = Math.Max(c.ActualHeight, c.DesiredSize.Height);
+                c.Arrange(new Rect(0, 0, c.ActualWidth, alto));
+                Guardar(c, c.ActualWidth, alto, ruta, fondo: false, color: Color.FromRgb(0x1C, 0x1C, 0x1C));
             }
             Application.Current.Shutdown();
         };

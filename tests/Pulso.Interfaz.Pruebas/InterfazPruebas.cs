@@ -95,6 +95,38 @@ public sealed class InterfazPruebas : IDisposable
         Cerrar(w);
     });
 
+    /// <summary>Versiones de prueba para el «Acerca de»: una novedad pendiente o ninguna.</summary>
+    sealed class VersionesFalsas(Novedad? pendiente) : IVersiones
+    {
+        public int Actualizaciones;
+        public Version Actual => new(0, 14, 0);
+        public string Compilacion => "abc1234";
+        public Novedad? Pendiente => pendiente;
+        public bool Instalando => false;
+        public bool PuedeActualizar => true;
+        public Task<(Novedad? Novedad, bool Ok)> Comprobar() => Task.FromResult((pendiente, true));
+        public Task Actualizar() { Actualizaciones++; return Task.CompletedTask; }
+    }
+
+    [Fact]
+    public Task AcercaDeDiceLaVersionYOfreceLaNueva() => Aplicacion.En(() =>
+    {
+        var n = new Novedad(new Version(0, 15, 0), $"https://github.com/{Actualizacion.Repo}/releases/tag/v0.15.0", "z", "s");
+        var v = new VersionesFalsas(n);
+        var a = new AcercaDe(v, ISistema.Actual, "gota");
+        a.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capturar(a, "ventana-acerca");
+        var textos = a.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
+        Assert.Contains("Versión 0.14.0", textos);
+        Assert.Contains("Hay una versión nueva: 0.15.0", textos);
+        var boton = a.GetVisualDescendants().OfType<Button>().First(b => (b.Content as string) == "Actualizar ahora");
+        boton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, v.Actualizaciones);
+        a.Close();
+    });
+
     [Fact]
     public Task AjustesSeDibujanYAplican() => Aplicacion.En(() =>
     {

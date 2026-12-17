@@ -2,6 +2,23 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.14.0 — 17-dic
+
+- **Instalador de Windows** (`Pulso-vX.Y.Z-win-x64-setup.exe`, Inno Setup 7): doble clic, sin
+  comandos ni permisos de administrador, con .NET dentro (no hay que instalar nada más). Revisa lo
+  que hay en el equipo (Claude Code, Codex, Node), explica para qué sirve cada cosa y deja elegir
+  la línea de estado de Claude Code, el arranque con Windows y el icono del escritorio. Se
+  desinstala desde Configuración → Aplicaciones y conserva historial y ajustes. Se instala en la
+  misma carpeta que el zip, así que sirve también para actualizar una instalación anterior.
+- **El aviso de actualización usa el instalador** cuando la Release lo trae: lo baja, comprueba su
+  SHA-256 y su versión y lo ejecuta en silencio (sin tocar el arranque con Windows ni la línea de
+  estado); Pulso se cierra y el instalador lo vuelve a abrir. Sin instalador, el zip como antes.
+- **«Acerca de Pulso…»** en el menú (Windows, Linux y macOS): versión y compilación, si hay una
+  nueva (con «Actualizar ahora»), al día o sin conexión, y enlaces a novedades, código, licencia y
+  carpeta de datos.
+- La CI de Windows compila el instalador, lo instala en silencio, comprueba que abre Pulso y lo
+  desinstala limpio (`instalador/probar.ps1`); la publicación hace lo mismo antes de subirlo.
+
 ## 0.13.0 — 15-dic
 
 - **Proveedor Muse Code** (Meta): si está `muse`, la cuota de 5 h y la semanal, y el plan, con

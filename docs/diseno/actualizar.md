@@ -50,3 +50,13 @@ firmar los hashes con una clave propia cuya parte pública vaya dentro de Pulso.
   zip, cerró Pulso, instaló y lo reabrió.
 - Fallo forzado (un archivo abierto impide el cambio): quedó la versión anterior y se reabrió.
 - Las versiones hasta la 0.9.x no tienen el aviso: quien las tenga actualiza una vez a mano.
+
+## Desde la 0.14: el instalador
+
+Si la Release trae `Pulso-vX.Y.Z-win-x64-setup.exe` (y su `.sha256`), Windows lo prefiere al zip
+(`Actualizacion.Interpretar`): lo baja (tope 160 MB), comprueba el SHA-256, comprueba con
+`FileVersionInfo` que es la versión anunciada y lo ejecuta con `Actualizacion.ArgumentosSetup`
+(`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CLOSEAPPLICATIONS /TASKS=`). Sin tareas, el
+arranque con Windows y la línea de estado se quedan como estaban. Pulso se cierra y el instalador
+lo vuelve a abrir al terminar. Las Releases anteriores (sin instalador) siguen con el zip. Diseño:
+`docs/diseno/acerca-e-instalador.md`.

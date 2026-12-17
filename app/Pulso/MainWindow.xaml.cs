@@ -535,6 +535,9 @@ public partial class MainWindow : Window
         var verHistorial = new MenuItem { Header = "Historial de consumo…" };
         verHistorial.Click += (_, _) => AbrirHistorial();
         menu.Items.Add(verHistorial);
+        var acerca = new MenuItem { Header = "Acerca de Pulso…" };
+        acerca.Click += (_, _) => AbrirAcerca();
+        menu.Items.Add(acerca);
 
         menu.Items.Add(new Separator());
         var posicion = new MenuItem { Header = "Posición" };

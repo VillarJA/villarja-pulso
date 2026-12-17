@@ -47,14 +47,27 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 | Qué | Para qué | Cómo |
 |---|---|---|
 | Windows 10/11 x64 | — | — |
-| .NET 11 (Desktop Runtime para el zip; SDK para compilar) | Ejecutar o compilar | `winget install Microsoft.DotNet.DesktopRuntime.11` · `winget install Microsoft.DotNet.SDK.11` |
+| .NET 11 (solo con el zip o desde el código; **el instalador ya lo trae**) | Ejecutar o compilar | `winget install Microsoft.DotNet.DesktopRuntime.11` · `winget install Microsoft.DotNet.SDK.11` |
 | Node 20+ | Línea de estado de Claude Code (opcional: sin Node, la sonda sigue funcionando) | `winget install OpenJS.NodeJS` |
 | Claude Code con sesión de tu plan (Pro, Max o Team) | Datos de Claude | `npm install -g @anthropic-ai/claude-code` y `claude` → `/login` |
 | Codex con sesión | Datos de Codex | `npm install -g @openai/codex` y `codex` |
 
 Basta con uno de los dos servicios: el otro sale como «sin datos» y se puede apagar en Ajustes.
 
-### Opción A — descargar (recomendada)
+### Opción A — instalador (recomendada, desde la 0.14)
+
+1. Descarga `Pulso-vX.Y.Z-win-x64-setup.exe` de [Releases](../../releases/latest) y ábrelo.
+2. El instalador te dice qué encontró (Claude Code, Codex, Node) y para qué sirve cada cosa, y te
+   deja elegir: conectar la línea de estado de Claude Code, iniciar con Windows, icono en el
+   escritorio. No pide permisos de administrador ni instala nada más: trae .NET dentro.
+3. Al terminar, Pulso se abre. Se desinstala desde Configuración → Aplicaciones (conserva tu
+   historial y tus ajustes).
+
+Aún no va firmado: si SmartScreen avisa «Windows protegió su PC», «Más información» → «Ejecutar de
+todas formas». Para comprobarlo: `Get-FileHash .\Pulso-vX.Y.Z-win-x64-setup.exe -Algorithm SHA256`
+contra el `.sha256` publicado.
+
+### Opción A2 — zip (sin instalador)
 
 1. Descarga `Pulso-vX.Y.Z-win-x64.zip` de [Releases](../../releases/latest) y descomprímelo.
 2. (Opcional) comprueba el zip con el `.sha256` publicado:
@@ -84,6 +97,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindo
 - Con `-IniciarConWindows`, arranca al iniciar sesión.
 - Arranca el widget.
 
+**Versión**: clic derecho → «Acerca de Pulso…» dice la versión instalada y si hay otra.
 **Actualizar**: desde la 0.10, Pulso mira una vez al día si hay versión nueva y te avisa; al
 aceptar (clic en el aviso o «Actualizar a la X» en el menú) la descarga, comprueba su SHA-256 y la
 instala él solo, sin tocar tus ajustes. También `Pulso.exe --actualizar`. Desde una versión anterior,

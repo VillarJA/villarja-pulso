@@ -16,13 +16,48 @@ namespace Pulso;
 /// aceptar (menu o clic en el aviso) descarga el zip, comprueba su SHA-256 y lanza su instalador,
 /// que cierra Pulso, copia la version nueva y la vuelve a abrir. La configuracion no se toca.
 /// </summary>
-public partial class MainWindow
+public partial class MainWindow : Ventanas.IVersiones
 {
     readonly DispatcherTimer _buscarVersion = new() { Interval = TimeSpan.FromMinutes(1) };
     readonly MenuItem _actualizar = new() { Visibility = System.Windows.Visibility.Collapsed };
     readonly Separator _trasActualizar = new() { Visibility = System.Windows.Visibility.Collapsed };
     Novedad? _novedad;
     bool _globoDeActualizacion, _actualizando;
+
+    // «Acerca de» (Ventanas/AcercaDe.cs).
+    Version Ventanas.IVersiones.Actual => VersionActual;
+    string Ventanas.IVersiones.Compilacion =>
+        typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion is { } iv && iv.IndexOf('+') is var i and >= 0
+            ? iv[(i + 1)..Math.Min(iv.Length, i + 8)] : "";
+    Novedad? Ventanas.IVersiones.Pendiente => _novedad;
+    bool Ventanas.IVersiones.Instalando => _actualizando;
+    Task Ventanas.IVersiones.Actualizar() => ActualizarApp();
+
+    async Task<(Novedad? Novedad, bool Ok)> Ventanas.IVersiones.Comprobar()
+    {
+        var r = await Actualizacion.Comprobar(VersionActual);
+        if (r.Ok) { _config.UltimaBusqueda = DateTimeOffset.Now; _config.Guardar(); }
+        if (r.Novedad is { } n) Ofrecer(n);
+        return r;
+    }
+
+    Ventanas.AcercaDe? _acerca;
+
+    internal void AbrirAcerca()
+    {
+        if (_acerca is { IsLoaded: true }) { _acerca.Activate(); return; }
+        _acerca = new Ventanas.AcercaDe(this, _config.Personaje);
+        _acerca.Show();
+    }
+
+    /// <summary>Pone «Actualizar a la X» arriba del menu.</summary>
+    void Ofrecer(Novedad n)
+    {
+        _novedad = n;
+        if (_actualizando) return;
+        _actualizar.Header = $"Actualizar a la {n.Version}";
+        _actualizar.Visibility = _trasActualizar.Visibility = System.Windows.Visibility.Visible;
+    }
 
     static Version VersionActual =>
         Actualizacion.Leer(typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion)
@@ -50,9 +85,7 @@ public partial class MainWindow
         _config.Guardar();
         if (n is null) return;
         if (ya) { _novedad = n; await ActualizarApp(); return; }
-        _novedad = n;
-        _actualizar.Header = $"Actualizar a la {n.Version}";
-        _actualizar.Visibility = _trasActualizar.Visibility = System.Windows.Visibility.Visible;
+        Ofrecer(n);
         // Ya avisada, o en el horario sin avisos (avisara en la siguiente busqueda).
         if (_config.VersionAvisada == n.Version.ToString() || _config.EnSilencio(DateTime.Now)) return;
         _config.VersionAvisada = n.Version.ToString();
@@ -71,6 +104,20 @@ public partial class MainWindow
         try
         {
             var instalador = await Actualizacion.Preparar(n);
+            if (n.EsSetup)
+            {
+                // El Setup.exe debe ser de la version que se anuncio (si no, se podria instalar una vieja).
+                var version = Actualizacion.Leer(FileVersionInfo.GetVersionInfo(instalador).ProductVersion);
+                if (version != n.Version) throw new InvalidDataException($"El instalador es de la versión {version}, no de la {n.Version}");
+                Registro.Escribir("actualizar", $"{VersionActual} -> {n.Version}: instalador {instalador}");
+                // Sin ventanas ni preguntas; cierra este Pulso (Restart Manager) y lo vuelve a abrir al
+                // terminar. Sin tareas: el arranque con Windows y la linea de estado quedan como estaban.
+                var si = new ProcessStartInfo(instalador) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(instalador)! };
+                foreach (var a in Actualizacion.ArgumentosSetup) si.ArgumentList.Add(a);
+                Process.Start(si);
+                Cerrar();
+                return;
+            }
             // El zip debe traer la version que se anuncio (si no, se podria instalar una vieja).
             var carpeta = Path.GetDirectoryName(Path.GetDirectoryName(instalador))!;
             var trae = Actualizacion.Leer(FileVersionInfo.GetVersionInfo(Path.Combine(carpeta, "Pulso.exe")).ProductVersion);

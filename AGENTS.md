@@ -23,6 +23,7 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 | `tests/Pulso.Pruebas` | xUnit v3 sobre el núcleo | Se corre en Linux en la CI |
 | `tests/Pulso.Interfaz.Pruebas` | La interfaz Avalonia sin pantalla (Avalonia.Headless + Skia), con capturas | En la CI de los tres sistemas; `PULSO_CAPTURAS` dice dónde guardar |
 | `arte/blender` | `sprites.py`: personajes de Blender (Gota, Vela, Reloj, Pulso, Bit) | Render local, sin coste |
+| `instalador` | `pulso.iss` (Inno Setup 7: Setup.exe por usuario, con .NET dentro), `compilar.ps1` y `probar.ps1` | Inno se baja con SHA-256 fijado; las imágenes del asistente salen de la Gota |
 | `scripts` | Instalar, desinstalar, línea de estado, diagnóstico, consumo, estrés | Los `.ps1`, **solo ASCII** (PowerShell 5.1 estropea los acentos) |
 | `docs` | Diseño, proveedores, ficha del personaje, propuestas, relevo | |
 | `arte/salida` | Capturas y renders intermedios | Ignorada por git |
@@ -32,8 +33,8 @@ otros servicios, con un personaje. De Villar JA, **público con licencia MIT** d
 ```powershell
 dotnet build app/Pulso/Pulso.csproj -c Release           # compilar
 dotnet build app/Pulso.Avalonia/Pulso.Avalonia.csproj -c Release   # interfaz Avalonia
-dotnet test --project tests/Pulso.Pruebas                # pruebas (172)
-dotnet test --project tests/Pulso.Interfaz.Pruebas       # interfaz Avalonia sin pantalla (15)
+dotnet test --project tests/Pulso.Pruebas                # pruebas (175)
+dotnet test --project tests/Pulso.Interfaz.Pruebas       # interfaz Avalonia sin pantalla (16)
 & scripts\instalar.ps1                                   # publicar en %LOCALAPPDATA%\Programs y arrancar
 & scripts\estado.ps1                                     # diagnóstico
 & scripts\consumo.ps1                                    # consumo del widget e historial

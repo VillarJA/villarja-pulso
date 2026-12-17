@@ -9,7 +9,11 @@ using System.Text.RegularExpressions;
 namespace Pulso.Nucleo;
 
 /// <summary>Una version publicada mas nueva que la instalada, con su paquete y su SHA-256.</summary>
-public sealed record Novedad(Version Version, string Pagina, string Zip, string Sha);
+public sealed record Novedad(Version Version, string Pagina, string Zip, string Sha, Paquete? Paquete = null)
+{
+    /// <summary>El instalador de Windows (Setup.exe) en vez del zip.</summary>
+    public bool EsSetup => Paquete?.EsSetup == true;
+}
 
 /// <summary>
 /// El paquete de la Release para un sistema: como se llama (Pulso-vX.Y.Z-«Sufijo»), su instalador y
@@ -18,6 +22,8 @@ public sealed record Novedad(Version Version, string Pagina, string Zip, string 
 public sealed record Paquete(string Sufijo, string Instalador, string Ensamblado)
 {
     public static readonly Paquete Windows = new("win-x64.zip", "scripts/instalar.ps1", "Pulso.exe");
+    /// <summary>El instalador de Windows (Inno Setup, con .NET dentro), desde la 0.14.0.</summary>
+    public static readonly Paquete WindowsSetup = new("win-x64-setup.exe", "", "");
     public static readonly Paquete Linux = new("linux-x64.tar.gz", "Pulso/scripts/instalar.sh", "Pulso/Pulso.Avalonia.dll");
     public static Paquete Mac(Architecture arq) => new(
         $"osx-{(arq == Architecture.Arm64 ? "arm64" : "x64")}.tar.gz", "Pulso/scripts/instalar-mac.sh",
@@ -29,6 +35,7 @@ public sealed record Paquete(string Sufijo, string Instalador, string Ensamblado
         OperatingSystem.IsMacOS() ? Mac(RuntimeInformation.OSArchitecture) : null;
 
     public bool EsTar => Sufijo.EndsWith(".tar.gz", StringComparison.Ordinal);
+    public bool EsSetup => Sufijo.EndsWith(".exe", StringComparison.Ordinal);
 }
 
 /// <summary>
@@ -42,7 +49,7 @@ public static partial class Actualizacion
     public const string Repo = "VillarJA/villarja-pulso";
     const string Api = $"https://api.github.com/repos/{Repo}/releases/latest";
     const string Descargas = $"https://github.com/{Repo}/releases/download/";
-    const long TopeZip = 64L * 1024 * 1024, TopeSha = 1024;
+    const long TopeZip = 64L * 1024 * 1024, TopeSetup = 160L * 1024 * 1024, TopeSha = 1024;
 
     /// <summary>«v0.9.1» o «0.9.1» → 0.9.1; null si no es una version.</summary>
     public static Version? Leer(string? etiqueta)
@@ -59,12 +66,13 @@ public static partial class Actualizacion
 
     /// <summary>
     /// La novedad que describe el JSON de la ultima Release, si es mas nueva que la actual y trae el
-    /// paquete de este sistema (de serie, el zip de Windows) con su .sha256 en las direcciones de este
-    /// repo. Si no, null.
+    /// paquete de este sistema con su .sha256 en las direcciones de este repo. Si no, null. De serie
+    /// (Windows) prefiere el instalador Setup.exe y, si la Release no lo trae, el zip.
     /// </summary>
     public static Novedad? Interpretar(string json, Version actual, Paquete? paquete = null)
     {
-        paquete ??= Paquete.Windows;
+        if (paquete is null)
+            return Interpretar(json, actual, Paquete.WindowsSetup) ?? Interpretar(json, actual, Paquete.Windows);
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
         if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) return null;
@@ -83,7 +91,7 @@ public static partial class Actualizacion
             }
         var pagina = r.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
         if (!pagina.StartsWith($"https://github.com/{Repo}/releases/", StringComparison.Ordinal)) pagina = $"https://github.com/{Repo}/releases";
-        return zip is null || sha is null ? null : new Novedad(v, pagina, zip, sha);
+        return zip is null || sha is null ? null : new Novedad(v, pagina, zip, sha, paquete);
     }
 
     /// <summary>El hash de un archivo .sha256 («hash  nombre» o solo el hash); null si no lo es.</summary>
@@ -104,19 +112,26 @@ public static partial class Actualizacion
     }
 
     /// <summary>Pregunta a GitHub por la ultima Release. null si no hay nada nuevo o no se pudo saber.</summary>
-    public static async Task<Novedad?> Buscar(Version actual, Paquete? paquete = null, CancellationToken ct = default)
+    public static async Task<Novedad?> Buscar(Version actual, Paquete? paquete = null, CancellationToken ct = default) =>
+        (await Comprobar(actual, paquete, ct)).Novedad;
+
+    /// <summary>
+    /// Como Buscar, pero distingue «al dia» (Ok y sin novedad) de «no se pudo saber» (no Ok), para el
+    /// «Acerca de».
+    /// </summary>
+    public static async Task<(Novedad? Novedad, bool Ok)> Comprobar(Version actual, Paquete? paquete = null, CancellationToken ct = default)
     {
         try
         {
             using var http = Cliente();
             http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             var json = await http.GetStringAsync(Api, ct);
-            return Interpretar(json, actual, paquete);
+            return (Interpretar(json, actual, paquete), true);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or KeyNotFoundException)
         {
             Registro.Escribir("actualizar", $"No se pudo consultar GitHub: {e.Message}");
-            return null;
+            return (null, false);
         }
     }
 
@@ -134,9 +149,33 @@ public static partial class Actualizacion
         http.Timeout = TimeSpan.FromMinutes(5);
         var esperado = HashDe(System.Text.Encoding.ASCII.GetString(await Bajar(http, n.Sha, TopeSha, plazo.Token)))
             ?? throw new InvalidDataException("El archivo .sha256 no trae un hash");
-        var bytes = await Bajar(http, n.Zip, TopeZip, plazo.Token);
-        return Descomprimir(bytes, esperado, n.Version, paquete);
+        paquete ??= n.Paquete;
+        var bytes = await Bajar(http, n.Zip, paquete?.EsSetup == true ? TopeSetup : TopeZip, plazo.Token);
+        return paquete?.EsSetup == true ? Guardar(bytes, esperado, n.Version) : Descomprimir(bytes, esperado, n.Version, paquete);
     }
+
+    /// <summary>
+    /// Comprueba el hash del Setup.exe y lo deja en la carpeta privada de la actualizacion. La version
+    /// que trae dentro la comprueba quien lo lanza (FileVersionInfo solo lee PE en Windows).
+    /// </summary>
+    public static string Guardar(byte[] setup, string esperado, Version version)
+    {
+        var real = Convert.ToHexStringLower(SHA256.HashData(setup));
+        if (real != esperado.ToLowerInvariant()) throw new InvalidDataException("El SHA-256 del instalador no coincide con el publicado");
+        var destino = Path.Combine(Rutas.CarpetaPrivada(Path.Combine(Rutas.Datos, "actualizacion")), version.ToString());
+        if (Directory.Exists(destino)) Directory.Delete(destino, recursive: true);
+        Directory.CreateDirectory(destino);
+        var ruta = Path.Combine(destino, $"Pulso-v{version}-setup.exe");
+        File.WriteAllBytes(ruta, setup);
+        return ruta;
+    }
+
+    /// <summary>
+    /// Argumentos del Setup.exe para actualizar sin preguntar: sin ventanas, sin reiniciar, cerrando el
+    /// Pulso abierto, y sin tareas (ni arranque con Windows ni linea de estado: se quedan como estaban).
+    /// Al terminar, el propio instalador vuelve a abrir Pulso.
+    /// </summary>
+    public static readonly string[] ArgumentosSetup = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/CLOSEAPPLICATIONS", "/TASKS="];
 
     /// <summary>Comprueba el hash y descomprime (separado de la descarga para poder probarlo).</summary>
     public static string Descomprimir(byte[] zip, string esperado, Version version, Paquete? paquete = null)

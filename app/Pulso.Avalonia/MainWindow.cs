@@ -677,7 +677,10 @@ public sealed partial class MainWindow : Window
         menu.Items.Add(ajustes);
         var verHistorial = new MenuItem { Header = "Historial de consumo…" };
         verHistorial.Click += (_, _) => AbrirHistorial();
+        var acerca = new MenuItem { Header = "Acerca de Pulso…" };
+        acerca.Click += (_, _) => AbrirAcerca();
         menu.Items.Add(verHistorial);
+        menu.Items.Add(acerca);
 
         menu.Items.Add(new Separator());
         var posicion = new MenuItem { Header = "Posición" };

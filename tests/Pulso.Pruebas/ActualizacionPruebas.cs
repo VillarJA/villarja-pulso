@@ -16,11 +16,11 @@ public sealed class ActualizacionPruebas : IDisposable
 
     public ActualizacionPruebas() => Rutas.Datos = _carpeta;
 
-    static string Release(string tag, bool pre = false, string? origen = null)
+    static string Release(string tag, bool pre = false, string? origen = null, bool setup = false)
     {
         var o = origen ?? $"https://github.com/{Actualizacion.Repo}/releases/download/{tag}";
         var v = tag.TrimStart('v');
-        var assets = string.Join(",", new[] { "win-x64.zip", "linux-x64.tar.gz", "osx-arm64.tar.gz", "osx-x64.tar.gz" }
+        var assets = string.Join(",", new[] { "win-x64.zip", "linux-x64.tar.gz", "osx-arm64.tar.gz", "osx-x64.tar.gz" }.Concat(setup ? ["win-x64-setup.exe"] : [])
             .SelectMany(suf => new[] { $"Pulso-v{v}-{suf}", $"Pulso-v{v}-{suf}.sha256" })
             .Select(n => $$"""{"name":"{{n}}","browser_download_url":"{{o}}/{{n}}"}"""));
         return $$"""
@@ -28,6 +28,37 @@ public sealed class ActualizacionPruebas : IDisposable
              "assets":[{{assets}}]}
             """;
     }
+
+    [Fact]
+    public void EnWindowsPrefiereElInstalador()
+    {
+        var n = Actualizacion.Interpretar(Release("v0.14.0", setup: true), V090)!;
+        Assert.True(n.EsSetup);
+        Assert.EndsWith("Pulso-v0.14.0-win-x64-setup.exe", n.Zip);
+        Assert.EndsWith("Pulso-v0.14.0-win-x64-setup.exe.sha256", n.Sha);
+        // Sin instalador en la Release (las de antes de la 0.14), el zip.
+        var z = Actualizacion.Interpretar(Release("v0.13.0"), V090)!;
+        Assert.False(z.EsSetup);
+        Assert.EndsWith("Pulso-v0.13.0-win-x64.zip", z.Zip);
+        // Linux y macOS no cambian aunque haya instalador de Windows.
+        Assert.EndsWith("linux-x64.tar.gz", Actualizacion.Interpretar(Release("v0.14.0", setup: true), V090, Paquete.Linux)!.Zip);
+    }
+
+    [Fact]
+    public void ElInstaladorSeGuardaSoloConSuHash()
+    {
+        var bytes = "MZ instalador de prueba"u8.ToArray();
+        var hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
+        Assert.Throws<InvalidDataException>(() => Actualizacion.Guardar(bytes, new string('0', 64), new Version(0, 14, 0)));
+        var ruta = Actualizacion.Guardar(bytes, hash, new Version(0, 14, 0));
+        Assert.Equal(bytes, File.ReadAllBytes(ruta));
+        Assert.StartsWith(_carpeta, ruta);
+        Assert.EndsWith("Pulso-v0.14.0-setup.exe", ruta);
+    }
+
+    [Fact]
+    public void ActualizarEnSilencioNoTocaLasTareas() =>
+        Assert.Contains("/TASKS=", Actualizacion.ArgumentosSetup);
 
     [Theory]
     [InlineData("v0.9.1", "0.9.1")]

@@ -1,0 +1,168 @@
+﻿; Instalador de Windows de Villar JA Pulso (Inno Setup 7). Diseño: docs/diseno/acerca-e-instalador.md.
+; Por usuario y sin administrador; la app va con .NET dentro (self-contained), asi que no pide nada
+; mas. Revisa lo que hay en el equipo (Claude Code, Codex, Node), lo cuenta y deja elegir; no
+; instala nada de eso por su cuenta.
+;
+; Compilar (lo hace publicar.yml):
+;   dotnet publish app/Pulso/Pulso.csproj -c Release -r win-x64 --self-contained true -o <publicado>
+;   ISCC.exe /DVersion=0.14.0 /DPublicado=<publicado> /O<salida> instalador\pulso.iss
+;
+; Actualizar en silencio (lo hace el aviso de actualizacion, Actualizacion.ArgumentosSetup):
+;   Pulso-vX.Y.Z-win-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CLOSEAPPLICATIONS /TASKS=
+
+#ifndef Version
+  #error Falta /DVersion=X.Y.Z
+#endif
+#ifndef Publicado
+  #error Falta /DPublicado=<carpeta de dotnet publish>
+#endif
+
+[Setup]
+AppId={{8220856A-8BDE-4DE2-B574-4EDC533D28F0}
+AppName=Villar JA Pulso
+AppVersion={#Version}
+AppVerName=Villar JA Pulso {#Version}
+AppPublisher=Villar JA
+AppPublisherURL=https://github.com/VillarJA/villarja-pulso
+AppSupportURL=https://github.com/VillarJA/villarja-pulso/issues
+AppUpdatesURL=https://github.com/VillarJA/villarja-pulso/releases
+; La misma carpeta que instalar.ps1: instalar encima de una instalacion hecha con el zip la actualiza.
+DefaultDirName={localappdata}\Programs\VillarJA Pulso
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.17763
+OutputBaseFilename=Pulso-v{#Version}-win-x64-setup
+SetupIconFile=..\app\Pulso\Assets\pulso.ico
+UninstallDisplayIcon={app}\Pulso.exe
+UninstallDisplayName=Villar JA Pulso
+Compression=lzma2/ultra64
+SolidCompression=yes
+; Oscuro, como las ventanas de Pulso (DESIGN.md).
+WizardStyle=modern dark includetitlebar hidebevels
+WizardImageFile=grande-164.bmp,grande-328.bmp
+WizardSmallImageFile=pequena-55.bmp,pequena-110.bmp
+; Cierra el Pulso abierto (solo el de esta carpeta: Restart Manager) y no lo reabre por su cuenta:
+; lo abre la entrada de [Run].
+CloseApplications=force
+RestartApplications=no
+UsePreviousTasks=yes
+VersionInfoVersion={#Version}.0
+VersionInfoProductVersion={#Version}
+VersionInfoTextVersion={#Version}
+VersionInfoProductName=Villar JA Pulso
+VersionInfoCompany=Villar JA
+VersionInfoDescription=Instalador de Villar JA Pulso
+VersionInfoCopyright=(c) 2026 Villar JA - Licencia MIT
+
+[Languages]
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+
+[Messages]
+WelcomeLabel2=Se instalará [name/ver] solo para tu usuario, sin permisos de administrador.%n%nPulso muestra cuánto te queda de Claude Code, Codex y otros servicios, con un personaje que vive en tu escritorio.%n%nNo lee contraseñas ni credenciales.
+
+[Tasks]
+Name: "lineaestado"; Description: "Conectar con la línea de estado de Claude Code (si ya tienes otra, no se toca)"; Check: HayNode
+Name: "inicio"; Description: "Iniciar Pulso con Windows"
+Name: "escritorio"; Description: "Icono en el escritorio"; Flags: unchecked
+
+[Files]
+Source: "{#Publicado}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\scripts\statusline.mjs"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\scripts\poner-statusline.mjs"; DestDir: "{app}\scripts"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\Villar JA Pulso"; Filename: "{app}\Pulso.exe"
+Name: "{autodesktop}\Villar JA Pulso"; Filename: "{app}\Pulso.exe"; Tasks: escritorio
+
+[Registry]
+; El mismo valor que escribe Pulso al marcar «Iniciar con Windows» (Inicio.cs).
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "VillarJA Pulso"; ValueData: """{app}\Pulso.exe"""; Tasks: inicio
+
+[Run]
+; La linea de estado se pone con Node (PowerShell 5.1 estropea los acentos de settings.json).
+Filename: "{code:RutaNode}"; Parameters: """{app}\scripts\poner-statusline.mjs"""; Tasks: lineaestado; Flags: runhidden; StatusMsg: "Conectando con Claude Code…"
+Filename: "{app}\Pulso.exe"; Description: "Abrir Pulso"; Flags: nowait postinstall
+
+[UninstallRun]
+; Quita la linea de estado solo si es la de Pulso (poner-statusline.mjs --quitar no toca otra).
+Filename: "{code:RutaNode}"; Parameters: """{app}\scripts\poner-statusline.mjs"" --quitar"; Flags: runhidden; RunOnceId: "QuitarLineaDeEstado"; Check: HayNode
+
+[Code]
+var
+  Requisitos: TOutputMsgMemoWizardPage;
+
+function EnPath(Nombre: String): String;
+begin
+  Result := FileSearch(Nombre, GetEnv('PATH'));
+end;
+
+function RutaNode(Param: String): String;
+begin
+  Result := EnPath('node.exe');
+  if (Result = '') and FileExists(ExpandConstant('{commonpf64}\nodejs\node.exe')) then
+    Result := ExpandConstant('{commonpf64}\nodejs\node.exe');
+end;
+
+function HayNode: Boolean;
+begin
+  Result := RutaNode('') <> '';
+end;
+
+function HayClaude: Boolean;
+begin
+  Result := (EnPath('claude.exe') <> '') or (EnPath('claude.cmd') <> '')
+    or FileExists(ExpandConstant('{%USERPROFILE}\.local\bin\claude.exe'))
+    or DirExists(ExpandConstant('{localappdata}\Claude-Data'))
+    or DirExists(ExpandConstant('{localappdata}\AnthropicClaude'));
+end;
+
+function HayCodex: Boolean;
+begin
+  Result := (EnPath('codex.exe') <> '') or (EnPath('codex.cmd') <> '')
+    or DirExists(ExpandConstant('{localappdata}\OpenAI\Codex'));
+end;
+
+function Linea(Encontrado: Boolean; Nombre, Si, No: String): String;
+begin
+  if Encontrado then Result := '[sí]  ' + Nombre + ': ' + Si
+  else Result := '[no]  ' + Nombre + ': ' + No;
+end;
+
+procedure InitializeWizard;
+var
+  Texto: String;
+begin
+  Texto :=
+    Linea(HayClaude, 'Claude Code (terminal o app de escritorio)', 'Pulso lo leerá.',
+      'no lo encuentro. Pulso lo leerá en cuanto lo instales; no hace falta reinstalar.') + #13#10#13#10 +
+    Linea(HayCodex, 'Codex (terminal o app)', 'Pulso lo leerá.',
+      'no lo encuentro. Pulso lo leerá en cuanto lo instales.') + #13#10#13#10 +
+    Linea(HayNode, 'Node', 'podrás conectar la línea de estado de Claude Code en el paso siguiente.',
+      'no está. Solo hace falta para la línea de estado de Claude Code en la terminal; sin él, Pulso lee Claude con su sonda y funciona igual. Si lo instalas después (nodejs.org), actívala volviendo a abrir este instalador.') + #13#10#13#10 +
+    'Antigravity y Muse Code también se leen solos si están instalados.' + #13#10#13#10 +
+    'Pulso no necesita nada más: trae .NET dentro. Este instalador no instala ninguno de estos programas por su cuenta.';
+  Requisitos := CreateOutputMsgMemoPage(wpWelcome, 'Lo que encontré en este equipo',
+    'Pulso lee lo que estos programas dejan en tu carpeta de usuario.', 'Revisión de requisitos:', Texto);
+end;
+
+// Al desinstalar: cierra solo el Pulso de esta carpeta y quita el arranque con Windows (aunque se
+// haya puesto desde los ajustes de Pulso). El historial y la configuracion se quedan.
+function InitializeUninstall: Boolean;
+var
+  Codigo: Integer;
+  Ps: String;
+begin
+  Ps := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+  Exec(Ps, '-NoProfile -NonInteractive -Command "Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ''' +
+    ExpandConstant('{app}\Pulso.exe') + ''' } | Stop-Process -Force; Start-Sleep -Milliseconds 500"', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
+  Result := True;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usPostUninstall then
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'VillarJA Pulso');
+end;

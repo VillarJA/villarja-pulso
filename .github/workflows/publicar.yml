@@ -1,4 +1,5 @@
-# Publica una version: al subir una etiqueta vX.Y.Z compila la app en Windows (WPF, zip) y la de
+# Publica una version: al subir una etiqueta vX.Y.Z compila la app en Windows (WPF: zip e instalador
+# Setup.exe, que se prueba instalando y desinstalando) y la de
 # Linux y macOS (Avalonia, tar.gz; experimental) y los adjunta a la Release de GitHub. Solo corre con
 # etiquetas (Windows cuenta x2: unos pocos minutos por version).
 name: publicar
@@ -10,7 +11,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: write # crear la Release
     steps:
@@ -39,10 +40,19 @@ jobs:
           Compress-Archive "$salida/*" "publicado/Pulso-$v-win-x64.zip"
           $h = (Get-FileHash "publicado/Pulso-$v-win-x64.zip" -Algorithm SHA256).Hash.ToLower()
           [IO.File]::WriteAllText("$PWD/publicado/Pulso-$v-win-x64.zip.sha256", "$h  Pulso-$v-win-x64.zip`n")  # LF: sha256sum -c
+      - name: Instalador de Windows
+        shell: pwsh
+        run: |
+          $v = $env:ETIQUETA.TrimStart('v')  # ya validada en el paso anterior
+          & instalador/compilar.ps1 -Version $v -Salida publicado
+          & instalador/probar.ps1 -Setup "publicado/Pulso-v$v-win-x64-setup.exe" -Version $v
+        env:
+          ETIQUETA: ${{ github.ref_name }}
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             publicado/*.zip
+            publicado/*.exe
             publicado/*.sha256
           generate_release_notes: true
 

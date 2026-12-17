@@ -15,3 +15,7 @@ arte/salida/
 bin/
 obj/
 .claude/settings.local.json
+
+# Instalador de Windows (instalador/compilar.ps1)
+instalador-salida/
+publicado/

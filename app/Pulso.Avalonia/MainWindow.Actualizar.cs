@@ -14,13 +14,49 @@ namespace Pulso.Av;
 /// (instalar.sh / instalar-mac.sh), que cierra Pulso, lo instala de forma recuperable y lo reabre.
 /// En Windows no: alli se distribuye la WPF.
 /// </summary>
-public sealed partial class MainWindow
+public sealed partial class MainWindow : IVersiones
 {
     readonly DispatcherTimer _buscarVersion = new() { Interval = TimeSpan.FromMinutes(1) };
     readonly MenuItem _actualizar = new() { IsVisible = false };
     readonly Separator _trasActualizar = new() { IsVisible = false };
     Novedad? _novedad;
     bool _actualizando;
+
+    // «Acerca de» (AcercaDe.cs).
+    Version IVersiones.Actual => VersionActual;
+    string IVersiones.Compilacion =>
+        typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion is { } iv && iv.IndexOf('+') is var i and >= 0
+            ? iv[(i + 1)..Math.Min(iv.Length, i + 8)] : "";
+    Novedad? IVersiones.Pendiente => _novedad;
+    bool IVersiones.Instalando => _actualizando;
+    bool IVersiones.PuedeActualizar => Paquete.Avalonia is not null;
+    Task IVersiones.Actualizar() => ActualizarApp();
+
+    async Task<(Novedad? Novedad, bool Ok)> IVersiones.Comprobar()
+    {
+        if (Paquete.Avalonia is not { } paquete) return (null, true);
+        var r = await Actualizacion.Comprobar(VersionActual, paquete);
+        if (r.Ok) { _config.UltimaBusqueda = DateTimeOffset.Now; _config.Guardar(); }
+        if (r.Novedad is { } n) Ofrecer(n);
+        return r;
+    }
+
+    AcercaDe? _acerca;
+
+    internal void AbrirAcerca()
+    {
+        if (_acerca is { IsVisible: true }) { _acerca.Activate(); return; }
+        _acerca = new AcercaDe(this, _sistema, _config.Personaje);
+        _acerca.Show();
+    }
+
+    void Ofrecer(Novedad n)
+    {
+        _novedad = n;
+        if (_actualizando) return;
+        _actualizar.Header = $"Actualizar a la {n.Version}";
+        _actualizar.IsVisible = _trasActualizar.IsVisible = true;
+    }
 
     static Version VersionActual =>
         Actualizacion.Leer(typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion)
@@ -45,9 +81,7 @@ public sealed partial class MainWindow
         _config.UltimaBusqueda = DateTimeOffset.Now;
         _config.Guardar();
         if (n is null) return;
-        _novedad = n;
-        _actualizar.Header = $"Actualizar a la {n.Version}";
-        _actualizar.IsVisible = _trasActualizar.IsVisible = true;
+        Ofrecer(n);
         if (ya) { await ActualizarApp(); return; }
         // Ya avisada, o en el horario sin avisos (avisara en la siguiente busqueda).
         if (_config.VersionAvisada == n.Version.ToString() || _config.EnSilencio(DateTime.Now)) return;
