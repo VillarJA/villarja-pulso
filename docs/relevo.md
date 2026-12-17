@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 15-dic-2026 (Claude Code, Opus 5.5) · versión **0.13.0** (publicada el 15-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 17-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.0** (publicada el 17-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 172 pruebas (xUnit v3) y 15 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 179 pruebas (xUnit v3) y 16 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -115,6 +115,28 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   dos interfaces; **no visto aún en pantalla**. El consumo en reposo no cambia (no hay animación
   nueva fuera de la lectura). 172 pruebas.
 
+## Hecho el 17-dic-2026: instalador de Windows y «Acerca de» (0.14.0, publicada)
+
+- **Instalador** `Pulso-v0.14.0-win-x64-setup.exe` (Inno Setup 7.1.1, `instalador/`): por usuario,
+  sin administrador, con .NET dentro (55 MB; 168 MB instalado). Revisa Claude Code, Codex y Node y
+  deja elegir línea de estado, arranque con Windows e icono. Decidido con Edwin («¿qué
+  recomiendas?», sin administrador): `docs/diseno/acerca-e-instalador.md`.
+- **Aviso de actualización**: desde la 0.14 prefiere el instalador (silencioso, `/TASKS=`); las
+  0.10–0.13 siguen actualizando con el zip (el de Edwin, 0.13, lo hará así).
+- **`Pulso.exe --cerrar`** (`Cierre.cs`): señal con nombre por carpeta; la usan instalador y
+  desinstalador. La CI lo destapó: matar por ruta con PowerShell no funcionaba y Pulso solo
+  escuchaba tras construir la ventana; ahora escucha desde `App.OnStartup`.
+- **«Acerca de Pulso…»** en WPF y Avalonia (versión, compilación, si hay otra, enlaces).
+- CI manual por sistema (`sistemas`: todos/windows/linux/macos). La de Windows compila el
+  instalador, instala, actualiza con Pulso abierto y desinstala limpio (`instalador/probar.ps1`).
+- Consumo con .NET dentro: igual que la normal dentro del ruido (3,0/4,2 % contra 2,7/6,0 %; 57 MB
+  contra 51–62 MB; equipo al 100 % por otras apps). El primer arranque tras instalar sube (Windows
+  revisa los archivos nuevos).
+- README revisado para publicar: descarga del instalador arriba, requisitos sin .NET, versión,
+  actualizar, desinstalar, SmartScreen.
+- **Sin ver aún**: las páginas del asistente de instalación en pantalla (solo se probó en silencio
+  en la CI).
+
 ## Pendiente
 
 Orden acordado con Edwin (14-dic-2026): 1 CI en los tres sistemas · 2 igualar Avalonia con la WPF
@@ -178,28 +200,25 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
   compila en los tres.
 
 
-### Lista al día (15-dic-2026, tarde)
+### Lista al día (17-dic-2026)
 
-1. **Decisión de Edwin sobre el PR #1** (leggin2020: detectar `claude.exe`/`codex.exe` fuera del PATH
-   y Antigravity). Propuesta: no fusionarlo tal cual (conflicto con `main`, un PowerShell oculto
-   de ~90 MB siempre corriendo que reinicia Pulso, arranque con Windows por un script) y llevar la
-   idea al núcleo en C#, con pruebas; cerrar el PR agradeciendo (el comentario va a nombre de
-   Edwin: pedir su visto bueno).
-2. **Notificaciones de GitHub**: no le llegan. Probables: van a la cuenta `VillarJA`
-   (ti@villarja.com) o no está siguiendo el repo. Para comprobarlo hace falta
-   `gh auth refresh -h github.com -s notifications`. Propuesto: `.github/CODEOWNERS`.
-3. Publicar la 0.12.0 (aviso de actualización en Linux y macOS) cuando Edwin diga.
-4. Probar a mano en un escritorio Linux (Codespaces) y que alguien con Mac pruebe la `.app`.
-5. Firma gratuita con SignPath (`docs/firma.md`): decide Edwin.
-6. `/seguridad` formal: modelo de amenazas y dictamen (`docs/estado.md`).
-7. Medir el consumo de la franja y repetir WPF contra Avalonia con el equipo en calma.
-8. Menú completo en el icono de la bandeja de Avalonia.
-9. Notificaciones de Windows que no salen en el equipo de Edwin (¿No molestar?).
-10. Android y Gemini (largo plazo).
+1. **Firma del instalador** (SignPath Foundation, gratis para código abierto; `docs/firma.md`): sin
+   ella SmartScreen avisa «Editor desconocido» al bajarlo. Es lo que más frena a quien lo instala.
+2. Ver el asistente de instalación en pantalla (Edwin) y probar Pulso con el instalador encima de
+   una instalación hecha con el zip.
+3. `/seguridad` formal (modelo de amenazas y dictamen): ahora hay instalador y desinstalador.
+4. Probar a mano en Linux (Codespaces) y en un Mac; un instalador sin comandos también allí
+   (.deb/AppImage, .dmg).
+5. Publicar en winget (`winget install VillarJA.Pulso`).
+6. Notificaciones de Windows que no salen en el equipo de Edwin (¿No molestar?).
+7. Muse Code con una cuenta real.
+8. CI de macOS: la prueba de actualización falla a veces por el límite de la API de GitHub sin token.
+9. Medir el consumo de la franja; menú completo de la bandeja en Avalonia.
+10. Android (largo plazo).
 
 ## Siguiente paso
 
-0.12.0 publicada (Release con 8 archivos, SHA-256 comprobados). 0.13.0 (Muse, «actualizando…») publicada también (8 archivos, SHA-256 comprobados). En su CI, macOS pasó pruebas y paquete; solo falló la prueba de actualización por el límite de la API de GitHub (403 sin token) y al repetirla no hubo máquina: si vuelve a pasar, dar token a esa consulta en la CI. Antigravity (Linux/macOS y `agy` reales) está sin probar con el programa instalado.
+Que Edwin pruebe el instalador de la 0.14.0 y decida la firma con SignPath.
 
 ## Historia corta
 
