@@ -36,11 +36,17 @@ if (-not $abierto) { throw 'El instalador no dejo Pulso abierto' }
 "Instalado y abierto: $ev"
 
 $uninst = Join-Path $dir 'unins000.exe'
-$p = Start-Process $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+$log = Join-Path $base 'desinstalar.log'
+$p = Start-Process $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$log`"" -PassThru
 if (-not $p.WaitForExit(120000)) { throw 'El desinstalador no termino en 2 min' }
 if ($p.ExitCode -ne 0) { throw "El desinstalador fallo (codigo $($p.ExitCode))" }
 foreach ($i in 1..20) { if (-not (Test-Path $exe)) { break }; Start-Sleep 1 }
-if (Test-Path $exe) { throw 'Desinstalado, pero Pulso.exe sigue ahi' }
+if (Test-Path $exe) {
+  'Pulso abierto: ' + [bool](Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
+  Get-Process Pulso -ErrorAction SilentlyContinue | ForEach-Object { 'Proceso: ' + $_.Path }
+  if (Test-Path $log) { Get-Content $log | Select-Object -Last 40 }
+  throw 'Desinstalado, pero Pulso.exe sigue ahi'
+}
 if (Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw 'Pulso sigue abierto tras desinstalar' }
 # El desinstalador se copia a la carpeta temporal y sigue alli: se espera a que acabe.
 foreach ($i in 1..20) { if (-not (Test-Path $clave)) { break }; Start-Sleep 1 }
