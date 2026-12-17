@@ -17,7 +17,8 @@ if (-not $Iscc) {
   Invoke-WebRequest $url -OutFile $exe -UseBasicParsing
   if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw 'El SHA-256 de Inno Setup no coincide: no se ejecuta' }
   $dir = Join-Path $tmp 'inno'
-  $p = Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/NOICONS', "/DIR=`"$dir`"" -Wait -PassThru
+  $p = Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/NOICONS', "/DIR=`"$dir`"" -PassThru
+  if (-not $p.WaitForExit(300000)) { throw 'Inno Setup no termino de instalarse en 5 min' }
   if ($p.ExitCode -ne 0) { throw "Inno Setup no se instalo (codigo $($p.ExitCode))" }
   $Iscc = Join-Path $dir 'ISCC.exe'
 }

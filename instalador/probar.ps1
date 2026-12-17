@@ -11,7 +11,9 @@ $env:PULSO_DATOS = Join-Path $base 'datos'; $env:PULSO_CONFIG = Join-Path $base 
 $v = [Diagnostics.FileVersionInfo]::GetVersionInfo($Setup).ProductVersion.Trim().Trim([char]0).Trim()
 if ($v -ne $Version) { throw "El instalador dice la version $v, no la $Version" }
 
-$p = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/TASKS=', "/DIR=`"$dir`"" -Wait -PassThru
+# WaitForExit y no -Wait: -Wait espera tambien a los hijos, y el instalador deja Pulso abierto.
+$p = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/TASKS=', "/DIR=`"$dir`"" -PassThru
+if (-not $p.WaitForExit(300000)) { throw 'El instalador no termino en 5 min' }
 if ($p.ExitCode -ne 0) { throw "El instalador fallo (codigo $($p.ExitCode))" }
 $exe = Join-Path $dir 'Pulso.exe'
 if (-not (Test-Path $exe)) { throw 'No se instalo Pulso.exe' }
@@ -31,11 +33,14 @@ if (-not $abierto) { throw 'El instalador no dejo Pulso abierto' }
 "Instalado y abierto: $ev"
 
 $uninst = Join-Path $dir 'unins000.exe'
-$p = Start-Process $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+$p = Start-Process $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+if (-not $p.WaitForExit(120000)) { throw 'El desinstalador no termino en 2 min' }
 if ($p.ExitCode -ne 0) { throw "El desinstalador fallo (codigo $($p.ExitCode))" }
 foreach ($i in 1..20) { if (-not (Test-Path $exe)) { break }; Start-Sleep 1 }
 if (Test-Path $exe) { throw 'Desinstalado, pero Pulso.exe sigue ahi' }
 if (Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw 'Pulso sigue abierto tras desinstalar' }
+# El desinstalador se copia a la carpeta temporal y sigue alli: se espera a que acabe.
+foreach ($i in 1..20) { if (-not (Test-Path $clave)) { break }; Start-Sleep 1 }
 if (Test-Path $clave) { throw 'Sigue en Aplicaciones instaladas' }
 'Desinstalado y limpio'
 Remove-Item $base -Recurse -Force -ErrorAction SilentlyContinue

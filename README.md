@@ -3,11 +3,11 @@
 > **Propietario:** Villar JA Data y Tecnología  
 > **Repositorio:** `github.com/VillarJA/villarja-pulso` (público, MIT) · **Rama de producción:** `main`
 
-Widget de escritorio para Windows con un muñeco animado que muestra en tiempo real el uso de los límites del plan de Claude Code y Codex. Código abierto.
+Widget de escritorio con un personaje que muestra cuánto queda de los límites del plan de Claude Code, Codex y otros servicios. Código abierto.
 
 | | |
 |---|---|
-| **Despliegue** | Local: `scripts/instalar.ps1` (o el zip de Releases) publica en `%LOCALAPPDATA%\Programs\VillarJA Pulso` (sin servidor ni nube) |
+| **Despliegue** | Local: instalador `Setup.exe` de Releases (o el zip con `scripts/instalar.ps1`) en `%LOCALAPPDATA%\Programs\VillarJA Pulso`, sin servidor ni nube |
 | **Secretos** | Ninguno. No lee credenciales: Claude por la línea de estado y una sonda de Claude Code, Codex por su propio `app-server` |
 | **Sensibilidad** | Baja: porcentajes de uso del plan, guardados solo en el equipo |
 
@@ -17,8 +17,11 @@ Widget de escritorio para Windows con un muñeco animado que muestra en tiempo r
 
 **Cuánto te queda de Claude Code y Codex, de un vistazo.** Un widget de escritorio con un personaje
 que se vacía con lo que te queda de la ventana de 5 h y de la semana de tu plan, te avisa antes de
-agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 % de un núcleo y
-~60 MB en reposo. No lee tus credenciales.
+agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. También Antigravity (Gemini) y
+Muse Code si los tienes. Consume ~1 % de un núcleo y ~60 MB en reposo. No lee tus credenciales.
+
+**[⬇ Descargar para Windows](../../releases/latest)** — el archivo `Pulso-vX.Y.Z-win-x64-setup.exe`:
+doble clic, sin permisos de administrador y sin instalar nada más.
 
 *A desktop widget with a character that shows how much of your Claude Code and Codex plan limits
 (5-hour and weekly windows) you have left. Windows today; Linux and macOS experimental. UI in Spanish.
@@ -28,7 +31,7 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 
 | Sistema | Estado |
 |---|---|
-| Windows 10/11 (x64) | ✅ Funciona |
+| Windows 10/11 (x64) | ✅ Funciona — instalador `Setup.exe` desde la 0.14 |
 | Linux x64 | 🧪 Experimental (interfaz Avalonia): paquete `.tar.gz` en Releases desde la 0.11; se prueba en la CI sin pantalla — [cómo](#linux-experimental) |
 | macOS 12+ (Apple Silicon e Intel) | 🧪 Experimental (interfaz Avalonia): `.app` en Releases desde la 0.11, sin firma de Apple; se prueba en la CI de macOS — [cómo](#macos-experimental) |
 
@@ -44,15 +47,18 @@ agotarlo y te dice a qué hora te quedarás sin margen a este ritmo. Consume ~1 
 
 ### Requisitos
 
-| Qué | Para qué | Cómo |
-|---|---|---|
-| Windows 10/11 x64 | — | — |
-| .NET 11 (solo con el zip o desde el código; **el instalador ya lo trae**) | Ejecutar o compilar | `winget install Microsoft.DotNet.DesktopRuntime.11` · `winget install Microsoft.DotNet.SDK.11` |
-| Node 20+ | Línea de estado de Claude Code (opcional: sin Node, la sonda sigue funcionando) | `winget install OpenJS.NodeJS` |
-| Claude Code con sesión de tu plan (Pro, Max o Team) | Datos de Claude | `npm install -g @anthropic-ai/claude-code` y `claude` → `/login` |
-| Codex con sesión | Datos de Codex | `npm install -g @openai/codex` y `codex` |
+Con el instalador, solo **Windows 10/11 x64** y al menos uno de estos servicios con sesión iniciada:
 
-Basta con uno de los dos servicios: el otro sale como «sin datos» y se puede apagar en Ajustes.
+| Servicio | Vale con | Para empezar |
+|---|---|---|
+| Claude Code (Pro, Max o Team) | La terminal **o** la app de escritorio de Claude | `claude` → `/login` |
+| Codex | La terminal **o** la app de Codex | `codex` e iniciar sesión |
+| Antigravity / Muse Code | Si están instalados, se leen solos | — |
+
+Opcional: **Node 20+** (`winget install OpenJS.NodeJS`) para la línea de estado de Claude Code en
+la terminal; sin Node, Claude se lee con la sonda igual. Un servicio que no uses sale como «sin
+datos» y se apaga en Ajustes. Con el zip o desde el código hace falta además .NET 11
+(`winget install Microsoft.DotNet.DesktopRuntime.11`; el SDK para compilar).
 
 ### Opción A — instalador (recomendada, desde la 0.14)
 
@@ -67,7 +73,7 @@ Aún no va firmado: si SmartScreen avisa «Windows protegió su PC», «Más inf
 todas formas». Para comprobarlo: `Get-FileHash .\Pulso-vX.Y.Z-win-x64-setup.exe -Algorithm SHA256`
 contra el `.sha256` publicado.
 
-### Opción A2 — zip (sin instalador)
+### Opción B — zip (sin instalador)
 
 1. Descarga `Pulso-vX.Y.Z-win-x64.zip` de [Releases](../../releases/latest) y descomprímelo.
 2. (Opcional) comprueba el zip con el `.sha256` publicado:
@@ -80,7 +86,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindo
 
 El zip no va firmado: si SmartScreen avisa, «Más información» → «Ejecutar de todas formas».
 
-### Opción B — desde el código
+### Opción C — desde el código
 
 ```powershell
 git clone https://github.com/VillarJA/villarja-pulso.git
@@ -88,7 +94,7 @@ cd villarja-pulso
 powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindows
 ```
 
-### Qué hace el instalador
+### Qué hace `instalar.ps1` (zip y código)
 
 - Pone la app en `%LOCALAPPDATA%\Programs\VillarJA Pulso` (sin permisos de administrador).
 - Pone la **línea de estado** de Claude Code en `~/.claude/settings.json` con copia previa
@@ -97,14 +103,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindo
 - Con `-IniciarConWindows`, arranca al iniciar sesión.
 - Arranca el widget.
 
-**Versión**: clic derecho → «Acerca de Pulso…» dice la versión instalada y si hay otra.
-**Actualizar**: desde la 0.10, Pulso mira una vez al día si hay versión nueva y te avisa; al
-aceptar (clic en el aviso o «Actualizar a la X» en el menú) la descarga, comprueba su SHA-256 y la
-instala él solo, sin tocar tus ajustes. También `Pulso.exe --actualizar`. Desde una versión anterior,
-el mismo comando de instalación con el zip nuevo. Detalle: [`docs/diseno/actualizar.md`](docs/diseno/actualizar.md).
-**Desinstalar**:
-`powershell -ExecutionPolicy Bypass -File .\scripts\desinstalar.ps1` (añade `-BorrarDatos` para
-quitar historial y ajustes). Quita la línea de estado solo si es la de Pulso.
+### Versión, actualizar y desinstalar
+
+- **Versión**: clic derecho → **«Acerca de Pulso…»**: la versión instalada y si hay otra.
+- **Actualizar**: Pulso mira una vez al día si hay versión nueva y te avisa; al aceptar (el aviso,
+  «Actualizar a la X» arriba del menú o «Actualizar ahora» en «Acerca de») la descarga, comprueba
+  su SHA-256 y la instala él solo, sin tocar tus ajustes. Desde la 0.14 lo hace con el instalador.
+  También `Pulso.exe --actualizar`. Detalle: [`docs/diseno/actualizar.md`](docs/diseno/actualizar.md).
+- **Desinstalar**: si usaste el instalador, Configuración → Aplicaciones → Villar JA Pulso. Con el
+  zip: `powershell -ExecutionPolicy Bypass -File .\scripts\desinstalar.ps1` (`-BorrarDatos` quita
+  también historial y ajustes). Los dos quitan la línea de estado solo si es la de Pulso.
 
 ### Linux (experimental)
 
@@ -158,8 +166,8 @@ sesión, en sus Ajustes. Desinstalar: `./Pulso/scripts/desinstalar-mac.sh [--bor
 1. El widget aparece abajo a la derecha. Arrástralo donde quieras; recuerda la posición.
 2. Codex se lee solo en unos segundos. Claude, con la **sonda** (al arrancar y luego cuando lo usas)
    o con la línea de estado si usas Claude Code en una terminal.
-3. Si Claude sale «sin datos»: comprueba que Claude Code de terminal tiene sesión (`claude` →
-   `/login`) y corre `scripts\estado.ps1`.
+3. Si Claude sale «sin datos»: comprueba que Claude Code (terminal o app de escritorio) tiene
+   sesión con la cuenta de tu plan (`claude` → `/login`).
 
 ## Uso diario
 
@@ -168,13 +176,15 @@ sesión, en sus Ajustes. Desinstalar: `./Pulso/scripts/desinstalar-mac.sh [--bor
   queda por debajo, vas rápido), la barra fina de la semana y cuándo se renueva.
 - **El personaje** se vacía con lo que queda, cambia de ánimo (fresco, concentrado, cansado,
   agotado, dormido) y **solo se mueve mientras ese servicio está gastando**.
-- **Con dos servicios no se reparte 50/50**: cada uno su personaje y su ventana. En «Solo el
-  muñeco» manda el más apretado.
+- **Con varios servicios no se reparte**: cada uno su personaje y su ventana, también en «Solo el
+  muñeco» (un personaje por servicio con su punto de estado).
 - **Avisos** de Windows: al bajar del umbral, al agotarse, al volver y si a este ritmo se agotará
   antes de renovarse. Una vez por cruce.
 - **Ratón**: arrastrar mueve; **doble clic** alterna con «Solo el muñeco»; **clic derecho** abre el
-  menú (vista, cómo medir, personaje, proveedores, sonda, Ajustes…, Historial…, actualizar, siempre
-  visible, iniciar con Windows, ocultar, salir). El icono de la bandeja abre lo mismo.
+  menú (vista, cómo medir, personaje, proveedores, sonda, Ajustes…, Historial…, Acerca de…,
+  posición, iniciar con Windows, actualizar ahora, ocultar, salir). El icono de la bandeja abre lo mismo.
+- **Actualizar ahora** vuelve a leer los datos: los personajes respiran mientras tanto y el estado
+  dice «actualizando…».
 - **No tapa tu trabajo**: de serie vive **detrás de las ventanas** (se ve en el escritorio y en los
   huecos). Se asoma delante con `Ctrl+Alt+P`, el icono de la bandeja o cuando salta un aviso, y
   vuelve atrás al usar otra ventana. Si lo prefieres encima de todo: clic derecho → Posición.
@@ -189,7 +199,7 @@ Clic derecho → **Ajustes…** Todo se aplica al momento.
 | Vista | Dúo, Lista, Tira, Compacta, Solo el muñeco | Dúo |
 | Cómo medir | Lo que queda (100 → 0), lo usado (0 → 100), como cada servicio (Claude usado, Codex queda) | Lo que queda |
 | Personajes | Uno de serie y uno propio por servicio (14, ver abajo) | Gota |
-| Proveedores | Encender, apagar, ordenar (↑ ↓), añadir por archivo | Claude Code y Codex |
+| Proveedores | Encender, apagar, ordenar (↑ ↓), añadir por archivo | Claude Code y Codex (y Antigravity y Muse Code si están) |
 | Avisos | Notificaciones; umbral 20/30/40 % (también donde la barra pasa a rojo); proyección de agotamiento | Sí · 30 % · Sí |
 | Sonda de Claude | Encendida; como mucho una cada 5/10/15/30 min | Sí · 5 min |
 | Comodidad | Tamaño 80/100/125/150 %; ocultar en pantalla completa; atajo Ctrl+Alt+P | 100 % · Sí · Sí |
@@ -237,8 +247,11 @@ de Team).
 - Red: solo descarga las hojas de las mascotas de Codex si eliges una (HTTPS, sitio de Codex) y,
   una vez al día, pregunta a GitHub por la última versión (se apaga en Ajustes → «Buscar
   actualizaciones»; GitHub ve tu IP y la hora, nada más).
-- Lanza `claude -p` (la sonda: sin herramientas, sin MCP, sin tus hooks, sin guardar sesión) y
-  `codex app-server`, en una carpeta privada.
+- Lanza `claude -p` (la sonda: sin herramientas, sin MCP, sin tus hooks, sin guardar sesión),
+  `codex app-server` y, si están, `agy usage` y `muse usage`, en una carpeta privada y sin
+  intérprete de órdenes.
+- El instalador no pide administrador ni toca nada fuera de tu usuario; aún no va firmado
+  (SmartScreen avisa la primera vez).
 - Auditoría: [`docs/seguridad/auditoria.md`](docs/seguridad/auditoria.md). Para reportar una
   vulnerabilidad: [`SECURITY.md`](SECURITY.md).
 
@@ -263,6 +276,8 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 |---|---|---|
 | Claude «sin datos» o «La sonda no trajo límites» | Claude Code de terminal sin sesión de la cuenta de tu plan, o esa suscripción no responde | `claude` → `/login` con la cuenta de tu plan; `scripts\estado.ps1` |
 | `claude` no se reconoce tras actualizarse | npm 11 bloquea el `postinstall` que baja el ejecutable | `npm.cmd install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest` (y `npm.cmd config set allow-scripts=@anthropic-ai/claude-code --location=user` para que no se repita) |
+| «Windows protegió su PC» al abrir el instalador | El instalador aún no va firmado | «Más información» → «Ejecutar de todas formas» (comprueba antes el `.sha256` si quieres) |
+| ¿Qué versión tengo? | — | Clic derecho → «Acerca de Pulso…» |
 | «Codex no responde» | Codex sin sesión o fuera del PATH | `codex` → iniciar sesión; el widget usa el último dato del registro mientras tanto |
 | El widget se cierra al cerrar la terminal | Arrancado con `Start-Process` | Arrancar con `scripts\instalar.ps1` (usa el Explorador) |
 | Ctrl+Alt+P no hace nada | Otra app usa ese atajo | Se anota en `%LOCALAPPDATA%\VillarJA\Pulso\pulso.log`; apagarlo en Ajustes |
@@ -276,7 +291,9 @@ gasta, ~6 %. Estrés de 348 cambios de vista: sin fugas.
 | `nucleo/Pulso.Nucleo` | Proveedores, análisis, historial, proyección, configuración (`net11.0`, sin WPF, multiplataforma) |
 | `app/Pulso` | Widget WPF (`net11.0-windows`): vistas, `Muneco`, `Medidor`, personajes, Ajustes, Historial |
 | `app/Pulso.Avalonia` | La misma interfaz en Avalonia (`net11.0`), **experimental**, para Linux y macOS ([plan](docs/multiplataforma.md)) |
-| `tests/Pulso.Pruebas` | 172 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `tests/Pulso.Pruebas` | 177 pruebas (xUnit v3): `dotnet test --project tests/Pulso.Pruebas` |
+| `tests/Pulso.Interfaz.Pruebas` | 16 pruebas de la interfaz Avalonia sin pantalla, con capturas |
+| `instalador` | `pulso.iss` (Inno Setup 7), `compilar.ps1` y `probar.ps1` |
 | `arte/blender` | `sprites.py`: `blender -b -P arte/blender/sprites.py -- app/Pulso/Assets/personajes 384 [gota\|vela\|reloj\|pulso\|bit]` |
 | `scripts` | Instalar, desinstalar, línea de estado, estado, consumo, mediciones, estrés |
 | `docs` | Diseño, proveedores, personajes, seguridad, multiplataforma, relevo |
@@ -287,14 +304,16 @@ dotnet test --project tests/Pulso.Pruebas
 ```
 
 - Reglas para agentes (Claude Code, Codex): `AGENTS.md`. Diseño: `DESIGN.md`. Cambios: `CHANGELOG.md`.
-- **CI**: pruebas en Linux en cada PR; en Linux, Windows y macOS a mano (Actions → *ci* → *Run
-  workflow*). Al subir una etiqueta `vX.Y.Z`, `publicar.yml` compila y adjunta el zip a la Release.
+- **CI**: pruebas en Linux en cada PR; a mano (Actions → *ci* → *Run workflow*) en el sistema que
+  elijas o en los tres; en Windows compila el instalador, lo instala en silencio y lo desinstala.
+  Al subir una etiqueta `vX.Y.Z`, `publicar.yml` adjunta a la Release el instalador, el zip y los
+  paquetes de Linux y macOS, cada uno con su `.sha256`.
 - **Revisar el diseño sin capturar el escritorio** (no arranca proveedores ni toca la configuración):
 
 ```powershell
 Pulso.exe --captura salida.png [--vista duo|lista|tira|compacta|minima] [--medida queda|usado|servicio]
           [--personaje gota|vela|reloj|pulso|bit|clawd|codex-dewey…] [--tamano 80|100|125|150] [--uso 85]
-          [--menu] [--ventana ajustes|historial]
+          [--menu] [--ventana ajustes|historial|acerca]
 ```
 
 - Medir: `scripts\medir-todo.ps1` (por modo), `scripts\estres-memoria.ps1` (fugas de la interfaz),
@@ -306,7 +325,8 @@ Pulso.exe --captura salida.png [--vista duo|lista|tira|compacta|minima] [--medid
 Issues y pull requests bienvenidos. Antes de un PR: `dotnet test` en verde, y si tocas la interfaz,
 capturas con `--captura` y el consumo medido (meta: reposo ≤ 1 % de un núcleo; **nada se anima en
 reposo**). Las reglas del proyecto están en [`AGENTS.md`](AGENTS.md). La ayuda más útil ahora:
-el paso a Avalonia para Linux y macOS ([`docs/multiplataforma.md`](docs/multiplataforma.md)).
+probar Pulso en Linux y macOS de verdad ([`docs/multiplataforma.md`](docs/multiplataforma.md)) y
+sitios de instalación de Claude, Codex, Antigravity o Muse que Pulso no encuentre.
 
 ## Licencia
 
@@ -317,19 +337,21 @@ mascotas, de OpenAI: no están cubiertos por la licencia y Pulso no está afilia
 ## English
 
 **Pulso** shows how much of your **Claude Code** and **Codex** plan limits you have left (5-hour and
-weekly windows), with a character that drains as you use them, a pace marker, a projection of when
-you'll run out, and notifications. ~1 % of one CPU core and ~60 MB idle. It never reads your
-credentials: Claude usage comes from Claude Code's status line and a tiny `claude -p` probe;
-Codex usage from `codex app-server`. **Windows; Linux and macOS experimental** (`.tar.gz` + `scripts/instalar.sh` / `instalar-mac.sh`; the macOS app is not Apple-signed). The UI is in
-Spanish.
+weekly windows), plus Antigravity (Gemini) and Muse Code if installed, with a character that drains
+as you use them, a pace marker, a projection of when you'll run out, and notifications. ~1 % of one
+CPU core and ~60 MB idle. It never reads your credentials: Claude usage comes from Claude Code's
+status line and a tiny `claude -p` probe; Codex usage from `codex app-server`. **Windows; Linux and
+macOS experimental** (`.tar.gz` + `scripts/instalar.sh` / `instalar-mac.sh`; the macOS app is not
+Apple-signed). The UI is in Spanish.
 
-1. Install the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download), Node (optional),
-   and sign in to Claude Code and/or Codex.
-2. Download the zip from [Releases](../../releases/latest), unzip it, and run
-   `powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -IniciarConWindows`.
-3. Right-click the character for settings. Uninstall with `scripts\desinstalar.ps1`.
-4. From 0.10 on, Pulso checks GitHub once a day for a new version and, if you accept, downloads it,
-   verifies its SHA-256 and installs it (`Pulso.exe --actualizar` does the same).
+1. Sign in to Claude Code and/or Codex (terminal or desktop app).
+2. Download `Pulso-vX.Y.Z-win-x64-setup.exe` from [Releases](../../releases/latest) and run it: no
+   admin rights, .NET included. It is not code-signed yet, so SmartScreen may warn: *More info →
+   Run anyway*.
+3. Right-click the character for settings; *Acerca de Pulso…* shows your version. Uninstall from
+   Settings → Apps.
+4. Pulso checks GitHub once a day for a new version and, if you accept, downloads it, verifies its
+   SHA-256 and installs it.
 
 Security reports: [`SECURITY.md`](SECURITY.md). License: MIT (third-party marks excluded, see
 [`NOTICE.md`](NOTICE.md)).
