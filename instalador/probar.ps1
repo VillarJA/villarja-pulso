@@ -34,6 +34,7 @@ $abierto = $null
 foreach ($i in 1..20) { $abierto = Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }; if ($abierto) { break }; Start-Sleep 1 }
 if (-not $abierto) { throw 'El instalador no dejo Pulso abierto' }
 "Instalado y abierto: $ev"
+Start-Sleep 5  # que termine de arrancar, como cuando alguien actualiza o desinstala
 
 # Actualizar: el mismo instalador con Pulso abierto (lo que hace el aviso de actualizacion) lo
 # cierra con --cerrar y lo vuelve a abrir.
@@ -46,6 +47,7 @@ foreach ($i in 1..20) { $abierto = Get-Process Pulso -ErrorAction SilentlyContin
 if (-not $abierto) { throw 'Al actualizar no se reabrio Pulso' }
 if (Get-Process -Id $antes -ErrorAction SilentlyContinue) { throw 'Al actualizar quedo abierto el Pulso anterior' }
 'Actualizado encima: cerro el anterior y abrio el nuevo'
+Start-Sleep 5
 
 $uninst = Join-Path $dir 'unins000.exe'
 $log = Join-Path $base 'desinstalar.log'

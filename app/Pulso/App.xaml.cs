@@ -8,6 +8,7 @@ namespace Pulso;
 public partial class App : Application
 {
     Mutex? _unico;
+    IDisposable? _oyenteCierre;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -28,6 +29,13 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        // «Pulso.exe --cerrar» desde esta misma carpeta (desinstalador e instalador) lo cierra. Desde
+        // el primer momento: si llega mientras se construye la ventana, se cierra al terminarla.
+        if (Array.IndexOf(e.Args, "--captura") < 0)
+            _oyenteCierre = Cierre.Escuchar(() => Dispatcher.BeginInvoke(() =>
+            {
+                if (MainWindow is Pulso.MainWindow w) w.Cerrar(); else Shutdown();
+            }, System.Windows.Threading.DispatcherPriority.ApplicationIdle));
         DispatcherUnhandledException += (_, a) => { Registro.Escribir("ui", a.Exception); a.Handled = true; };
         AppDomain.CurrentDomain.UnhandledException += (_, a) => { if (a.ExceptionObject is Exception x) Registro.Escribir("app", x); };
         base.OnStartup(e);
@@ -36,6 +44,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _oyenteCierre?.Dispose();
         _unico?.Dispose();
         base.OnExit(e);
     }
