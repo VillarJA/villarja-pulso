@@ -56,7 +56,7 @@ foreach ($i in 1..20) { if (-not (Test-Path $exe)) { break }; Start-Sleep 1 }
 if (Test-Path $exe) {
   'Pulso abierto: ' + [bool](Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
   Get-Process Pulso -ErrorAction SilentlyContinue | ForEach-Object { 'Proceso: ' + $_.Path }
-  if (Test-Path $log) { Get-Content $log | Select-Object -Last 40 }
+  if (Test-Path $log) { Get-Content $log | Where-Object { $_ -notmatch 'Deleting file|Failed to delete the file' } | Select-Object -First 40 }
   throw 'Desinstalado, pero Pulso.exe sigue ahi'
 }
 if (Get-Process Pulso -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw 'Pulso sigue abierto tras desinstalar' }

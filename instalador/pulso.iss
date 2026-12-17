@@ -158,10 +158,13 @@ var
   Codigo: Integer;
 begin
   Exe := ExpandConstant('{app}\Pulso.exe');
-  if not FileExists(Exe) then Exit;
-  if not GetPackedVersion(Exe, Version) then Exit;
-  if ComparePackedVersion(Version, PackVersionComponents(0, 14, 0, 0)) < 0 then Exit;
-  Exec(Exe, '--cerrar', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
+  if not FileExists(Exe) then begin Log('CerrarPulso: no esta ' + Exe); Exit; end;
+  if not GetPackedVersion(Exe, Version) then begin Log('CerrarPulso: sin version'); Exit; end;
+  if ComparePackedVersion(Version, PackVersionComponents(0, 14, 0, 0)) < 0 then begin Log('CerrarPulso: version anterior a 0.14'); Exit; end;
+  if Exec(Exe, '--cerrar', '', SW_HIDE, ewWaitUntilTerminated, Codigo) then
+    Log('CerrarPulso: --cerrar termino con ' + IntToStr(Codigo))
+  else
+    Log('CerrarPulso: no se pudo ejecutar (' + IntToStr(Codigo) + ')');
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
