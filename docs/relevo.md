@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 21-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.1** (sin publicar; la última publicada es la 0.14.0) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 21-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.1** (publicada el 21-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -137,7 +137,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 - **Sin ver aún**: las páginas del asistente de instalación en pantalla (solo se probó en silencio
   en la CI).
 
-## Hecho el 21-dic-2026: issue #2 (0.14.1, sin publicar)
+## Hecho el 21-dic-2026: issue #2 (0.14.1, publicada)
 
 - **Issue #2 de Alex Oller**: dos Antigravity en el widget y en Ajustes. Causa: el `vigilar.ps1`
   de su PR #1 dejó `proveedores\antigravity.json`, y desde la 0.12 también está el proveedor
@@ -146,6 +146,8 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   «Por archivo.» de Antigravity y Muse: `PorComando.Fuente`. Capturas revisadas (Ajustes y Lista con
   un `codex.json` sobrante). Sin medir consumo: no cambia nada que se dibuje en reposo.
 - Respuesta en el issue con la causa y que puede borrar el `antigravity.json` sobrante.
+- Release [v0.14.1](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.14.1) con instalador, zip,
+  Linux y macOS (`publicar.yml` en verde). Las instaladas se actualizan solas con el aviso diario.
 
 ## Pendiente
 
@@ -228,7 +230,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Publicar la 0.14.1 (etiqueta `v0.14.1`) cuando Edwin lo diga; que pruebe el instalador y decida la firma con SignPath.
+Que Edwin pruebe el instalador (ya 0.14.1) y decida la firma con SignPath.
 
 ## Historia corta
 
