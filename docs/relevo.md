@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 21-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.2** (sin publicar; la última publicada es la 0.14.1) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 21-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.2** (publicada el 21-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -149,7 +149,7 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 - Release [v0.14.1](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.14.1) con instalador, zip,
   Linux y macOS (`publicar.yml` en verde). Las instaladas se actualizan solas con el aviso diario.
 
-## Hecho el 21-dic-2026: Codex sin detectar (0.14.2)
+## Hecho el 21-dic-2026: Codex sin detectar (0.14.2, publicada)
 
 - Aviso de Alex Oller (fuera de GitHub): Codex no se detecta. Dos causas, las dos corregidas:
   1. **App de Codex MSIX**: `codex.exe` va en `C:\Program Files\WindowsApps\OpenAI.Codex_*\app\resources`
@@ -165,6 +165,11 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
   cambia a `Pulso.exe` un arranque con `vigilar.ps1`. `probar.ps1` siembra los dos casos y lo comprueba
   (restaura el `Run` del equipo al final). Compilado en local (Inno 7.1.1); la prueba de punta a
   punta, en la CI de Windows.
+- CI de Windows en verde con los dos casos; Release
+  [v0.14.2](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.14.2) publicada y aviso a Alex en
+  el issue #2 (le pedimos la línea `[codex]` de `pulso.log` si sigue sin leer).
+- Visto de paso: el Pulso instalado de Edwin (0.11.1) dice hoy «Codex no responde: último dato de su
+  registro»; se actualiza con el aviso diario. Mirar si sigue tras actualizar.
 
 ## Pendiente
 
@@ -247,7 +252,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Publicar la 0.14.2 tras la CI de Windows en verde y avisar a Alex; que Edwin pruebe el instalador y decida la firma con SignPath.
+Esperar respuesta de Alex con la 0.14.2; que Edwin actualice su Pulso (0.11.1), pruebe el instalador y decida la firma con SignPath.
 
 ## Historia corta
 
