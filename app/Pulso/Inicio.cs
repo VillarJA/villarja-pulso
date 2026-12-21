@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Win32;
+using Pulso.Nucleo;
 
 namespace Pulso;
 
@@ -22,5 +23,18 @@ static class Inicio
             if (value) k.SetValue(Nombre, $"\"{Environment.ProcessPath}\"");
             else k.DeleteValue(Nombre, throwOnMissingValue: false);
         }
+    }
+
+    /// <summary>Si el arranque con Windows aun lanza vigilar.ps1 (rama del PR #1), lanza Pulso.exe.</summary>
+    public static void QuitarVigilar()
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(Run, writable: true);
+            if (RestosVigilar.ArranqueCorregido(k?.GetValue(Nombre) as string, Environment.ProcessPath ?? "") is not { } nuevo) return;
+            k!.SetValue(Nombre, nuevo);
+            Registro.Escribir("inicio", "Iniciar con Windows lanzaba vigilar.ps1: ahora lanza Pulso.exe");
+        }
+        catch (Exception e) { Registro.Escribir("inicio", e); }
     }
 }

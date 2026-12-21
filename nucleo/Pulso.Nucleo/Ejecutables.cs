@@ -1,14 +1,40 @@
 namespace Pulso.Nucleo;
 
 /// <summary>Lo que hace falta del sistema para buscar programas (aparte, para poder probarlo).</summary>
-public sealed record Entorno(string Casa, string? LocalAppData, string? AppData, string? Path, bool Windows, bool Mac)
+/// <param name="Paquetes">Carpetas de las apps MSIX instaladas que interesan (OpenAI.Codex_…), sacadas
+/// del registro: C:\Program Files\WindowsApps no se deja listar, pero sus archivos se pueden lanzar.</param>
+public sealed record Entorno(string Casa, string? LocalAppData, string? AppData, string? Path, bool Windows, bool Mac,
+    IReadOnlyList<string>? Paquetes = null)
 {
     public static Entorno Actual => new(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         Environment.GetEnvironmentVariable("LOCALAPPDATA"),
         Environment.GetEnvironmentVariable("APPDATA"),
         Environment.GetEnvironmentVariable("PATH"),
-        OperatingSystem.IsWindows(), OperatingSystem.IsMacOS());
+        OperatingSystem.IsWindows(), OperatingSystem.IsMacOS(),
+        OperatingSystem.IsWindows() ? PaquetesMsix("OpenAI.Codex_") : null);
+
+    const string Repositorio = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
+
+    /// <summary>PackageRootFolder de los paquetes del usuario cuyo nombre empieza por el prefijo.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    static List<string> PaquetesMsix(string prefijo)
+    {
+        List<string> raices = [];
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Repositorio);
+            if (k is null) return raices;
+            foreach (var nombre in k.GetSubKeyNames())
+            {
+                if (!nombre.StartsWith(prefijo, StringComparison.OrdinalIgnoreCase)) continue;
+                using var p = k.OpenSubKey(nombre);
+                if (p?.GetValue("PackageRootFolder") is string r && r.Length > 0) raices.Add(r);
+            }
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or IOException or UnauthorizedAccessException) { }
+        return raices;
+    }
 }
 
 /// <summary>
@@ -79,7 +105,11 @@ public static class Ejecutables
                     break;
                 case "codex":
                     yield return $@"{roaming}\npm\codex.cmd";
-                    // App de escritorio de Codex.
+                    // App de escritorio de Codex en MSIX (la de ahora): su codex.exe va dentro del paquete y
+                    // no deja copia en %LOCALAPPDATA% (21-dic-2026). La version mas alta primero.
+                    foreach (var r in (e.Paquetes ?? []).OrderByDescending(VersionDelPaquete))
+                        yield return $@"{r}\app\resources\codex.exe";
+                    // App de escritorio de Codex anterior (instalador clasico).
                     yield return $@"{local}\OpenAI\Codex\bin\codex.exe";
                     yield return $@"{local}\OpenAI\Codex\bin\*\codex.exe";
                     yield return $@"{local}\Programs\OpenAI\Codex\bin\codex.exe";
@@ -117,6 +147,13 @@ public static class Ejecutables
                 yield return $"{casa}/.gemini/bin/agy";
                 break;
         }
+    }
+
+    /// <summary>«…\OpenAI.Codex_26.1215.5372.0_x64__2p2nqsd0c76g0» → 26.1215.5372.0 (0.0 si no se entiende).</summary>
+    static Version VersionDelPaquete(string raiz)
+    {
+        var partes = raiz.TrimEnd('\\', '/').Split('\\', '/')[^1].Split('_');
+        return partes.Length > 1 && Version.TryParse(partes[1], out var v) ? v : new Version(0, 0);
     }
 
     /// <summary>El archivo mas reciente que casa con el patron (comodines solo en carpetas y nombres).</summary>

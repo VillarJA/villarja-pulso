@@ -48,6 +48,22 @@ public sealed class EjecutablesPruebas : IDisposable
     }
 
     [Fact]
+    public void CodexDeLaAppMsixLaVersionMasAlta()
+    {
+        // La app de Codex de ahora es MSIX: codex.exe va dentro del paquete (C:\Program Files\WindowsApps,
+        // que no se deja listar; la ruta sale del registro). Una copia vieja en %LOCALAPPDATA% de la
+        // instalacion anterior no debe ganarle (Alex Oller, 21-dic-2026).
+        if (!W) return;
+        Crear("AppData/Local/OpenAI/Codex/bin/f71a721e/codex.exe");
+        var vieja = Path.Combine(_casa, "WindowsApps", "OpenAI.Codex_26.999.1.0_x64__2p2nqsd0c76g0");
+        var nueva = Path.Combine(_casa, "WindowsApps", "OpenAI.Codex_26.1215.5372.0_x64__2p2nqsd0c76g0");
+        Crear(@"WindowsApps/OpenAI.Codex_26.999.1.0_x64__2p2nqsd0c76g0/app/resources/codex.exe");
+        var esperado = Crear(@"WindowsApps/OpenAI.Codex_26.1215.5372.0_x64__2p2nqsd0c76g0/app/resources/codex.exe");
+        var e = Entorno() with { Paquetes = [vieja, nueva, Path.Combine(_casa, "WindowsApps", "OpenAI.Codex_27.1.0.0_x64__sin_archivo")] };
+        Assert.Equal(esperado, Ejecutables.Resolver("codex", e));
+    }
+
+    [Fact]
     public void ElDelPathGana()
     {
         Crear(W ? "AppData/Local/Claude-Data/claude_abc/claude-code/2.1.345/bbb/claude.exe" : ".local/bin/claude");

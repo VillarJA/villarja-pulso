@@ -111,18 +111,43 @@ begin
   Result := RutaNode('') <> '';
 end;
 
+// Hay alguna carpeta que case con el patron (comodines en el ultimo tramo).
+function HayCarpeta(Patron: String): Boolean;
+var
+  F: TFindRec;
+begin
+  Result := False;
+  if FindFirst(ExpandConstant(Patron), F) then
+  try
+    repeat
+      if F.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then begin Result := True; Exit; end;
+    until not FindNext(F);
+  finally
+    FindClose(F);
+  end;
+end;
+
+// Los mismos sitios que busca Pulso (Ejecutables.cs), apps MSIX incluidas: la app de Codex de ahora
+// no deja nada en %LOCALAPPDATA%\OpenAI y se daba por no instalada (Alex Oller, 21-dic-2026).
 function HayClaude: Boolean;
 begin
   Result := (EnPath('claude.exe') <> '') or (EnPath('claude.cmd') <> '')
     or FileExists(ExpandConstant('{%USERPROFILE}\.local\bin\claude.exe'))
+    or FileExists(ExpandConstant('{userappdata}\npm\claude.cmd'))
     or DirExists(ExpandConstant('{localappdata}\Claude-Data'))
-    or DirExists(ExpandConstant('{localappdata}\AnthropicClaude'));
+    or DirExists(ExpandConstant('{localappdata}\AnthropicClaude'))
+    or DirExists(ExpandConstant('{userappdata}\Claude\claude-code'))
+    or HayCarpeta('{localappdata}\Packages\Claude_*');
 end;
 
 function HayCodex: Boolean;
 begin
   Result := (EnPath('codex.exe') <> '') or (EnPath('codex.cmd') <> '')
-    or DirExists(ExpandConstant('{localappdata}\OpenAI\Codex'));
+    or FileExists(ExpandConstant('{userappdata}\npm\codex.cmd'))
+    or DirExists(ExpandConstant('{localappdata}\OpenAI\Codex'))
+    or DirExists(ExpandConstant('{localappdata}\Programs\OpenAI\Codex'))
+    or HayCarpeta('{localappdata}\Packages\OpenAI.Codex_*')
+    or DirExists(ExpandConstant('{%USERPROFILE}\.codex\sessions'));
 end;
 
 function Linea(Encontrado: Boolean; Nombre, Si, No: String): String;
@@ -165,6 +190,26 @@ begin
     Log('CerrarPulso: --cerrar termino con ' + IntToStr(Codigo))
   else
     Log('CerrarPulso: no se pudo ejecutar (' + IntToStr(Codigo) + ')');
+end;
+
+// La rama del PR #1 ponia «Iniciar con Windows» con vigilar.ps1, que apagaba Codex si no lo
+// encontraba. Si la tarea «inicio» no se marca, [Registry] no lo pisa: aqui se pasa a Pulso.exe.
+procedure QuitarVigilarDelInicio;
+var
+  Valor: String;
+begin
+  if RegQueryStringValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'VillarJA Pulso', Valor)
+    and (Pos('vigilar.ps1', Lowercase(Valor)) > 0) then
+  begin
+    RegWriteStringValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'VillarJA Pulso',
+      '"' + ExpandConstant('{app}\Pulso.exe') + '"');
+    Log('QuitarVigilarDelInicio: el arranque lanzaba vigilar.ps1, ahora Pulso.exe');
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then QuitarVigilarDelInicio;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

@@ -36,6 +36,7 @@ public partial class App : Application
             {
                 if (MainWindow is Pulso.MainWindow w) w.Cerrar(); else Shutdown();
             }, System.Windows.Threading.DispatcherPriority.ApplicationIdle));
+        if (Array.IndexOf(e.Args, "--captura") < 0 && !Rutas.Aislada) Inicio.QuitarVigilar();
         DispatcherUnhandledException += (_, a) => { Registro.Escribir("ui", a.Exception); a.Handled = true; };
         AppDomain.CurrentDomain.UnhandledException += (_, a) => { if (a.ExceptionObject is Exception x) Registro.Escribir("app", x); };
         base.OnStartup(e);

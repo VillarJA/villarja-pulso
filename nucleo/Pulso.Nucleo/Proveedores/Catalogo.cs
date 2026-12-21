@@ -38,6 +38,10 @@ public sealed class Catalogo : IDisposable
     public void Iniciar(bool arrancar = true)
     {
         _arrancar = arrancar;
+        // Antes de anadir nada: lo que vigilar.ps1 apago por su cuenta vuelve a estar encendido.
+        if (arrancar)
+            foreach (var id in RestosVigilar.EncenderLoApagadoPorVigilar(_config))
+                Registro.Escribir("catalogo", $"{id}: encendido de nuevo (lo habia apagado vigilar.ps1)");
         var claude = new Claude(() => _config.Sonda);
         claude.Sondeo += (usd, ok) => _historial.RegistrarSonda(usd, ok);
         Agregar(claude);

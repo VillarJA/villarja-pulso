@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 21-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.1** (publicada el 21-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 21-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.2** (sin publicar; la última publicada es la 0.14.1) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 180 pruebas (xUnit v3) y 16 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 187 pruebas (xUnit v3) y 16 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -149,6 +149,23 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 - Release [v0.14.1](https://github.com/VillarJA/villarja-pulso/releases/tag/v0.14.1) con instalador, zip,
   Linux y macOS (`publicar.yml` en verde). Las instaladas se actualizan solas con el aviso diario.
 
+## Hecho el 21-dic-2026: Codex sin detectar (0.14.2)
+
+- Aviso de Alex Oller (fuera de GitHub): Codex no se detecta. Dos causas, las dos corregidas:
+  1. **App de Codex MSIX**: `codex.exe` va en `C:\Program Files\WindowsApps\OpenAI.Codex_*\app\resources`
+     (no se deja listar) y una instalación nueva no deja copia en `%LOCALAPPDATA%\OpenAI\Codex\bin`
+     (la de este equipo es del 7-nov, de la instalación anterior). `Entorno.Paquetes` lee
+     `PackageRootFolder` del registro; comprobado aquí: sin PATH ni npm encuentra la MSIX y su
+     `app-server` responde a `account/rateLimits/read`.
+  2. **`vigilar.ps1` de la rama del PR #1** apagaba Codex en `Apagados` y solo él lo encendía.
+     `RestosVigilar`: al arrancar enciende sus `Automaticos` de `detectados.json` y lo retira; la WPF
+     cambia a `Pulso.exe` un `Run` que lance `vigilar.ps1`.
+- **Instalador** (pedido de Edwin: que no tenga los mismos errores): `HayCodex`/`HayClaude` miran las
+  apps MSIX (`Packages\OpenAI.Codex_*`, `Packages\Claude_*`), npm y `~/.codex/sessions`; al terminar
+  cambia a `Pulso.exe` un arranque con `vigilar.ps1`. `probar.ps1` siembra los dos casos y lo comprueba
+  (restaura el `Run` del equipo al final). Compilado en local (Inno 7.1.1); la prueba de punta a
+  punta, en la CI de Windows.
+
 ## Pendiente
 
 Orden acordado con Edwin (14-dic-2026): 1 CI en los tres sistemas · 2 igualar Avalonia con la WPF
@@ -230,7 +247,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Que Edwin pruebe el instalador (ya 0.14.1) y decida la firma con SignPath.
+Publicar la 0.14.2 tras la CI de Windows en verde y avisar a Alex; que Edwin pruebe el instalador y decida la firma con SignPath.
 
 ## Historia corta
 

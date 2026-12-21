@@ -2,6 +2,23 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.14.2 — 21-dic
+
+- **Codex se detecta con la app MSIX** (aviso de **Alex Oller**, gracias): la app de escritorio de
+  Codex de ahora es un paquete MSIX y su `codex.exe` va dentro de `C:\Program Files\WindowsApps`,
+  que no se deja listar, sin copia en `%LOCALAPPDATA%\OpenAI`. Pulso no lo encontraba sin el `codex`
+  de npm en el PATH. Ahora toma la carpeta del paquete del registro (`PackageRootFolder`, la versión
+  más alta) y lanza su `codex.exe` (comprobado con `account/rateLimits/read`). Va por delante de una
+  copia vieja en `%LOCALAPPDATA%` de la instalación anterior.
+- **Codex apagado por `vigilar.ps1`**: los scripts de la rama del PR #1 apagaban Codex en
+  `config.json` si al arrancar no lo encontraban, y solo ellos lo volvían a encender; sin ellos se
+  quedaba apagado para siempre. Al arrancar, Pulso vuelve a encender lo que ese script apagó por su
+  cuenta (su `detectados.json`), nunca lo que apagó el usuario, y si «Iniciar con Windows» aún
+  lanzaba `vigilar.ps1`, lo cambia a `Pulso.exe`.
+- **Instalador**: la revisión de requisitos ya reconoce Codex y Claude instalados como apps MSIX
+  (antes decía «[no] Codex»), npm y `~/.codex/sessions`; y cambia a `Pulso.exe` un arranque con
+  Windows que lanzaba `vigilar.ps1`, aunque no se marque la tarea. `probar.ps1` lo comprueba en la CI.
+
 ## 0.14.1 — 21-dic
 
 - **Un servicio, una tarjeta** (issue #2 de **Alex Oller**, @leggin2020, gracias): con `agy`
