@@ -1,6 +1,6 @@
 # Relevo — Villar JA Pulso
 
-> Última sesión: 17-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.0** (publicada el 17-dic) (instalada: 0.11.1, WPF) · **repo público, MIT**
+> Última sesión: 21-dic-2026 (Claude Code, Opus 5.5) · versión **0.14.1** (sin publicar; la última publicada es la 0.14.0) (instalada: 0.11.1, WPF) · **repo público, MIT**
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ para que otros lo usen. Uso: `README.md`; reglas:
 - **Memoria**: sin fugas en la interfaz (estrés de 348 cambios, privada plana en 66–74 MB). En uso
   real se vio 70 → 80 MB en 15 min con proveedores activos; el máximo del día fue 80 MB. Sin
   confirmar si se estabiliza: mirar `scripts\consumo.ps1 -Dias 1` mañana.
-- 179 pruebas (xUnit v3) y 16 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
+- 180 pruebas (xUnit v3) y 16 de interfaz; CI en Linux en PR, los tres sistemas a mano; Release con etiqueta.
 
 ## Decisiones (con su porqué)
 
@@ -137,6 +137,16 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 - **Sin ver aún**: las páginas del asistente de instalación en pantalla (solo se probó en silencio
   en la CI).
 
+## Hecho el 21-dic-2026: issue #2 (0.14.1, sin publicar)
+
+- **Issue #2 de Alex Oller**: dos Antigravity en el widget y en Ajustes. Causa: el `vigilar.ps1`
+  de su PR #1 dejó `proveedores\antigravity.json`, y desde la 0.12 también está el proveedor
+  integrado con el mismo id; `Catalogo` añadía los dos. Ahora `Catalogo.Agregar` descarta un id
+  repetido (gana el integrado). Prueba `CatalogoPruebas` (falla sin el arreglo). Ajustes ya no dice
+  «Por archivo.» de Antigravity y Muse: `PorComando.Fuente`. Capturas revisadas (Ajustes y Lista con
+  un `codex.json` sobrante). Sin medir consumo: no cambia nada que se dibuje en reposo.
+- Respuesta en el issue con la causa y que puede borrar el `antigravity.json` sobrante.
+
 ## Pendiente
 
 Orden acordado con Edwin (14-dic-2026): 1 CI en los tres sistemas · 2 igualar Avalonia con la WPF
@@ -218,7 +228,7 @@ en Windows (avisos visibles, apartarse) · 3 Ajustes e Historial en Avalonia · 
 
 ## Siguiente paso
 
-Que Edwin pruebe el instalador de la 0.14.0 y decida la firma con SignPath.
+Publicar la 0.14.1 (etiqueta `v0.14.1`) cuando Edwin lo diga; que pruebe el instalador y decida la firma con SignPath.
 
 ## Historia corta
 

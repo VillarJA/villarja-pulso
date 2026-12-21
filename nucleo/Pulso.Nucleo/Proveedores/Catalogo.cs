@@ -59,9 +59,18 @@ public sealed class Catalogo : IDisposable
         };
     }
 
+    /// <summary>
+    /// Un id, un proveedor: si ya hay uno con ese id (los integrados se anaden antes), el nuevo se
+    /// descarta. Un antigravity.json que dejo un script anterior duplicaba la tarjeta y la fila de
+    /// Ajustes del Antigravity integrado (issue #2).
+    /// </summary>
     void Agregar(IProveedor p)
     {
-        lock (_todos) _todos.Add(p);
+        lock (_todos)
+        {
+            if (_todos.Any(x => x.Id == p.Id)) { p.Dispose(); return; }
+            _todos.Add(p);
+        }
         var estadoAntes = EstadoLectura.SinDatos;
         p.Cambio += l =>
         {

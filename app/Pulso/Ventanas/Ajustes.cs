@@ -266,6 +266,7 @@ public sealed class Ajustes : Window
     {
         Claude => "Línea de estado (terminal) y sonda (app de escritorio).",
         Codex => "codex app-server, en vivo.",
+        PorComando c => c.Fuente,
         _ => "Por archivo.",
     };
 

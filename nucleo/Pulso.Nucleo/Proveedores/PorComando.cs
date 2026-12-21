@@ -18,6 +18,9 @@ public sealed class PorComando(string id, string nombre, string programa, string
     public static PorComando Muse() => new("muse", "Muse Code", "muse", ["usage", "--json"],
         Rutas.MuseTrabajo, Analizar.Muse);
 
+    /// <summary>De donde sale el dato, para Ajustes («agy usage --output-format json, cada 5 min.»).</summary>
+    public string Fuente => $"{programa} {string.Join(' ', argumentos)}, cada 5 min.";
+
     Timer? _reloj;
     readonly SemaphoreSlim _uno = new(1, 1);
     int _fallos;

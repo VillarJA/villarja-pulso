@@ -2,6 +2,17 @@
 
 Versión en `app/Pulso/Pulso.csproj`. Fechas de 2026.
 
+## 0.14.1 — 21-dic
+
+- **Un servicio, una tarjeta** (issue #2 de **Alex Oller**, @leggin2020, gracias): con `agy`
+  instalado y un `antigravity.json` que dejó el `vigilar.ps1` del PR #1 en la carpeta de proveedores
+  por archivo, salían dos Antigravity en el widget (uno con el dato viejo del archivo) y dos filas
+  en Ajustes, que se encendían y se apagaban juntas. Ahora un proveedor por archivo con el id de uno
+  integrado (`claude`, `codex`, `antigravity`, `muse`) se ignora: gana el integrado. El archivo
+  sobrante se puede borrar.
+- Ajustes dice de dónde lee Antigravity y Muse Code (`agy usage --output-format json, cada 5 min.`)
+  en vez de «Por archivo.».
+
 ## 0.14.0 — 17-dic
 
 - **Instalador de Windows** (`Pulso-vX.Y.Z-win-x64-setup.exe`, Inno Setup 7): doble clic, sin
