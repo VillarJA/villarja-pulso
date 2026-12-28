@@ -48,7 +48,7 @@ jobs:
           & instalador/probar.ps1 -Setup "publicado/Pulso-v$v-win-x64-setup.exe" -Version $v
         env:
           ETIQUETA: ${{ github.ref_name }}
-      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: |
             publicado/*.zip
@@ -83,7 +83,7 @@ jobs:
           # macOS (.app para Apple Silicon e Intel) tambien desde Linux: un runner de macOS cuenta x10.
           # Sin certificado de Apple: la firma ad hoc la pone instalar-mac.sh en el Mac.
           scripts/empaquetar-mac.sh "$ETIQUETA" publicado arm64 x64
-      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: |
             publicado/*.tar.gz
