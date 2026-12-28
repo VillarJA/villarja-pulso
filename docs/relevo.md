@@ -171,6 +171,13 @@ colaborador: con permiso de escritura, porque en un repo de cuenta personal no h
 - Visto de paso: el Pulso instalado de Edwin (0.11.1) dice hoy «Codex no responde: último dato de su
   registro»; se actualiza con el aviso diario. Mirar si sigue tras actualizar.
 
+## Hecho el 28-dic-2026: PR #3 de Dependabot
+
+`softprops/action-gh-release` 3.0.6 → 3.1.0 en `publicar.yml` (solo la publicación; la app no cambia).
+La CI del PR no ejecuta ese paso: **se estrena con la próxima etiqueta**. La 3.1.0 falla si dos
+archivos se llaman igual o si no puede confirmar una subida; si pasa, mirar los archivos de la Release
+antes de relanzar.
+
 ## Pendiente
 
 Orden acordado con Edwin (14-dic-2026): 1 CI en los tres sistemas · 2 igualar Avalonia con la WPF
